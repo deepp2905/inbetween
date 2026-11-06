@@ -1,0 +1,26 @@
+.demo-project{width:340px;max-width:100%;border:1px solid #e3e3e3;color:#2c2c2c;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5;pointer-events:none}
+.demo-project *{box-sizing:border-box}
+.demo-project h3,.demo-project p{margin:0}
+.demo-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:23px;min-height:32px}
+.demo-identity{display:flex;align-items:center;gap:9px}
+.demo-project-mark{width:36px;height:36px;display:grid;place-items:center;background:#f2f2f2;border:1px solid #e8e8e8;border-radius:10px;color:#5d5d5d}
+.demo-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#737373;max-width:75px}
+.demo-status{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap;color:#555}
+.demo-status i{width:4px;height:4px;background:#737373;border-radius:50%}
+.demo-status-quiet{padding:4px 7px;background:#f5f5f5;border:1px solid #ececec;border-radius:5px;font-size:11px;margin-left:auto}
+.demo-dots{color:#737373;margin-left:2px}
+.demo-project h3{line-height:1.25;font-weight:500;letter-spacing:-.9px}
+.demo-description{font-size:12px;color:#737373;margin-top:8px!important;line-height:1.7;max-width:245px}
+.demo-tags{display:flex;gap:5px;margin-top:17px;flex-wrap:wrap}
+.demo-tags span{padding:3px 7px;background:#f0f0f0;border:1px solid #e8e8e8;border-radius:4px;font-size:11px;color:#707070}
+.demo-progress-label{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:11px;color:#737373;margin-top:20px;gap:6px}
+.demo-progress{height:4px;background:#eaeaea;border-radius:2px;flex-basis:100%;overflow:hidden}
+.demo-progress span{display:block;width:65%;height:100%;background:#737373}
+.demo-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px}
+.demo-meta{color:#737373;font-size:11px;white-space:nowrap}
+.demo-action{display:flex;align-items:center;gap:5px;color:#525252;font-size:11px;white-space:nowrap}
+.demo-action-filled{background:#363636;color:#fff;border-radius:5px;padding:7px 8px;font-size:11px}
+.demo-cover{height:76px;background:#d0d0d0;border-radius:9px;position:relative;overflow:hidden;margin-bottom:18px}
+.demo-cover span{position:absolute;width:80px;height:85px;background:#f1f1f1;border:1px solid #b9b9b9;border-radius:8px;top:20px;left:calc(50% - 40px);transform:rotate(-22deg);box-shadow:0 3px 8px #0000000c}
+.demo-cover span:nth-child(2){transform:rotate(-3deg);background:#ddd}
+.demo-cover span:nth-child(3){transform:rotate(16deg);background:#eee}

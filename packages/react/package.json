@@ -1,0 +1,14 @@
+{
+  "name": "@inbetween/react",
+  "version": "0.1.0",
+  "description": "An isolated, accessible viewer for the messy middle of a component's evolution.",
+  "type": "module",
+  "files": ["dist"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}, "./styles.css": "./dist/style.css"},
+  "sideEffects": ["**/*.css"],
+  "scripts": {"build": "vite build --config vite.config.ts && tsc --project tsconfig.build.json"},
+  "peerDependencies": {"react": ">=18.2.0", "react-dom": ">=18.2.0", "framer-motion": ">=12.0.0"},
+  "license": "UNLICENSED"
+}

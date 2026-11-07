@@ -33,7 +33,7 @@
 .ib-position{display:flex;gap:var(--ib-space-2);align-items:center;font-family:'IBM Plex Mono',Consolas,monospace;font-size:11px;font-variant-numeric:tabular-nums}
 .ib-position>span:first-child{color:#404040}.ib-position-slash{color:#bababa}
 .ib-speed{--ib-speed-size:30px;--ib-speed-gap:2px;position:relative;display:flex;align-items:center;gap:var(--ib-speed-gap);padding:2px;border-radius:var(--ib-radius-pill);background:#f4f4f4;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .03)}
-.ib-speed>button{position:relative;display:grid;place-items:center;width:var(--ib-speed-size);height:var(--ib-speed-size);padding:0;border:0;border-radius:var(--ib-radius-pill);background:transparent;color:#8a8a8a;font-family:'IBM Plex Mono',Consolas,monospace;font-size:10.5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ib-speed>button{position:relative;display:grid;place-items:center;width:var(--ib-speed-size);height:var(--ib-speed-size);padding:0;border:0;border-radius:var(--ib-radius-pill);background:transparent;color:#8a8a8a;font-family:inherit;font-size:10.5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ib-speed>button[data-active=true]{color:#333}
 .ib-speed>button:focus-visible{outline-offset:1px}
 .ib-speed-indicator{position:absolute;top:2px;left:2px;width:var(--ib-speed-size);height:var(--ib-speed-size);border-radius:var(--ib-radius-pill);background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / .06),0 1px 3px rgb(0 0 0 / .08);pointer-events:none;translate:calc(var(--ib-speed-index,0) * (var(--ib-speed-size) + var(--ib-speed-gap))) 0;transition:translate 320ms cubic-bezier(.34,1.36,.64,1)}

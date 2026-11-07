@@ -59,7 +59,7 @@ export function App() {
         <CopyPromptButton />
       </header>
       <div className="hero">
-        <h1>See the <span className="hero-nowrap">messy <HeroTimeline /> middle</span><br />of your designs<span className="hero-dot">.</span></h1>
+        <h1> <span className="hero-nowrap"> The messy <HeroTimeline /> middle</span><br />of your designs<span className="hero-dot">.</span></h1>
         <p>Every iteration, detour, and dead end between the first draft and the final pixel, laid out so you can watch the work take shape.</p>
       </div>
       <section className="gallery" aria-label="Examples">

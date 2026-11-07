@@ -55,7 +55,9 @@
 .drawer-backdrop{position:fixed;inset:0;z-index:10;background:rgb(0 0 0 / .32)}
 .drawer{position:fixed;left:0;right:0;bottom:0;z-index:11;height:92dvh;display:flex;flex-direction:column;background:#fff;border-radius:var(--ib-radius-round) var(--ib-radius-round) 0 0;box-shadow:0 -8px 40px rgb(0 0 0 / .12);overflow:hidden;outline:none}
 .drawer-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-4);flex-shrink:0;padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-2) var(--ib-space-6)}
-.drawer-header::before{content:'';position:absolute;top:var(--ib-space-2);left:50%;width:36px;height:4px;margin-left:-18px;border-radius:var(--ib-radius-pill);background:#e2e2e2}
+.drawer-handle{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-start;width:72px;height:44px;padding:var(--ib-space-2) 0 0;border:0;border-radius:var(--ib-radius-small);background:transparent;cursor:grab;touch-action:none;user-select:none}
+.drawer-handle:active{cursor:grabbing}
+.drawer-handle>span{width:36px;height:4px;border-radius:var(--ib-radius-pill);background:#e2e2e2;pointer-events:none}
 .drawer-title{display:flex;align-items:baseline;gap:var(--ib-space-3);min-width:0}
 .drawer-title h2{margin:0;font-size:16px;font-weight:550;letter-spacing:-.3px;color:#2c2c2c;white-space:nowrap}
 .drawer-title span{color:#8a8a8a;font-family:'IBM Plex Mono',Consolas,monospace;font-size:11px;white-space:nowrap}

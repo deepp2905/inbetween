@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
 import { IconAdjustmentsHorizontal, IconX } from '@tabler/icons-react';
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
@@ -23,6 +23,26 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
   const dialog = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const dragControls = useDragControls();
+  const y = useMotionValue(0);
+  const didDrag = useRef(false);
+  const releaseVelocity = useRef<number | null>(null);
+  const backdropColor = useTransform(y, value => {
+    const progress = typeof value === 'number' ? Math.max(0, Math.min(1, value / (dialog.current?.offsetHeight || 1))) : 0;
+    return `rgba(0, 0, 0, ${0.32 * (1 - progress)})`;
+  });
+
+  function release(event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
+    y.stop();
+    const distance = Math.max(0, y.get());
+    const threshold = Math.min(180, (dialog.current?.offsetHeight || 600) * 0.25);
+    const cancelled = event.type === 'pointercancel' || event.type === 'touchcancel';
+    if (!cancelled && (distance > threshold || (distance > 12 && info.velocity.y > 500))) {
+      releaseVelocity.current = Math.max(0, info.velocity.y);
+      onClose();
+    } else if (reduced) y.set(0);
+    else animate(y, 0, { type: 'spring', stiffness: 600, damping: 45, velocity: info.velocity.y });
+  }
 
   useEffect(() => {
     dialog.current?.focus({ preventScroll: true });
@@ -45,14 +65,27 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
   const tweakToggle = <button ref={toggle} type="button" className="tweak-toggle" aria-label={panelOpen ? 'Collapse tweak panel' : 'Open tweak panel'} aria-expanded={panelOpen} onClick={() => panelOpen ? closePanel() : setPanelOpen(true)} title="Tweak"><IconAdjustmentsHorizontal size={18} /></button>;
 
   return <>
-    <motion.div className="drawer-backdrop" aria-hidden="true" onClick={onClose}
+    <motion.div className="drawer-backdrop" aria-hidden="true" onClick={onClose} style={{ backgroundColor: backdropColor }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} />
     <motion.div ref={dialog} className="drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
+      style={{ y }} drag="y" dragControls={dragControls} dragListener={false}
+      dragConstraints={{ top: 0 }} dragElastic={0} dragMomentum={false}
+      onDragStart={() => { didDrag.current = true; }} onDragEnd={release}
       initial={reduced ? { opacity: 0 } : { y: '100%' }}
       animate={reduced ? { opacity: 1 } : { y: 0 }}
-      exit={reduced ? { opacity: 0, transition: { duration: 0.15 } } : { y: '100%', transition: { duration: 0.3, ease: EASE } }}
+      exit="closed"
+      variants={{ closed: () => reduced ? { opacity: 0, transition: { duration: 0.15 } } : {
+        y: '100%', transition: releaseVelocity.current === null
+          ? { duration: 0.3, ease: EASE }
+          : { type: 'spring', stiffness: 400, damping: 40, velocity: releaseVelocity.current },
+      } }}
       transition={{ duration: 0.5, ease: EASE }}>
       <header className="drawer-header">
+        <button type="button" className="drawer-handle" aria-label="Drag down to close" onPointerDown={event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          didDrag.current = false;
+          dragControls.start(event);
+        }} onClick={event => { if (event.detail === 0 || !didDrag.current) onClose(); }}><span aria-hidden="true" /></button>
         <div className="drawer-title"><h2 id={titleId}>{example.title}</h2><span>{example.revisions.length} iterations</span></div>
         <button type="button" className="drawer-close" aria-label="Close" onClick={onClose}><IconX size={18} /></button>
       </header>

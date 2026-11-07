@@ -79,8 +79,10 @@ export function ProjectCard({ context: { position, revisions, previewWeights } }
   // Action and status
   const actionBackground = useTransform(filled, [0, 1], ['#ffffff00', '#363636']);
   const actionColor = useTransform(() => filled.get() > 0 ? mix('#525252', '#ffffff', filled.get()) : mix('#525252', GREEN, accent.get()));
-  const actionPaddingX = useTransform(filled, v => v * spacing[2]);
-  const actionPaddingY = useTransform(filled, v => v * spacing[2]);
+  // Text actions keep the same inset as filled buttons so feedback never hugs the label.
+  const actionPaddingX = spacing[2];
+  const actionPaddingY = spacing[2];
+  const actionMarginRight = useTransform(filled, v => -(1 - v) * spacing[2]);
   const statusBackground = useTransform(() => mix('#f5f5f5', '#e8f5ee', accent.get(), compactStatus.get(), compactStatus.get()));
   const statusBorder = useTransform(() => mix('#ececec', '#cde8d8', accent.get(), compactStatus.get(), compactStatus.get()));
   const statusColor = useTransform(accent, v => mix('#666666', '#1f6b48', v));
@@ -88,7 +90,7 @@ export function ProjectCard({ context: { position, revisions, previewWeights } }
   const statusPaddingX = useTransform(() => compactStatus.get() * spacing[2] + readable.get() * 2);
   const statusPaddingY = useTransform(compactStatus, v => v * spacing[1]);
   const dotsOpacity = useTransform(label, v => 1 - v);
-  const dotsWidth = useTransform(label, v => (1 - v) * spacing[4]);
+  const dotsWidth = useTransform(label, v => (1 - v) * spacing[11]);
 
   // Type scale: supporting text grows from 9–12px to 12–14px.
   const statusSize = useTransform(readable, v => 10 + 2 * v);
@@ -127,7 +129,7 @@ export function ProjectCard({ context: { position, revisions, previewWeights } }
       <motion.div className="demo-footer" style={{ marginTop: footerGap }}>
         <motion.div className="demo-crew" aria-label="3 collaborators" style={{ width: crewWidth, opacity: crew }}>{people.map((person, i) => <Avatar key={person.initials} person={person} index={i} accent={accent} rainbow={rainbow} />)}</motion.div>
         <motion.div className="demo-meta" style={{ fontSize: metaSize }}><motion.span style={{ opacity: oldMetaOpacity }}>3 members · 8 tasks</motion.span><motion.span style={{ opacity: usefulMeta }}>Edited 2 hours ago</motion.span></motion.div>
-        <motion.button type="button" className="demo-action" whileTap={tap} style={{ background: actionBackground, color: actionColor, fontSize: actionSize, paddingLeft: actionPaddingX, paddingRight: actionPaddingX, paddingTop: actionPaddingY, paddingBottom: actionPaddingY }}>Open project<IconArrowUpRight size={14} /></motion.button>
+        <motion.button type="button" className="demo-action" whileTap={tap} style={{ background: actionBackground, color: actionColor, fontSize: actionSize, paddingLeft: actionPaddingX, paddingRight: actionPaddingX, paddingTop: actionPaddingY, paddingBottom: actionPaddingY, marginRight: actionMarginRight }}>Open project<IconArrowUpRight size={14} /></motion.button>
       </motion.div>
     </motion.article>
   </motion.div></>;

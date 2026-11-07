@@ -7,8 +7,8 @@ import './wireframe-section.css';
 const STEPS = wireframeHistory.length;
 /** Eight ruler ticks per iteration, like the example timelines. */
 const TICKS = (STEPS - 1) * 8 + 1;
-/** How much faster the mock scrubs than the pointer moves. */
-const SCRUB_GAIN = 3;
+/** How much faster the mock scrubs than the pointer moves outside the timeline. */
+const SCRUB_GAIN = 1.5;
 
 function Tick({ at, progress }: { at: number; progress: MotionValue<number> }) {
   const scaleY = useTransform(progress, value => 0.22 + Math.exp(-Math.pow((value - at) / 0.14, 2)) * 0.78);
@@ -44,6 +44,9 @@ export function WireframeSection() {
   const [visible, setVisible] = useState(!document.hidden);
   const touch = useRef<{ id: number; x: number } | null>(null);
   const lastX = useRef<number | null>(null);
+  const timeline = useRef<HTMLDivElement>(null);
+  const onRuler = useRef(false);
+  const catchUntil = useRef(0);
   const direction = useRef(1);
   // Progress spans the whole history; each design field morphs only between neighbouring iterations.
   const position = useTransform(progress, value => value * (STEPS - 1));
@@ -90,7 +93,7 @@ export function WireframeSection() {
     return () => { stopped = true; animation?.stop(); };
   }, [playing, hovered, reduced, inView, visible, progress]);
 
-  /** Relative scrub: moving the pointer across a third of the card covers the whole timeline. */
+  /** Relative scrub: moving the pointer across two thirds of the card covers the whole timeline. */
   function scrub(dx: number) {
     const width = card.current?.getBoundingClientRect().width;
     if (width) progress.set(Math.max(0, Math.min(1, progress.get() + dx / width * SCRUB_GAIN)));
@@ -98,9 +101,24 @@ export function WireframeSection() {
   function move(event: PointerEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest('button')) return;
     if (event.pointerType === 'mouse') {
-      progress.stop(); setHovered(true);
-      // The first move after entering only sets the anchor, so the mock doesn't jump to the cursor.
-      if (lastX.current !== null) scrub(event.clientX - lastX.current);
+      setHovered(true);
+      const ruler = timeline.current?.getBoundingClientRect();
+      const now = performance.now();
+      if (ruler && event.clientY >= ruler.top && event.clientY <= ruler.bottom && event.clientX >= ruler.left && event.clientX <= ruler.right) {
+        // Over the timeline itself the playhead sits right under the cursor (1×).
+        // Arriving from elsewhere it eases there over 200ms instead of snapping, retargeting if the cursor keeps moving.
+        const target = (event.clientX - ruler.left) / ruler.width;
+        if (!onRuler.current) catchUntil.current = now + 200;
+        onRuler.current = true;
+        const remaining = catchUntil.current - now;
+        if (remaining > 0) animate(progress, target, { duration: remaining / 1000, ease: [0.23, 1, 0.32, 1] });
+        else { progress.stop(); progress.set(target); }
+      } else {
+        onRuler.current = false;
+        progress.stop();
+        // Elsewhere on the card, scrub relative to the last position; the first move only sets the anchor.
+        if (lastX.current !== null) scrub(event.clientX - lastX.current);
+      }
       lastX.current = event.clientX;
     } else if (touch.current?.id === event.pointerId && Math.abs(event.clientX - touch.current.x) > 3) {
       scrub(event.clientX - touch.current.x); touch.current.x = event.clientX;
@@ -108,7 +126,7 @@ export function WireframeSection() {
   }
   return <section className="wireframe-section" aria-labelledby="wireframe-title">
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
-    <div ref={card} className="wireframe-card" onPointerEnter={event => { if (event.pointerType === 'mouse') { progress.stop(); setHovered(true); } }} onPointerLeave={() => { setHovered(false); lastX.current = null; }} onPointerMove={move}
+    <div ref={card} className="wireframe-card" onPointerEnter={event => { if (event.pointerType === 'mouse') { progress.stop(); setHovered(true); } }} onPointerLeave={() => { setHovered(false); lastX.current = null; onRuler.current = false; }} onPointerMove={move}
       onPointerDown={event => {
         if (event.pointerType === 'mouse' || (event.target as HTMLElement).closest('button,input')) return;
         progress.stop(); setPlaying(false); touch.current = { id: event.pointerId, x: event.clientX }; event.currentTarget.setPointerCapture(event.pointerId);
@@ -126,7 +144,7 @@ export function WireframeSection() {
           {[32, 201, 370].map(x => <WireCard key={x} x={x} radius={cardRadius} thumbHeight={thumbHeight} metaWidth={metaWidth} avatar={avatar} />)}
         </svg>
       </div>
-      <div className="wireframe-timeline">
+      <div ref={timeline} className="wireframe-timeline">
         <div className="wireframe-ruler" aria-hidden="true">{Array.from({ length: TICKS }, (_, i) => <Tick key={i} at={i / (TICKS - 1)} progress={progress} />)}<motion.i style={{ left: marker }} /></div>
         <div className="wireframe-labels" aria-hidden="true">{Array.from({ length: STEPS }, (_, i) => <span key={i} style={{ left: `${i / (STEPS - 1) * 100}%` }}>{String(i + 1).padStart(2, '0')}</span>)}</div>
         <input ref={range} type="range" min="0" max="100" step="0.1" defaultValue="0" aria-label="Explore wireframe evolution" onFocus={() => { progress.stop(); setPlaying(false); }} onChange={event => { progress.stop(); setPlaying(false); progress.set(Number(event.target.value) / 100); }} />

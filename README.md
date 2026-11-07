@@ -1,127 +1,127 @@
 # inbetween
 
-**A little space for the messy middle.**
+A minimal microsite for the messy middle: one component, twenty-four iterations, and a timeline that lets you feel the changes.
 
-A working prototype for exploring the decisions, detours, and small refinements behind one component. Built for **The Journey Matters** challenge: progress includes the experiments you revert and the judgment you develop along the way.
-
-React · TypeScript · Framer Motion · Tabler Icons. Neutral grays throughout.
+**React · TypeScript · Framer Motion · Tabler Icons.** Neutral grays, shared 4px spacing tokens, and a rounded radius scale.
 
 ## Run locally
 
-Requires Node.js 22.12+ and npm. Developed with Node 22.22.1.
+Requires Node.js 22.12+ and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. The viewer opens on the latest version. Use **Back to the beginning**, a turning-point button, or the timeline to explore. The `?v=8` query selects a revision and updates as you navigate; URLs can be copied to share a version on the same host.
+Open http://127.0.0.1:5173. This address is a local Vite development server, not public hosting. The GitHub repository stores the source. `?v=8` opens a particular iteration; navigation updates the query parameter.
 
-## What works
+## The experience
 
-- 24 individually defined versions of one project card; five annotated turning points.
-- Continuous pointer tracking with discrete saved previews. No invented morphs between revisions.
-- Preview updates at most once per animation frame, and only when the selected revision changes.
-- Release settles to the nearest revision; its decision and learning become fully visible.
-- Keyboard: arrows move one iteration, Page Up/Down move five, Home/End select the bounds.
-- Comparison with the immediately preceding snapshot.
-- User-initiated playback with 0.5×, 1×, and 2× speed; longer pauses at turning points.
-- Playback stops when interrupted, at the final revision, or when the browser tab is hidden.
-- Reduced-motion support, accessible native slider, visible focus, touch targets, and a responsive layout.
-- Usage dialog with native focus management, Escape dismissal, and a copyable example.
+- A single isolated project-card preview, with no dashboard chrome or decision sidebar.
+- A continuous ruler timeline, play/pause, iteration count, and playback speed.
+- One persistent component instance: corners, padding, type, surface, shadows, and content presence interpolate as you scrub.
+- Direct manipulation while dragging. Playback, keyboard jumps, and release settling use configurable easing or spring physics.
+- A collapsed-by-default tweak panel. On desktop it sits alongside the preview; on small screens it stacks below it.
+- Reduced motion uses discrete saved states. Keyboard arrows step one iteration; Page Up/Down step five; Home/End select the bounds.
+- Playback is user initiated, interruptible, and stops at the last iteration or when the page is hidden.
 
-## Viewer and component are separate
+The 24 revisions and notes are illustrative data. Transitional values are visual interpolation between saved endpoints, not additional historical versions.
+
+## Tweak panel
+
+All four sections collapse independently.
+
+| Section | Controls |
+| --- | --- |
+| Layout | Preview-area height and independent component scale |
+| Motion | Easing/spring mode, duration, stiffness, damping, and mass |
+| Easing | Named curves and custom cubic-Bezier coordinates |
+| Presets | Name, save/update, apply, and delete browser-local presets |
+
+Every setting can be copied or reset. Section actions copy/reset the section; footer actions copy the complete configuration as JSON or reset all values. Resetting values preserves saved presets.
+
+Presets persist in this browser under `inbetween.presets.v1`. A matching preset name updates that preset. They are not synchronized, exported, or imported. Stored data is validated and bounded before use; unavailable storage and clipboard operations report failure in the panel.
+
+Default transitions are 280ms ease-out; spring parameters can be adjusted separately. Easing controls are inactive while spring mode is selected. Motion controls affect movement between selections, not lag behind the pointer during scrubbing.
+
+## Separation and reuse
 
 ```text
-packages/react/           Reusable viewer: @inbetween/react
-  src/Journey.tsx         Timeline, transport, comparison, and decision inspector
-  src/IsolatedPreview.tsx Shadow DOM boundary and preview error handling
-  src/types.ts           Public generic revision and viewer contracts
-  src/styles.css         Scoped, neutral-gray viewer styles
+packages/react/src/
+  Journey.tsx          Generic timeline and transport
+  IsolatedPreview.tsx Persistent Shadow DOM preview boundary
+  TweakPanel.tsx       Controlled settings UI and browser-local presets
+  settings.ts          Defaults, curves, bounds, and preset validation
+  types.ts             Public generic contracts
+  tokens.json          Shared source of truth for spacing and radii
+  tokens.ts            Numeric tokens for animatable endpoints
+  tokens.css           Generated CSS custom properties
+  styles.css           Scoped viewer and panel styles
 src/
-  App.tsx                Demo shell, deep links, and usage dialog
-  demo/history.ts        Illustrative history and independent component props
-  demo/ProjectCard.tsx    Example renderer; the viewer does not import it
-  demo/project-card.css  Example component's own styles
-tests/                   Browser interaction checks
+  App.tsx              Minimal composition, settings state, and deep links
+  demo/history.ts      Ordered revisions and tokenized design endpoints
+  demo/ProjectCard.tsx  Independent continuous-morph renderer
+  demo/project-card.css The sample component's own styles
+scripts/
+  generate-tokens.mjs   CSS token generation and 4px-grid validation
 ```
 
-The viewer knows about ordered revisions, decisions, and a rendering callback. It has no dependency on the Fieldnotes component, a particular repository, or a Git provider. Preview content lives inside an open Shadow DOM root: viewer selectors cannot style the sample, and sample selectors cannot escape into the timeline.
+The viewer has no dependency on Fieldnotes or a Git provider. Each preview lives in an open Shadow DOM root so its CSS is separate from the interface. Include preview CSS in the renderer, as the demo does; host application styles deliberately do not enter the preview. Shadow DOM is a style boundary, not a security sandbox. Use sandboxed iframe content for untrusted previews.
 
-**Supply preview CSS inside the renderer**, for example using `<style>{componentCss}</style>`. Global styles from a host app deliberately do not enter the preview. Shadow DOM provides style isolation, not a security sandbox; use a sandboxed iframe for untrusted previews. Full-page previews may need their own viewport sizing or an iframe renderer.
+## Local package API
 
-## Use the local package
-
-The workspace builds a separate ESM library with TypeScript declarations and an exported stylesheet. The npm name is provisional and **has not been published**; this example applies to the workspace package or a locally installed tarball.
+The provisional package `@inbetween/react` builds as ESM with TypeScript declarations and an exported stylesheet. It has **not been published to npm**.
 
 ```tsx
-import { Journey, type Revision } from '@inbetween/react';
+import { Journey, TweakPanel, defaultSettings } from '@inbetween/react';
 import '@inbetween/react/styles.css';
 
-type ButtonVersion = { label: string; radius: number };
-
-const revisions: Revision<ButtonVersion>[] = [
-  {
-    id: 'first-pass',
-    label: 'The first pass',
-    milestone: { label: 'Start', kind: 'start' },
-    story: {
-      title: 'A starting point',
-      body: 'A simple button to test the idea.',
-      changes: ['Created the initial button'],
-    },
-    data: { label: 'Continue', radius: 2 },
-  },
-  {
-    id: 'softer-shape',
-    label: 'Finding the shape',
-    story: {
-      title: 'A softer invitation',
-      body: 'Rounded corners fit the surrounding interface better.',
-      changes: ['Softened the corners'],
-      lesson: 'Context changes how a small detail feels.',
-    },
-    data: { label: 'Continue', radius: 8 },
-  },
-];
-
-export function Example() {
-  return (
-    <Journey
-      title="Continue button"
-      revisions={revisions}
-      renderRevision={({ data }) => (
-        <button style={{ borderRadius: data.radius, padding: '12px 20px' }}>
-          {data.label}
-        </button>
-      )}
+<Journey
+  title="Your component"
+  revisions={revisions}
+  settings={settings}
+  renderRevision={(revision, context) => (
+    <YourMorphingComponent
+      revision={revision}
+      position={context.position}
+      revisions={context.revisions}
+      reducedMotion={context.reducedMotion}
     />
-  );
-}
+  )}
+/>
 ```
 
-`renderRevision` can return a saved React implementation, an image, or an embedded iframe. Each entry may include `date`, `hash`, and a real HTTPS `commitUrl`. The viewer displays a commit link only when provided. Revisions must have unique, stable IDs and appear in chronological order. Empty and single-revision histories are supported.
+`context.position` is a continuous, zero-based Framer Motion `MotionValue<number>`. A renderer uses `useTransform` to map it to compatible properties. The renderer decides what can interpolate; the viewer does not infer DOM correspondences for arbitrary components or screenshots. Existing renderers that only use the first `revision` argument still work as discrete snapshots. `context.reducedMotion` identifies the preference; the viewer rounds pointer values and removes autonomous interpolation under reduced motion.
 
-For controlled navigation pass `index` (zero-based) and `onIndexChange` together; otherwise use `initialIndex`. Leave both out to start at the first revision.
+Revisions require unique IDs, labels, data, and a story record (kept as metadata, not shown in the minimal viewer). Optional milestone and commit metadata remain available to consuming applications. Empty and single-revision histories are supported. Supply `index` and `onIndexChange` together for controlled navigation, or use `initialIndex` for an uncontrolled viewer. `toolbar` accepts a local React control such as the tweak toggle.
+
+`TweakPanel` accepts `settings`, `onChange`, `onClose`, and an optional namespaced `storageKey`. It is independent of the component renderer. The demo owns settings state and panel visibility.
+
+## Design tokens
+
+Edit `packages/react/src/tokens.json`, then regenerate CSS:
+
+```sh
+npm run tokens
+```
+
+Spacing uses a 4px grid. Radii use named tokens from tight through round/panel and pill. CSS spacing and radii reference custom properties; animated endpoints reference the same numeric tokens. The generator validates spacing multiples. Intermediate motion naturally produces fractional values between these endpoints.
+
+The sample injects token CSS inside its isolated preview. Shared token definitions do not couple the viewer to any particular component. Typography, strokes, control dimensions, and editable motion parameters are independent from the spacing scale.
 
 ## Build and verify
 
 ```sh
 npm run build
-npm test
 npm pack --workspace @inbetween/react --dry-run
 ```
 
-`npm run build` type-checks the project, builds the demo into `dist/`, and builds the package into `packages/react/dist/`. `npm test` uses a locally installed Google Chrome through Playwright. Set another installed browser channel in `playwright.config.ts` if needed. Tests cover milestone selection, isolated rendering, scrubbing and release, comparison, keyboard boundaries and URLs, playback, reduced motion, dialog dismissal, and mobile overflow.
+The root build regenerates tokens, type-checks the project, builds the microsite into `dist/`, and builds the library into `packages/react/dist/`. Browser testing is handled by the project owner. Do not run Playwright unless explicitly requested. An optional suite is available in `tests/`; it is not executed by the build.
 
-To create a local installable tarball after building:
+Tests cover actual fractional property interpolation, persistent preview DOM, pointer settling, keyboard and reduced-motion behavior, layout controls, copy/reset actions, saved presets across reloads, storage validation, playback interruption, and narrow-screen overflow.
 
-```sh
-npm pack --workspace @inbetween/react
-```
+To create a local installable tarball after building, run `npm pack --workspace @inbetween/react`.
 
-## Prototype boundaries
+## Scope
 
-The 24 versions and their notes are **illustrative data**, not captured Git commits. Git ingestion, historical builds, screenshot capture, account storage, and npm publication are future integrations. This demonstrates the viewing experience and package boundary, not automatic compatibility with arbitrary repositories. The example component is a visual snapshot; its project action is not a live app action.
-
-The viewer is React-based; screenshots and iframe renderers can represent work from other frameworks. The package is currently unlicensed (`UNLICENSED`) pending a release decision.
+Git ingestion, historical builds, screenshot capture, hosted account storage, public deployment, and npm publication are separate integrations. This prototype demonstrates the interaction and reusable renderer boundary. The included project card is a visual sample, not an application that opens a real project. The package remains `UNLICENSED` pending a release decision.

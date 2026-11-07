@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
-import { mix, useField, type NumericKey } from '../demo/interpolate';
+import { useField, type NumericKey } from '../demo/interpolate';
 import { wireframeHistory, type WireframeDesign } from './wireframe-history';
 import './wireframe-section.css';
 
@@ -11,6 +11,26 @@ const TICKS = (STEPS - 1) * 8 + 1;
 function Tick({ at, progress }: { at: number; progress: MotionValue<number> }) {
   const scaleY = useTransform(progress, value => 0.22 + Math.exp(-Math.pow((value - at) / 0.14, 2)) * 0.78);
   return <motion.span style={{ scaleY }} />;
+}
+
+/** One grey card: a crossed image box, a title bar and a meta line, with an optional round avatar. */
+function WireCard({ x, radius, thumbHeight, metaWidth, avatar }: { x: number; radius: MotionValue<number>; thumbHeight: MotionValue<number>; metaWidth: MotionValue<number>; avatar: MotionValue<number> }) {
+  const height = useTransform(thumbHeight, value => value + 77);
+  const thumbRadius = useTransform(radius, value => value * 0.6);
+  const cross = useTransform(thumbHeight, h => `M${x + 12} 163l133 ${h}m0-${h}l-133 ${h}`);
+  const titleY = useTransform(thumbHeight, value => 163 + value + 16);
+  const metaY = useTransform(titleY, value => value + 17);
+  const avatarY = useTransform(titleY, value => value - 2);
+  const textX = useTransform(avatar, value => x + 12 + 28 * value);
+  const avatarSize = useTransform(avatar, value => 20 * value);
+  return <g>
+    <motion.rect x={x} y="151" width="157" height={height} rx={radius} fill="#fff" stroke="#e0e0e0" />
+    <motion.rect x={x + 12} y="163" width="133" height={thumbHeight} rx={thumbRadius} fill="#f3f3f3" stroke="#e3e3e3" />
+    <motion.path d={cross} stroke="#d4d4d4" />
+    <motion.rect x={x + 12} y={avatarY} width={avatarSize} height={avatarSize} rx="10" fill="#dcdcdc" />
+    <motion.rect x={textX} y={titleY} width="85" height="8" rx="2" fill="#d6d6d6" />
+    <motion.rect x={textX} y={metaY} width={metaWidth} height="5" rx="2" fill="#e6e6e6" />
+  </g>;
 }
 
 export function WireframeSection() {
@@ -28,18 +48,18 @@ export function WireframeSection() {
   const position = useTransform(progress, value => value * (STEPS - 1));
   const f = (key: NumericKey<WireframeDesign>) => useField(position, wireframeHistory, key);
   const radius = f('radius'), cardRadius = f('cardRadius');
-  const headline = f('headline'), subtitle = f('subtitle'), cta = f('cta');
-  const thumbs = f('thumbs'), thumbTint = f('thumbTint'), accentOn = f('accent');
-  const progressOn = f('progress'), surfaceOn = f('surface');
-  const thumbRadius = useTransform(cardRadius, value => value * 0.6);
-  const headlineDraft = useTransform(headline, value => 1 - value);
-  const subtitleDraft = useTransform(subtitle, value => 1 - value);
-  const crosses = useTransform(thumbs, value => 1 - value);
-  const surface = useTransform(surfaceOn, value => mix('#ffffff', '#f9fbfa', value));
-  const accent = useTransform(accentOn, value => mix('#d4d4d4', '#2e7256', value));
-  const thumbFill = [useTransform(thumbTint, value => mix('#ededed', '#e6ede7', value)), useTransform(thumbTint, value => mix('#ededed', '#edf0ec', value))];
-  const iconFill = [useTransform(thumbTint, value => mix('#d2d6d2', '#8bad98', value)), useTransform(thumbTint, value => mix('#d2d6d2', '#a7b7a4', value))];
-  const barWidth = useTransform(progressOn, value => 78 + 76 * value);
+  const headlineWidth = f('headlineWidth'), headlineHeight = f('headlineHeight'), twoLines = f('twoLines');
+  const button = f('button'), textButton = f('textButton'), icon = f('icon');
+  const thumbHeight = f('thumbHeight'), metaWidth = f('metaWidth'), avatar = f('avatar');
+  const copyY = useTransform(headlineHeight, value => 73 + value + 14);
+  const secondY = useTransform(copyY, value => value + 17);
+  const secondWidth = useTransform(twoLines, value => 195 * value);
+  // Filled pill → bare text link: the container fades, the label slides to the right edge.
+  const pill = useTransform(() => button.get() * (1 - textButton.get()));
+  const labelX = useTransform(textButton, value => 455 + 24 * value);
+  const iconX = useTransform(labelX, value => value - 16);
+  const iconSize = useTransform(icon, value => 10 * value);
+  const iconY = useTransform(icon, value => 91 - 5 * value);
   const marker = useTransform(progress, value => `${value * 100}%`);
 
   useMotionValueEvent(progress, 'change', value => {
@@ -85,23 +105,15 @@ export function WireframeSection() {
       }} onPointerUp={() => { touch.current = null; }} onPointerCancel={() => { touch.current = null; }}>
       <div className="wireframe-stage" aria-hidden="true">
         <svg viewBox="0 0 560 330" className="wireframe-screen">
-          <motion.rect x="1" y="1" width="558" height="328" rx={radius} fill={surface} stroke="#dcdedc" />
-          <path d="M1 46H559" stroke="#e3e5e3" /><circle cx="20" cy="24" r="3" fill="#d6d8d6" /><circle cx="32" cy="24" r="3" fill="#d6d8d6" /><circle cx="44" cy="24" r="3" fill="#d6d8d6" />
-          <motion.rect style={{ opacity: headlineDraft }} fill="#e5e5e5" x="32" y="73" width="180" height="18" rx="2" />
-          <motion.g style={{ opacity: subtitleDraft }} fill="#e5e5e5"><rect x="32" y="105" width="245" height="8" rx="2" /><rect x="32" y="122" width="195" height="8" rx="2" /></motion.g>
-          <motion.text style={{ opacity: headline }} x="32" y="91" fontSize="24" fontWeight="500" fill="#303a33">A little more focused.</motion.text>
-          <motion.text style={{ opacity: subtitle }} x="32" y="116" fontSize="12" fill="#7b827c">A space for your next good idea.</motion.text>
-          <motion.g style={{ opacity: cta }}><rect x="431" y="75" width="96" height="32" rx="16" fill="#e2eee5" /><text x="479" y="95" textAnchor="middle" fontSize="11" fill="#427452">New project +</text></motion.g>
-          {[32, 201, 370].map((x, index) => <g key={x}>
-            <motion.rect x={x} y="151" width="157" height="143" rx={cardRadius} fill="#fff" stroke="#dfe4df" />
-            <motion.rect x={x + 12} y="163" width="133" height="66" rx={thumbRadius} fill={thumbFill[index === 1 ? 1 : 0]} />
-            <motion.g style={{ opacity: thumbs }} fill={iconFill[index === 1 ? 1 : 0]}>
-              <rect x={x + 26} y="180" width="30" height="32" rx="5" /><rect x={x + 63} y="180" width="66" height="9" rx="4" /><rect x={x + 63} y="198" width="45" height="6" rx="3" />
-            </motion.g>
-            <motion.path d={`M${x + 12} 163l133 66m0-66l-133 66`} stroke="#c7cfc7" style={{ opacity: crosses }} />
-            <motion.rect x={x + 12} y="245" width="85" height="8" rx="4" fill={accent} /><rect x={x + 12} y="262" width="114" height="5" rx="2" fill="#e3e6e3" />
-          </g>)}
-          <motion.rect x="32" y="312" width={barWidth} height="3" rx="1.5" fill={accent} />
+          <motion.rect x="1" y="1" width="558" height="328" rx={radius} fill="#fff" stroke="#dcdcdc" />
+          <path d="M1 46H559" stroke="#e5e5e5" /><circle cx="20" cy="24" r="3" fill="#d8d8d8" /><circle cx="32" cy="24" r="3" fill="#d8d8d8" /><circle cx="44" cy="24" r="3" fill="#d8d8d8" />
+          <motion.rect x="32" y="73" width={headlineWidth} height={headlineHeight} rx="2" fill="#dedede" />
+          <motion.rect x="32" y={copyY} width="245" height="8" rx="2" fill="#e8e8e8" />
+          <motion.rect x="32" y={secondY} width={secondWidth} height="8" rx="2" fill="#e8e8e8" style={{ opacity: twoLines }} />
+          <motion.rect x="431" y="75" width="96" height="32" rx="16" fill="#ececec" stroke="#dcdcdc" style={{ opacity: pill }} />
+          <motion.rect x={labelX} y="87" width="48" height="8" rx="2" fill="#cfcfcf" style={{ opacity: button }} />
+          <motion.rect x={iconX} y={iconY} width={iconSize} height={iconSize} rx="2" fill="#cfcfcf" />
+          {[32, 201, 370].map(x => <WireCard key={x} x={x} radius={cardRadius} thumbHeight={thumbHeight} metaWidth={metaWidth} avatar={avatar} />)}
         </svg>
       </div>
       <div className="wireframe-timeline">

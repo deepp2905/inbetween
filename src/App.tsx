@@ -58,6 +58,10 @@ export function App() {
         <Logo />
         <CopyPromptButton />
       </header>
+      <div className="hero">
+        <h1>See the messy middle of your designs<span className="hero-dot">.</span></h1>
+        <p>Every iteration, detour, and dead end between the first draft and the final pixel, laid out so you can watch the work take shape.</p>
+      </div>
       <section className="gallery" aria-label="Examples">
         {examples.map(example => <ExampleTile key={example.id} example={example} onOpen={openExample} />)}
       </section>

@@ -3,6 +3,14 @@
 :root{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-synthesis:none;font-optical-sizing:auto;color:#303030;background:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 *{box-sizing:border-box}body{margin:var(--ib-space-0);min-width:320px;background:#fff}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}::selection{background:#d5d5d5;color:#222}
 
+/* Light, neutral scrollbars to match the theme */
+:root{color-scheme:light;scrollbar-width:thin;scrollbar-color:#d7d7d7 transparent}
+::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+::-webkit-scrollbar-track{background:#fff}
+::-webkit-scrollbar-thumb{background:#dcdcdc;border-radius:99px;border:3px solid #fff}
+::-webkit-scrollbar-thumb:hover{background:#c4c4c4}
+::-webkit-scrollbar-corner{background:#fff}
+
 /* Homepage */
 .home{max-width:1280px;margin-inline:auto;padding:var(--ib-space-6) var(--ib-space-6) var(--ib-space-12)}
 .home-header{display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-4);min-height:44px;margin-bottom:var(--ib-space-8)}

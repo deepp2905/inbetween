@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
-import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import './wireframe-section.css';
 
 function Tick({ at, progress }: { at: number; progress: MotionValue<number> }) {
@@ -61,7 +60,6 @@ export function WireframeSection() {
       progress.stop(); setHovered(true); scrub(event.clientX);
     } else if (touch.current?.id === event.pointerId && Math.abs(event.clientX - touch.current.x) > 3) scrub(event.clientX);
   }
-  const running = playing && !reduced;
   return <section className="wireframe-section" aria-labelledby="wireframe-title">
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
     <div ref={card} className="wireframe-card" onPointerEnter={event => { if (event.pointerType === 'mouse') { progress.stop(); setHovered(true); } }} onPointerLeave={() => setHovered(false)} onPointerMove={move}
@@ -88,11 +86,11 @@ export function WireframeSection() {
         </svg>
       </div>
       <div className="wireframe-timeline">
-        <div className="wireframe-ruler" aria-hidden="true">{Array.from({ length: 49 }, (_, i) => <Tick key={i} at={i / 48} progress={progress} />)}<motion.i style={{ left: marker }} /></div>
+        <div className="wireframe-ruler" aria-hidden="true">{Array.from({ length: 97 }, (_, i) => <Tick key={i} at={i / 96} progress={progress} />)}<motion.i style={{ left: marker }} /></div>
+        <div className="wireframe-labels" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} style={{ left: `${i / 23 * 100}%` }}>{String(i + 1).padStart(2, '0')}</span>)}</div>
         <input ref={range} type="range" min="0" max="100" step="0.1" defaultValue="0" aria-label="Explore wireframe evolution" onFocus={() => { progress.stop(); setPlaying(false); }} onChange={event => { progress.stop(); setPlaying(false); progress.set(Number(event.target.value) / 100); }} />
         <div className="wireframe-endpoints"><span>First draft</span><span>Finding its form</span></div>
       </div>
-      <div className="wireframe-controls"><button type="button" aria-label={running ? 'Pause wireframe animation' : 'Play wireframe animation'} onClick={() => { if (playing) { progress.stop(); setPlaying(false); } else { setHovered(false); setPlaying(true); } }} disabled={!!reduced}>{running ? <IconPlayerPause size={14} /> : <IconPlayerPlay size={14} />}</button><span className="wireframe-hint">Hover to explore. Tap to pause and drag.</span></div>
     </div>
   </section>;
 }

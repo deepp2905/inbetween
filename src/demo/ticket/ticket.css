@@ -1,6 +1,6 @@
 .tk-stage{width:560px;padding:64px 40px;border-radius:28px;font-family:'Hanken Grotesk','DM Sans',system-ui,sans-serif;color:#232323;pointer-events:none;-webkit-font-smoothing:antialiased}
 .tk-stage *{box-sizing:border-box}
-.tk-card{position:relative;background:#fff;overflow:hidden}
+.tk-card{position:relative;background:#fff}
 .tk-head{display:flex;align-items:center;justify-content:space-between;min-height:32px}
 .tk-brand{font-size:17px;font-weight:450;letter-spacing:-.2px}
 .tk-badge{display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:450;transform-origin:right center}
@@ -19,8 +19,9 @@
 .tk-rule{background:#ececec}
 .tk-perf{border-top:1.5px dashed #dedede;height:0}
 .tk-notch{position:absolute;top:50%;translate:0 -50%;border-radius:50%}
-.tk-tear .tk-notch:nth-child(3){margin-left:-28px}
-.tk-tear .tk-notch:nth-child(4){margin-right:-28px}
+/* Each notch clips itself 2px past the card edge (not at it), so the card's anti-aliased edge is fully covered and no seam shows. */
+.tk-tear .tk-notch:nth-child(3){margin-left:-28px;clip-path:inset(0 0 0 calc(50% - 2px))}
+.tk-tear .tk-notch:nth-child(4){margin-right:-28px;clip-path:inset(0 calc(50% - 2px) 0 0)}
 .tk-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 .tk-bottom dl{display:flex;gap:40px;margin:0}
 .tk-bottom dl>div{display:flex;flex-direction:column;gap:4px;min-width:44px}

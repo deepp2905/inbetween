@@ -223,7 +223,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
 
   return <MotionConfig reducedMotion="user"><section className={`ib-journey ${className}`} aria-label={`${title} evolution`}>
     <h1 className="ib-sr-only">{title} evolution</h1>
-    {toolbar && <div className="ib-view-toolbar">{toolbar}</div>}
     <div className="ib-visual" style={{ height: settings.previewHeight }}>
       <motion.div className="ib-preview-scale" style={{ scale: settings.scale }}>
         {current ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <p className="ib-empty">No iterations yet.</p>}
@@ -240,7 +239,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       </div>
       {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <span key={revision.id} style={{ left: `${i / Math.max(1, count - 1) * 100}%` }} data-current={i === selected}>{pad(i + 1)}</span>)}</div>}
       <div className="ib-transport">
-        <span className="ib-position"><span>{pad(selected + (count ? 1 : 0))}</span><span className="ib-position-slash">/</span>{pad(count)}</span>
         <div className="ib-transport-pill">
           <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
             if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
@@ -262,6 +260,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
               </button>;
             })}
           </div>
+          {toolbar && <div className="ib-view-toolbar">{toolbar}</div>}
         </div>
       </div>
     </div>

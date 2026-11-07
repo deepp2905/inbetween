@@ -1,4 +1,8 @@
-.demo-project{width:var(--ib-size-component);max-width:100%;overflow:hidden;border:1px solid #e3e3e3;color:#2c2c2c;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5;pointer-events:none}
+.demo-project{width:var(--ib-size-component);max-width:100%;overflow:hidden;border:1px solid #e3e3e3;color:#2c2c2c;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5}
+.demo-project button{position:relative;font:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+.demo-project button::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;pointer-events:none;transition:opacity 120ms ease}
+.demo-project button:focus-visible{outline:2px solid #777;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.demo-project button:hover::after{opacity:.08}}
 .demo-project *{box-sizing:border-box}.demo-project h2,.demo-project p{margin:var(--ib-space-0)}
 .demo-top{display:flex;gap:var(--ib-space-2);align-items:center;justify-content:space-between;margin-bottom:var(--ib-space-6);min-height:36px}
 .demo-identity{display:flex;align-items:center;min-width:0;flex:1}
@@ -7,12 +11,12 @@
 .demo-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#737373;display:block;overflow:hidden;flex-shrink:0}
 .demo-status{display:flex;align-items:center;gap:var(--ib-space-1);font-size:10px;white-space:nowrap;color:#666;border:1px solid transparent;border-radius:var(--ib-radius-small);flex-shrink:0}
 .demo-status i{width:4px;height:4px;background:#737373;border-radius:var(--ib-radius-pill)}
-.demo-dots{display:block;overflow:hidden;flex-shrink:0;color:#737373}
+.demo-dots{display:grid;place-items:center;height:24px;border-radius:var(--ib-radius-small);overflow:hidden;flex-shrink:0;color:#737373}
 .demo-project h2{line-height:1.25;font-weight:500;letter-spacing:-.9px}
 .demo-description{position:relative;height:42px;color:#737373;font-size:12px;line-height:1.7;margin-top:var(--ib-space-2);max-width:270px}
 .demo-description p{position:absolute;inset:var(--ib-space-0)}
 .demo-tags{display:flex;align-items:flex-start;gap:var(--ib-space-1);overflow:hidden;white-space:nowrap}
-.demo-tags span{padding:var(--ib-space-1) var(--ib-space-2);background:#f0f0f0;border:1px solid #e8e8e8;border-radius:var(--ib-radius-tight);font-size:9px;color:#707070}
+.demo-project .demo-tags button{padding:var(--ib-space-1) var(--ib-space-2);background:#f0f0f0;border:1px solid #e8e8e8;border-radius:var(--ib-radius-tight);font-size:9px;color:#707070}
 .demo-progress-wrap{overflow:hidden}.demo-progress-label{display:flex;justify-content:space-between;font-size:9px;color:#737373;margin-bottom:var(--ib-space-2)}
 .demo-progress{height:4px;background:#eaeaea;border-radius:var(--ib-radius-tight);overflow:hidden}.demo-progress span{display:block;width:65%;height:100%;background:#8a8a8a}
 .demo-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-2);font-size:10px;min-height:29px}

@@ -120,7 +120,7 @@ export function WireframeSection() {
         <div className="wireframe-ruler" aria-hidden="true">{Array.from({ length: TICKS }, (_, i) => <Tick key={i} at={i / (TICKS - 1)} progress={progress} />)}<motion.i style={{ left: marker }} /></div>
         <div className="wireframe-labels" aria-hidden="true">{Array.from({ length: STEPS }, (_, i) => <span key={i} style={{ left: `${i / (STEPS - 1) * 100}%` }}>{String(i + 1).padStart(2, '0')}</span>)}</div>
         <input ref={range} type="range" min="0" max="100" step="0.1" defaultValue="0" aria-label="Explore wireframe evolution" onFocus={() => { progress.stop(); setPlaying(false); }} onChange={event => { progress.stop(); setPlaying(false); progress.set(Number(event.target.value) / 100); }} />
-        <div className="wireframe-endpoints"><span>First draft</span><span>Finding its form</span></div>
+        <div className="wireframe-endpoints"><span>Finding its form</span></div>
       </div>
     </div>
   </section>;

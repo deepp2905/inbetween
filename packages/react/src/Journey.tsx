@@ -200,7 +200,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const current = SPEEDS.findIndex(option => option.rate === speed);
     const next = (current + step + SPEEDS.length) % SPEEDS.length;
     setSpeed(SPEEDS[next].rate);
-    (event.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
   }
 
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
@@ -252,11 +252,12 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
               </motion.span>
             </AnimatePresence>
           </button>
-          <div className="ib-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={speedKeyboard}>
+          <div className="ib-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={speedKeyboard} style={{ '--ib-speed-index': Math.max(0, SPEEDS.findIndex(option => option.rate === speed)) } as CSSProperties}>
+            {/* One indicator positioned within the group, so page layout shifts never animate it. */}
+            <span className="ib-speed-indicator" aria-hidden="true" />
             {SPEEDS.map(option => {
               const active = option.rate === speed;
               return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => setSpeed(option.rate)}>
-                {active && <motion.span layoutId={`${sliderId}-speed`} className="ib-speed-indicator" transition={{ type: 'spring', duration: 0.35, bounce: 0.2 }} />}
                 <span className="ib-speed-label">{option.label}</span>
               </button>;
             })}

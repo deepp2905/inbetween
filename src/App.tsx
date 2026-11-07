@@ -18,6 +18,22 @@ function readLocation() {
   return { id, index: Number.isFinite(v) && v > 0 ? Math.min(last, Math.round(v) - 1) : last };
 }
 
+/** Home link whose bars run a short wave on hover; the wave always finishes once started. */
+function Logo() {
+  const [waving, setWaving] = useState(false);
+  const timer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  function wave() {
+    if (waving) return;
+    setWaving(true);
+    timer.current = window.setTimeout(() => setWaving(false), 1800);
+  }
+  return <a className="brand logo" href="/" aria-label="inbetween home" data-waving={waving} onPointerEnter={wave}>
+    <svg className="logo-mark" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#222" /><g stroke="#fff" strokeWidth="2" strokeLinecap="round"><path className="logo-bar" d="M11 16v8" /><path className="logo-bar" d="M17 11v18" /><path className="logo-bar" d="M23 11v18" /><path className="logo-bar" d="M29 16v8" /></g></svg>
+    <span className="logo-name">inbetween</span>
+  </a>;
+}
+
 export function App() {
   const [initial] = useState(readLocation);
   const [openId, setOpenId] = useState<string | null>(initial.id);
@@ -38,10 +54,7 @@ export function App() {
   return <MotionConfig reducedMotion="user">
     <main className="home" inert={!!open}>
       <header className="home-header">
-        <a className="brand" href="/" aria-label="inbetween home">
-          <img src="/favicon.svg" width={28} height={28} alt="" />
-          <span>inbetween</span>
-        </a>
+        <Logo />
         <CopyPromptButton />
       </header>
       <section className="gallery" aria-label="Examples">

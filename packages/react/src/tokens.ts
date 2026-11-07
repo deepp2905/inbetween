@@ -5,3 +5,5 @@ export const spacing = tokens.spacing;
 export const radius = tokens.radius;
 export const sizes = tokens.size;
 export const shadows = tokens.shadow;
+
+export const motionTokens = tokens.motion;

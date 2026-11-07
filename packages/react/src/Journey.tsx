@@ -18,11 +18,11 @@ const DEFAULT_RATE = 2;
 
 interface SwellShape { rest: number; spread: number; strength: number }
 
-function RulerTick({ at, major, position, shape }: { at: number; major: boolean; position: RevisionRenderContext<unknown>['position']; shape: SwellShape }) {
+function RulerTick({ at, major, hovered, position, shape }: { at: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; shape: SwellShape }) {
   const { rest, spread, strength } = shape;
   const scale = useTransform(position, p => rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength);
   const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / (spread * 0.95), 2)) * 0.4 * strength);
-  return <motion.span className="ib-ruler-tick" style={{ scaleY: scale, opacity }} />;
+  return <motion.span className="ib-ruler-tick" data-hovered={hovered || undefined} style={{ scaleY: scale, opacity }} />;
 }
 
 export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar }: JourneyProps<T>) {
@@ -231,7 +231,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     </div>
     <div className="ib-timeline" style={timelineStyle}>
       <div className="ib-ruler"><div className="ib-ticks" ref={tickTrack}>
-        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}`} at={i / divisions * Math.max(0, count - 1)} major={i % settings.barsPerRevision === 0} position={position} shape={shape} />)}
+        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}`} at={i / divisions * Math.max(0, count - 1)} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={position} shape={shape} />)}
         {hoveredVersion !== null && count > 0 && <span className="ib-version-tooltip" role="tooltip" style={{ left: `${(hoveredTick ?? 0) / divisions * 100}%` }}>Version {hoveredVersion + 1}</span>}
       </div></div>
       <div className="ib-slider-hit-area">

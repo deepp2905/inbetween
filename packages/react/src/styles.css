@@ -14,7 +14,8 @@
 .ib-timeline{--ib-timeline-w:740px;--ib-bar-h:72px;--ib-bar-w:1px;--ib-bar-radius:0px;--ib-bar-color:#858585;--ib-playhead:#333;--ib-ruler-h:calc(var(--ib-bar-h) + 8px);position:relative;width:min(var(--ib-timeline-w),var(--ib-timeline-max,92%));margin:auto auto var(--ib-space-10);padding-top:var(--ib-space-1);flex-shrink:0}
 .ib-ruler{height:var(--ib-ruler-h);position:relative}
 .ib-ticks{height:var(--ib-bar-h);position:absolute;inset:var(--ib-space-0) var(--ib-space-3) var(--ib-space-2);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.ib-ruler-tick{height:var(--ib-bar-h);width:var(--ib-bar-w);margin-inline:calc(var(--ib-bar-w) / -2);border-radius:var(--ib-bar-radius);background:var(--ib-bar-color);transform-origin:center bottom;flex-shrink:0}
+.ib-ruler-tick{height:var(--ib-bar-h);width:var(--ib-bar-w);margin-inline:calc(var(--ib-bar-w) / -2);border-radius:var(--ib-bar-radius);background:var(--ib-bar-color);transform-origin:center bottom;flex-shrink:0;transition:background-color 120ms ease}
+.ib-ruler-tick[data-hovered]{background:#4a4a4a;opacity:.9!important}
 .ib-slider-hit-area{position:absolute;top:var(--ib-space-1);left:var(--ib-space-0);right:var(--ib-space-0);height:var(--ib-ruler-h)}
 .ib-scrubber{appearance:none;-webkit-appearance:none;width:100%;height:var(--ib-ruler-h);background:transparent;margin:var(--ib-space-0);cursor:ew-resize;touch-action:pan-y}
 .ib-scrubber::-webkit-slider-runnable-track{height:1px;background:transparent}

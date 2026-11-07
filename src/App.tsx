@@ -6,6 +6,8 @@ import { ExampleTile } from './gallery/ExampleTile';
 import { ExampleDrawer } from './gallery/ExampleDrawer';
 import { CopyPromptButton } from './gallery/CopyPromptButton';
 import { HeroTimeline } from './gallery/HeroTimeline';
+import { WireframeSection } from './gallery/WireframeSection';
+import { GetStartedSection, SiteFooter } from './gallery/GetStartedSection';
 
 const lastIndex = (id: string) => (examples.find(e => e.id === id)?.revisions.length ?? 1) - 1;
 
@@ -65,6 +67,9 @@ export function App() {
       <section className="gallery" aria-label="Examples">
         {examples.map(example => <ExampleTile key={example.id} example={example} onOpen={openExample} />)}
       </section>
+      <WireframeSection />
+      <GetStartedSection />
+      <SiteFooter />
     </main>
     <AnimatePresence onExitComplete={() => trigger.current?.focus()}>
       {open && <ExampleDrawer key={open.id} example={open} index={index} onIndexChange={setIndex} onClose={close} settings={settings} onSettingsChange={setSettings} />}

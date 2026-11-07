@@ -56,7 +56,7 @@ test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' }); await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   await slider.press('ArrowRight'); await expect(slider).toHaveAttribute('aria-valuenow', '2'); await expect(page).toHaveURL(/v=2$/);
-  await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '24');
+  await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '31');
   await expect.poll(() => page.locator('.drawer .demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(24);
   await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await scrubTo(slider, 1.5);
@@ -135,7 +135,7 @@ test('timeline controls restyle the bars and copy their values', async ({ page, 
 
 test('playback can be interrupted and stops at the final iteration', async ({ page }) => {
   await openProject(page, 22); await page.getByRole('button', { name: 'Play journey' }).click();
-  await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '24', { timeout: 5000 });
+  await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '31', { timeout: 5000 });
   await expect(page.getByRole('button', { name: 'Play journey' })).toBeVisible();
   await page.getByRole('button', { name: 'Play journey' }).click();
   await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '1');
@@ -163,8 +163,8 @@ test('animated end jumps and rapid arrow inputs preserve their intended destinat
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   await slider.press('ArrowRight'); await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuenow', '3');
-  await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '24');
-  await expect(page).toHaveURL(/v=24$/);
+  await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '31');
+  await expect(page).toHaveURL(/v=31$/);
   await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
   await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await expect.poll(async () => Number(await slider.inputValue())).toBe(0);
@@ -211,7 +211,7 @@ test('dense ruler bars show and navigate to their nearest saved version', async 
   expect(Number(await slider.inputValue())).toBe(0);
   await page.mouse.up();
   await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
-  await expect(page).toHaveURL(/v=24$/);
+  await expect(page).toHaveURL(/v=31$/);
   // The 77th decorative bar sits between versions and maps to the nearest, iteration 16, not a fractional revision.
   await page.mouse.move(box.x + box.width * 76 / 115, box.y + 40);
   await expect(page.getByRole('tooltip')).toHaveText('Version 16');

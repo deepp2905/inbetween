@@ -1,6 +1,6 @@
 # inbetween
 
-A minimal microsite for the messy middle: one component, twenty-four iterations, and a timeline that lets you feel the changes.
+A minimal microsite for the messy middle: one component, thirty-one iterations, and a timeline that lets you feel the changes.
 
 **React · TypeScript · Framer Motion · Tabler Icons.** Neutral grays, shared 4px spacing tokens, and a rounded radius scale.
 
@@ -25,7 +25,7 @@ Open http://127.0.0.1:5173. This address is a local Vite development server, not
 - Reduced motion uses discrete saved states. Keyboard arrows step one iteration; Page Up/Down step five; Home/End select the bounds.
 - Playback is user initiated, interruptible, and stops at the last iteration or when the page is hidden.
 
-The 24 revisions and notes are illustrative data. Transitional values are visual interpolation between saved endpoints, not additional historical versions.
+The 31 project-card revisions and notes are illustrative data. Transitional values are visual interpolation between saved endpoints, not additional historical versions.
 
 ## Tweak panel
 

@@ -20,7 +20,7 @@
 .copy-prompt:active{scale:.97}
 .copy-icon{display:grid;place-items:center;width:16px;height:16px}
 .copy-icon>span{display:grid;place-items:center}
-.hero{margin:15px 0 72px}
+.hero{margin:48px 0 72px}
 .hero h1{margin:0 0 12px;color:#333;font-size:43px;font-weight:450;letter-spacing:-1.65px;line-height:1.15;text-wrap:balance}
 .hero-dot{color:#989898}
 .hero p{max-width:560px;margin:0;color:#666;font-size:15px;line-height:24px;text-wrap:pretty}
@@ -62,7 +62,7 @@
 @media(max-width:760px){
   .home{padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-10)}
   .home-header{margin-bottom:var(--ib-space-5)}
-  .hero{margin:8px 0 48px}
+  .hero{margin:24px 0 48px}
   .hero h1{font-size:32px;letter-spacing:-1.1px}
   .gallery{grid-template-columns:minmax(0,1fr);gap:var(--ib-space-3)}
   .tile{border-radius:var(--ib-radius-round)}

@@ -1,0 +1,16 @@
+.cx-stage{width:400px;padding:56px 44px;border-radius:28px;display:flex;justify-content:center;font-family:Inter,system-ui,sans-serif;pointer-events:none;-webkit-font-smoothing:antialiased}
+.cx-stage *{box-sizing:border-box}
+.cx-card{width:312px;padding:16px;border:1px solid}
+.cx-head{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:15px;font-weight:600;letter-spacing:-.1px}
+.cx-compact{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;background:#fff;color:#111;font-size:14px;font-weight:500;transform-origin:right center}
+.cx-number{position:relative;margin-top:6px}
+.cx-number p{position:absolute;left:0;bottom:0;margin:0;white-space:nowrap}
+.cx-raw{font-size:14px;font-weight:500;line-height:22px}
+.cx-big{font-size:32px;font-weight:600;letter-spacing:-.6px;line-height:40px}
+.cx-big small{font-size:13px;font-weight:400;letter-spacing:0;color:#8c8c8c}
+.cx-bar{position:relative;display:flex;margin-top:12px;overflow:hidden}
+.cx-bar>span{flex-basis:0;min-width:0}
+.cx-gloss{position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 55%);pointer-events:none}
+.cx-legend{display:flex;flex-wrap:wrap;align-content:flex-start;row-gap:6px;margin:0;padding:0;list-style:none;overflow:hidden}
+.cx-legend li{display:flex;align-items:center;gap:8px;height:20px;border-radius:999px;font-size:13px;font-weight:500}
+.cx-legend li i{width:8px;height:8px;border-radius:2px;flex-shrink:0}

@@ -29,20 +29,21 @@ The 24 revisions and notes are illustrative data. Transitional values are visual
 
 ## Tweak panel
 
-All four sections collapse independently.
+Sections open one at a time.
 
 | Section | Controls |
 | --- | --- |
+| Bars | Spacing, bars per version, thickness, corner radius, max height, resting height |
+| Swell | Width and strength of the rise around the active bar |
+| Timeline | Max width, version labels on/off, bar and playhead colors |
 | Layout | Preview-area height and independent component scale |
-| Motion | Easing/spring mode, duration, stiffness, damping, and mass |
-| Easing | Named curves and custom cubic-Bezier coordinates |
 | Presets | Name, save/update, apply, and delete browser-local presets |
 
 Every setting can be copied or reset. Section actions copy/reset the section; footer actions copy the complete configuration as JSON or reset all values. Resetting values preserves saved presets.
 
 Presets persist in this browser under `inbetween.presets.v1`. A matching preset name updates that preset. They are not synchronized, exported, or imported. Stored data is validated and bounded before use; unavailable storage and clipboard operations report failure in the panel.
 
-Default transitions are 280ms ease-out; spring parameters can be adjusted separately. Easing controls are inactive while spring mode is selected. Motion controls affect movement between selections, not lag behind the pointer during scrubbing.
+Movement between selections uses one fixed 280ms ease-out transition (slightly longer for longer jumps). The panel opens and closes without layout animation.
 
 ## Separation and reuse
 

@@ -1,22 +1,21 @@
 import type { JourneySettings } from './types';
 
 export const defaultSettings: Readonly<JourneySettings> = {
-  previewHeight: 560, scale: 1, mode: 'easing', duration: 280,
-  stiffness: 400, damping: 36, mass: 1,
-  easing: 'ease-out', x1: 0.19, y1: 1, x2: 0.22, y2: 1,
+  previewHeight: 560, scale: 1,
+  barSpacing: 17, barsPerRevision: 5, barThickness: 1, barRadius: 4,
+  maxBarHeight: 114, restHeight: 0.07, swellWidth: 3.4, swellStrength: 1,
+  timelineWidth: 980, showLabels: true,
+  barColor: '#858585', playheadColor: '#333333',
 };
 
-export const easingCurves = {
-  'ease-out': [0.19, 1, 0.22, 1],
-  'ease-in-out': [0.645, 0.045, 0.355, 1],
-  linear: [0, 0, 1, 1],
+export const settingBounds = {
+  previewHeight: [240, 900, 10], scale: [0.5, 1.6, 0.05],
+  barSpacing: [1, 24, 0.5], barsPerRevision: [1, 8, 1], barThickness: [1, 8, 0.5], barRadius: [0, 4, 0.5],
+  maxBarHeight: [24, 160, 2], restHeight: [0.05, 0.8, 0.01],
+  swellWidth: [0.5, 12, 0.1], swellStrength: [0, 1, 0.05], timelineWidth: [320, 1400, 10],
 } as const;
 
-export const settingBounds = {
-  previewHeight: [240, 900, 10], scale: [0.5, 1.6, 0.05], duration: [0, 1200, 10],
-  stiffness: [40, 1000, 10], damping: [5, 100, 1], mass: [0.1, 3, 0.1],
-  x1: [0, 1, 0.01], y1: [-1, 2, 0.01], x2: [0, 1, 0.01], y2: [-1, 2, 0.01],
-} as const;
+const hex = /^#[0-9a-f]{6}$/i;
 
 /** Validate untrusted localStorage data, including every nested setting. */
 export function sanitizeSettings(value: unknown): JourneySettings {
@@ -27,11 +26,8 @@ export function sanitizeSettings(value: unknown): JourneySettings {
     const n = source[key];
     if (typeof n === 'number' && Number.isFinite(n)) result[key] = Math.max(settingBounds[key][0], Math.min(settingBounds[key][1], n));
   }
-  if (source.mode === 'easing' || source.mode === 'spring') result.mode = source.mode;
-  if (['ease-out', 'ease-in-out', 'linear', 'custom'].includes(String(source.easing))) result.easing = source.easing as JourneySettings['easing'];
-  if (result.easing !== 'custom') {
-    const [x1, y1, x2, y2] = easingCurves[result.easing];
-    Object.assign(result, { x1, y1, x2, y2 });
-  }
+  if (typeof source.showLabels === 'boolean') result.showLabels = source.showLabels;
+  if (typeof source.barColor === 'string' && hex.test(source.barColor)) result.barColor = source.barColor;
+  if (typeof source.playheadColor === 'string' && hex.test(source.playheadColor)) result.playheadColor = source.playheadColor;
   return result;
 }

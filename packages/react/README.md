@@ -24,7 +24,7 @@ Each `Revision<T>` has `id`, `label`, `data`, and `story: { title, body, changes
 
 Use `initialIndex` for initial zero-based selection, or `index` and `onIndexChange` together for controlled navigation. `settings` accepts layout and transition configuration. `toolbar` is an optional React control slot.
 
-`TweakPanel` takes `settings`, `onChange`, `onClose`, and an optional `storageKey`. It provides collapsible Layout, Motion, Easing, and Presets sections, copy/reset controls, and validated browser-only named presets. The caller controls its visibility. Presets have no import/export or account synchronization.
+`TweakPanel` takes `settings`, `onChange`, `onClose`, and an optional `storageKey`. It provides collapsible Bars, Swell, Timeline, Layout, and Presets sections, copy/reset controls, and validated browser-only named presets. The caller controls its visibility. Presets have no import/export or account synchronization.
 
 Exports include `JourneySettings`, `RevisionRenderContext`, `defaultSettings`, `sanitizeSettings`, and the numeric `spacing`, `radius`, `sizes`, and `shadows` tokens. The stylesheet includes generated CSS variables from the same token source. Spacing uses a 4px grid; renderers can interpolate between tokenized endpoints.
 

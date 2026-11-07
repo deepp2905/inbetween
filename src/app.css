@@ -24,6 +24,11 @@
 .hero{margin:48px 0 72px}
 .hero h1{margin:0 0 12px;color:#333;font-size:43px;font-weight:450;letter-spacing:-1.65px;line-height:1.15;text-wrap:balance}
 .hero-dot{color:#989898}
+/* Mini timeline inside the headline: bars grow from the baseline like the real ruler, just a touch thicker. */
+.hero-nowrap{white-space:nowrap}
+.hero-tl{position:relative;display:inline-flex;align-items:flex-end;justify-content:space-between;width:2.025em;height:.74em;margin-inline:.04em;vertical-align:baseline;cursor:ew-resize}
+.hero-tl-bar{width:2px;height:100%;border-radius:2px;background:#858585;transform-origin:center bottom;flex-shrink:0}
+.hero-tl-playhead{position:absolute;bottom:-.08em;width:2px;height:calc(100% + .16em);margin-left:-1px;border-radius:2px;background:#333;pointer-events:none}
 .hero p{max-width:560px;margin:0;color:#666;font-size:15px;line-height:24px;text-wrap:pretty}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ib-space-4)}
 .tile{position:relative;display:flex;flex-direction:column;background:#f4f4f4;border-radius:var(--ib-radius-panel);overflow:hidden;transition:background-color 200ms ease}

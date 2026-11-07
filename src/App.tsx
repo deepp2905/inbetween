@@ -5,6 +5,7 @@ import { examples, settingsFor, type Example } from './gallery/examples';
 import { ExampleTile } from './gallery/ExampleTile';
 import { ExampleDrawer } from './gallery/ExampleDrawer';
 import { CopyPromptButton } from './gallery/CopyPromptButton';
+import { HeroTimeline } from './gallery/HeroTimeline';
 
 const lastIndex = (id: string) => (examples.find(e => e.id === id)?.revisions.length ?? 1) - 1;
 
@@ -58,7 +59,7 @@ export function App() {
         <CopyPromptButton />
       </header>
       <div className="hero">
-        <h1>See the messy middle of your designs<span className="hero-dot">.</span></h1>
+        <h1>See the <span className="hero-nowrap">messy <HeroTimeline /> middle</span><br />of your designs<span className="hero-dot">.</span></h1>
         <p>Every iteration, detour, and dead end between the first draft and the final pixel, laid out so you can watch the work take shape.</p>
       </div>
       <section className="gallery" aria-label="Examples">

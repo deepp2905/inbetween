@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { defaultSettings, type JourneySettings } from '@inbetween/react';
-import { examples, type Example } from './gallery/examples';
+import type { JourneySettings } from '@inbetween/react';
+import { examples, settingsFor, type Example } from './gallery/examples';
 import { ExampleTile } from './gallery/ExampleTile';
 import { ExampleDrawer } from './gallery/ExampleDrawer';
 import { CopyPromptButton } from './gallery/CopyPromptButton';
@@ -38,7 +38,7 @@ export function App() {
   const [initial] = useState(readLocation);
   const [openId, setOpenId] = useState<string | null>(initial.id);
   const [index, setIndex] = useState(initial.index);
-  const [settings, setSettings] = useState<JourneySettings>({ ...defaultSettings });
+  const [settings, setSettings] = useState<JourneySettings>(() => settingsFor(examples.find(e => e.id === initial.id)));
   const trigger = useRef<HTMLButtonElement | null>(null);
   const open = examples.find(e => e.id === openId) ?? null;
 
@@ -50,7 +50,7 @@ export function App() {
   }, [openId, index]);
 
   const close = useCallback(() => setOpenId(null), []);
-  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(lastIndex(example.id)); setOpenId(example.id); }, []);
+  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(lastIndex(example.id)); setSettings(settingsFor(example)); setOpenId(example.id); }, []);
 
   return <MotionConfig reducedMotion="user">
     <main className="home" inert={!!open}>

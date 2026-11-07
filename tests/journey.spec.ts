@@ -22,7 +22,7 @@ test('fractional scrubbing interpolates actual properties without remounting', a
   const card = page.locator('.demo-project');
   await card.evaluate(el => el.setAttribute('data-continuity', 'preserved'));
   await scrubTo(page.getByRole('slider', { name: 'Scrub iterations' }), 1.5);
-  await expect.poll(() => card.evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBeCloseTo(9, 1);
+  await expect.poll(() => card.evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBeCloseTo(8, 1);
   await expect(card).toHaveAttribute('data-continuity', 'preserved');
   await scrubTo(page.getByRole('slider', { name: 'Scrub iterations' }), 2.5);
   await expect.poll(() => page.locator('.demo-mark-wrap').evaluate(el => parseFloat(getComputedStyle(el).width))).toBeCloseTo(18, 1);
@@ -46,7 +46,7 @@ test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   await slider.press('ArrowRight'); await expect(slider).toHaveAttribute('aria-valuenow', '2'); await expect(page).toHaveURL(/v=2$/);
   await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '24');
-  await expect.poll(() => page.locator('.demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(20);
+  await expect.poll(() => page.locator('.demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(24);
   await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await scrubTo(slider, 1.5);
   await expect.poll(() => page.locator('.demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(12);

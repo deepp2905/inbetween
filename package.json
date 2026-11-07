@@ -8,7 +8,8 @@
   ],
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build && npm run build --workspace @inbetween/react",
+    "build": "npm run tokens && tsc --noEmit && vite build && npm run build --workspace @inbetween/react",
+    "tokens": "node scripts/generate-tokens.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test"
   },

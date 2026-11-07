@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { IconArrowUpRight, IconDots, IconLayoutGrid } from '@tabler/icons-react';
-import type { Revision, RevisionRenderContext } from '@inbetween/react';
+import { shadows, sizes, spacing, type Revision, type RevisionRenderContext } from '@inbetween/react';
 import type { CardDesign } from './history';
 import styles from './project-card.css?inline';
+import tokenStyles from '../../packages/react/src/tokens.css?inline';
 
 type NumericField = { [K in keyof CardDesign]: CardDesign[K] extends string ? never : K }[keyof CardDesign];
 function useField(position: MotionValue<number>, revisions: readonly Revision<CardDesign>[], key: NumericField) {
@@ -30,32 +31,32 @@ export function ProjectCard({ context: { position, revisions } }: { context: Rev
   const usefulMeta = useField(position, revisions, 'usefulMeta');
   const compactStatus = useField(position, revisions, 'compactStatus');
   const background = useTransform(loud, [0, 1], ['#ffffff', '#e2e2e2']);
-  const boxShadow = useTransform(shadow, s => `0 ${s * 7 + 1}px ${s * 17 + 3}px rgba(0,0,0,${0.018 + s * 0.027})`);
-  const iconWidth = useTransform(icon, v => v * 36);
-  const iconGap = useTransform(icon, v => v * 9);
-  const labelWidth = useTransform(label, v => v * 75);
-  const coverHeight = useTransform(cover, v => v * 76);
-  const coverMargin = useTransform(cover, v => v * 18);
-  const tagHeight = useTransform(tags, v => v * 25);
-  const tagMargin = useTransform(tags, v => v * 17);
-  const progressHeight = useTransform(progress, v => v * 34);
-  const progressMargin = useTransform(progress, v => v * 20);
+  const boxShadow = useTransform(shadow, [0, 1, 2], [shadows.rest, shadows.raised, shadows.floating].map(s => `0 ${s.y}px ${s.blur}px rgba(0,0,0,${s.opacity})`));
+  const iconWidth = useTransform(icon, v => v * sizes.mark);
+  const iconGap = useTransform(icon, v => v * spacing[2]);
+  const labelWidth = useTransform(label, v => v * spacing[19]);
+  const coverHeight = useTransform(cover, v => v * sizes.cover);
+  const coverMargin = useTransform(cover, v => v * spacing[5]);
+  const tagHeight = useTransform(tags, v => v * sizes.tagRow);
+  const tagMargin = useTransform(tags, v => v * spacing[4]);
+  const progressHeight = useTransform(progress, v => v * sizes.progressRow);
+  const progressMargin = useTransform(progress, v => v * spacing[5]);
   const actionBackground = useTransform(filled, [0, 1], ['#ffffff00', '#363636']);
   const actionColor = useTransform(filled, [0, 1], ['#525252', '#ffffff']);
-  const actionPaddingX = useTransform(filled, v => v * 8);
-  const actionPaddingY = useTransform(filled, v => v * 7);
+  const actionPaddingX = useTransform(filled, v => v * spacing[2]);
+  const actionPaddingY = useTransform(filled, v => v * spacing[2]);
   const statusBackground = useTransform(compactStatus, [0, 1], ['#f5f5f500', '#f5f5f5']);
   const statusBorder = useTransform(compactStatus, [0, 1], ['#ececec00', '#ececec']);
-  const statusPaddingX = useTransform(compactStatus, v => v * 7);
-  const statusPaddingY = useTransform(compactStatus, v => v * 4);
+  const statusPaddingX = useTransform(compactStatus, v => v * spacing[2]);
+  const statusPaddingY = useTransform(compactStatus, v => v * spacing[1]);
   const dotsOpacity = useTransform(label, v => 1 - v);
-  const dotsWidth = useTransform(label, v => (1 - v) * 16);
+  const dotsWidth = useTransform(label, v => (1 - v) * spacing[4]);
   const oldMetaOpacity = useTransform(usefulMeta, v => 1 - v);
   const firstDescription = useTransform(position, p => 1 - clamp01(p - 10));
   const secondDescription = useTransform(position, p => clamp01(p - 10) * (1 - clamp01(p - 21)));
   const finalDescription = useTransform(position, p => clamp01(p - 21));
 
-  return <><style>{styles}</style><motion.article className="demo-project" aria-label="Fieldnotes project card" style={{ padding, borderRadius: radius, background, boxShadow }}>
+  return <><style>{tokenStyles + styles}</style><motion.article className="demo-project" aria-label="Fieldnotes project card" style={{ padding, borderRadius: radius, background, boxShadow }}>
     <motion.div className="demo-cover" style={{ height: coverHeight, marginBottom: coverMargin, opacity: cover }} aria-hidden="true"><span /><span /><span /></motion.div>
     <div className="demo-top"><div className="demo-identity"><motion.div className="demo-mark-wrap" style={{ width: iconWidth, marginRight: iconGap, opacity: icon }}><span className="demo-project-mark"><IconLayoutGrid size={20} strokeWidth={1.4} /></span></motion.div><motion.span className="demo-label" style={{ width: labelWidth, opacity: label }}>Personal project</motion.span></div><motion.span className="demo-status" style={{ background: statusBackground, borderColor: statusBorder, paddingLeft: statusPaddingX, paddingRight: statusPaddingX, paddingTop: statusPaddingY, paddingBottom: statusPaddingY }}><i />In progress</motion.span><motion.span className="demo-dots" style={{ width: dotsWidth, opacity: dotsOpacity }}><IconDots size={16} /></motion.span></div>
     <motion.h2 style={{ fontSize: titleSize }}>Fieldnotes</motion.h2>

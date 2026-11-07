@@ -1,26 +1,55 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion';
-import { IconAdjustmentsHorizontal } from '@tabler/icons-react';
-import { defaultSettings, Journey, spacing, TweakPanel, type JourneySettings } from '@inbetween/react';
-import { history } from './demo/history';
-import { ProjectCard } from './demo/ProjectCard';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { defaultSettings, type JourneySettings } from '@inbetween/react';
+import { examples } from './gallery/examples';
+import { ExampleTile } from './gallery/ExampleTile';
+import { ExampleDrawer } from './gallery/ExampleDrawer';
+import { CopyPromptButton } from './gallery/CopyPromptButton';
+
+const lastIndex = (id: string) => (examples.find(e => e.id === id)?.revisions.length ?? 1) - 1;
+
+/** Deep links: ?example=<id>&v=<1-based iteration>. */
+function readLocation() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('example');
+  if (!id || !examples.some(e => e.id === id)) return { id: null, index: 0 };
+  const v = Number(params.get('v'));
+  const last = lastIndex(id);
+  return { id, index: Number.isFinite(v) && v > 0 ? Math.min(last, Math.round(v) - 1) : last };
+}
 
 export function App() {
-  const [panelOpen, setPanelOpen] = useState(false);
+  const [initial] = useState(readLocation);
+  const [openId, setOpenId] = useState<string | null>(initial.id);
+  const [index, setIndex] = useState(initial.index);
   const [settings, setSettings] = useState<JourneySettings>({ ...defaultSettings });
-  const [index, setIndex] = useState(() => {
-    const v = Number(new URLSearchParams(window.location.search).get('v') ?? '24');
-    return Math.max(0, Math.min(history.length - 1, Number.isFinite(v) ? Math.round(v) - 1 : 23));
-  });
-  const toggle = useRef<HTMLButtonElement>(null);
-  const reduced = useReducedMotion();
-  useEffect(() => { const url = new URL(window.location.href); url.searchParams.set('v', String(index + 1)); window.history.replaceState(null, '', url); }, [index]);
-  function closePanel() { setPanelOpen(false); toggle.current?.focus(); }
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const open = examples.find(e => e.id === openId) ?? null;
 
-  return <MotionConfig reducedMotion="user"><main className="microsite" data-panel-open={panelOpen} onKeyDown={event => { if (event.key === 'Escape' && panelOpen) closePanel(); }}>
-    <motion.div className="microsite-viewer" layout={!reduced} transition={{ type: 'spring', duration: 0.35, bounce: 0 }}>
-      <Journey title="Project card" revisions={history} settings={settings} index={index} onIndexChange={setIndex} renderRevision={(_revision, context) => <ProjectCard context={context} />} toolbar={<button ref={toggle} type="button" className="tweak-toggle" aria-label={panelOpen ? 'Collapse tweak panel' : 'Open tweak panel'} aria-expanded={panelOpen} onClick={() => panelOpen ? closePanel() : setPanelOpen(true)} title="Tweak"><IconAdjustmentsHorizontal size={18} /></button>} />
-    </motion.div>
-    <AnimatePresence initial={false}>{panelOpen && <motion.div className="microsite-panel" key="tweaks" initial={{ opacity: 0, transform: reduced ? 'none' : `translateX(${spacing[3]}px)` }} animate={{ opacity: 1, transform: 'translateX(0px)' }} exit={{ opacity: 0, transform: reduced ? 'none' : `translateX(${spacing[2]}px)` }} transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}><TweakPanel settings={settings} onChange={setSettings} onClose={closePanel} /></motion.div>}</AnimatePresence>
-  </main></MotionConfig>;
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (openId) { url.searchParams.set('example', openId); url.searchParams.set('v', String(index + 1)); }
+    else { url.searchParams.delete('example'); url.searchParams.delete('v'); }
+    window.history.replaceState(null, '', url);
+  }, [openId, index]);
+
+  const close = useCallback(() => setOpenId(null), []);
+
+  return <MotionConfig reducedMotion="user">
+    <main className="home" inert={!!open}>
+      <header className="home-header">
+        <a className="brand" href="/" aria-label="inbetween home">
+          <img src="/favicon.svg" width={28} height={28} alt="" />
+          <span>inbetween</span>
+        </a>
+        <CopyPromptButton />
+      </header>
+      <section className="gallery" aria-label="Examples">
+        {examples.map(example => <ExampleTile key={example.id} example={example} onOpen={button => { trigger.current = button; setIndex(lastIndex(example.id)); setOpenId(example.id); }} />)}
+      </section>
+    </main>
+    <AnimatePresence onExitComplete={() => trigger.current?.focus()}>
+      {open && <ExampleDrawer key={open.id} example={open} index={index} onIndexChange={setIndex} onClose={close} settings={settings} onSettingsChange={setSettings} />}
+    </AnimatePresence>
+  </MotionConfig>;
 }

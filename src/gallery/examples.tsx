@@ -21,8 +21,8 @@ export interface Example<T = any> {
 function example<T>(value: Example<T>): Example { return value as Example; }
 
 export const examples: Example[] = [
-  example({ id: 'project-card', title: 'Project card', width: 340, revisions: projectHistory, render: context => <ProjectCard context={context} /> }),
   example({ id: 'ticket', title: 'Train ticket', width: 560, revisions: ticketHistory, render: context => <Ticket context={context} /> }),
   example({ id: 'player', title: 'Music player', width: 440, revisions: playerHistory, render: context => <Player context={context} /> }),
   example({ id: 'context', title: 'Context meter', width: 400, revisions: contextHistory, render: context => <ContextMeter context={context} /> }),
+  example({ id: 'project-card', title: 'Project card', width: 340, revisions: projectHistory, render: context => <ProjectCard context={context} /> }),
 ];

@@ -6,8 +6,6 @@ import { FitPreview } from './FitPreview';
 import type { Example } from './examples';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
-/** The tweak panel is an authoring tool: `vite build` replaces this with false and drops it. */
-const TWEAKS_ENABLED = import.meta.env.DEV;
 
 interface ExampleDrawerProps {
   example: Example;
@@ -61,8 +59,8 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
       <div className="drawer-body" data-panel-open={panelOpen} style={{ ['--example-width' as string]: `${example.width}px` }}>
         <Journey className="drawer-journey" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
           renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
-          toolbar={TWEAKS_ENABLED ? tweakToggle : undefined} />
-        {TWEAKS_ENABLED && panelOpen && <div className="drawer-panel">
+          toolbar={tweakToggle} />
+        {panelOpen && <div className="drawer-panel">
           <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
         </div>}
       </div>

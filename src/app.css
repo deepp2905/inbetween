@@ -78,8 +78,8 @@
 @media(max-width:760px){
   .home{padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-10)}
   .home-header{margin-bottom:var(--ib-space-5)}
-  .hero{margin:24px 0 48px}
-  .hero h1{font-size:32px;letter-spacing:-1.1px}
+  .hero{margin:40px 0 40px}
+  .hero h1{margin-bottom:16px;font-size:clamp(26px,8.2vw,32px);letter-spacing:-.03em;line-height:1.2}
   .gallery{grid-template-columns:minmax(0,1fr);gap:var(--ib-space-3)}
   .tile{border-radius:var(--ib-radius-round)}
   .tile-preview{padding:var(--ib-space-8) var(--ib-space-5) var(--ib-space-1)}

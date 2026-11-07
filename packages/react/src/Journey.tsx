@@ -22,10 +22,12 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const position = useMotionValue(initial);
   const [selected, setSelected] = useState(initial);
   const [playing, setPlaying] = useState(false);
+  const [scrubbing, setScrubbing] = useState(false);
   const [speed, setSpeed] = useState('1');
   const slider = useRef<HTMLInputElement>(null);
   const dragging = useRef(false);
   const selectedRef = useRef(initial);
+  const targetRef = useRef(initial);
   const externalChange = useRef(onIndexChange);
   const animation = useRef<AnimationPlaybackControls | null>(null);
   const reducedMotion = !!useReducedMotion();
@@ -38,12 +40,13 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (next !== selectedRef.current) {
       selectedRef.current = next;
       setSelected(next);
-      externalChange.current?.(next);
     }
   });
 
-  const seek = useCallback((value: number, immediate = false) => {
+  const seek = useCallback((value: number, immediate = false, notify = true) => {
     const next = bound(value, count);
+    targetRef.current = next;
+    if (notify) externalChange.current?.(Math.round(next));
     animation.current?.stop();
     if (immediate || reducedMotion || (settings.mode === 'easing' && settings.duration === 0)) position.set(next);
     else if (settings.mode === 'spring') animation.current = animate(position, next, { type: 'spring', stiffness: settings.stiffness, damping: settings.damping, mass: settings.mass });
@@ -52,15 +55,15 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   }, [count, position, reducedMotion, settings]);
 
   useEffect(() => {
-    if (controlledIndex !== undefined && Math.round(bound(controlledIndex, count)) !== selectedRef.current && !dragging.current) seek(Math.round(bound(controlledIndex, count)));
+    if (controlledIndex !== undefined && Math.round(bound(controlledIndex, count)) !== Math.round(targetRef.current) && !dragging.current) seek(Math.round(bound(controlledIndex, count)), false, false);
   }, [controlledIndex, count, seek]);
   useEffect(() => {
     if (selectedRef.current >= count && count) seek(count - 1, true);
   }, [count, seek]);
   useEffect(() => () => animation.current?.stop(), []);
-  useEffect(() => { if (reducedMotion) { animation.current?.stop(); position.set(selectedRef.current); setPlaying(false); } }, [reducedMotion, position]);
+  useEffect(() => { if (reducedMotion) { animation.current?.stop(); targetRef.current = selectedRef.current; position.set(selectedRef.current); externalChange.current?.(selectedRef.current); setPlaying(false); } }, [reducedMotion, position]);
   useEffect(() => {
-    const pauseHidden = () => { if (document.hidden) { setPlaying(false); animation.current?.stop(); position.set(Math.round(bound(position.get(), count))); } };
+    const pauseHidden = () => { if (document.hidden) { setPlaying(false); animation.current?.stop(); const stopped = Math.round(bound(position.get(), count)); targetRef.current = stopped; position.set(stopped); externalChange.current?.(stopped); } };
     document.addEventListener('visibilitychange', pauseHidden);
     return () => document.removeEventListener('visibilitychange', pauseHidden);
   }, [count, position]);
@@ -74,19 +77,23 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   function scrub(event: ChangeEvent<HTMLInputElement>) {
     animation.current?.stop();
     const value = Number(event.currentTarget.value);
+    const changed = Math.round(bound(value, count)) !== targetRef.current;
+    targetRef.current = Math.round(bound(value, count));
     position.set(reducedMotion ? Math.round(bound(value, count)) : bound(value, count));
+    if (changed) externalChange.current?.(targetRef.current);
     if (reducedMotion && slider.current) slider.current.value = String(position.get());
   }
   function finish() {
     if (!dragging.current) return;
     dragging.current = false;
+    setScrubbing(false);
     seek(Math.round(bound(position.get(), count)));
   }
   function keyboard(event: KeyboardEvent<HTMLInputElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) return;
     event.preventDefault(); setPlaying(false);
     const key = event.key;
-    seek(key === 'Home' ? 0 : key === 'End' ? count - 1 : Math.round(position.get()) + (['ArrowRight', 'ArrowUp', 'PageUp'].includes(key) ? 1 : -1) * (key.startsWith('Page') ? 5 : 1));
+    seek(key === 'Home' ? 0 : key === 'End' ? count - 1 : targetRef.current + (['ArrowRight', 'ArrowUp', 'PageUp'].includes(key) ? 1 : -1) * (key.startsWith('Page') ? 5 : 1));
   }
 
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion };
@@ -108,7 +115,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>
         <input id={sliderId} ref={slider} className="ib-scrubber" type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={event => {
-          animation.current?.stop(); setPlaying(false); dragging.current = true; event.currentTarget.setPointerCapture(event.pointerId);
+          animation.current?.stop(); setPlaying(false); setScrubbing(true); dragging.current = true; event.currentTarget.setPointerCapture(event.pointerId);
         }} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={finish} />
       </div>
       <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <span key={revision.id} style={{ left: `${i / Math.max(1, count - 1) * 100}%` }} data-current={i === selected}>{pad(i + 1)}</span>)}</div>
@@ -122,6 +129,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
         <label className="ib-speed"><span className="ib-sr-only">Playback speed</span><select aria-label="Playback speed" value={speed} onChange={event => setSpeed(event.target.value)}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>
       </div>
     </div>
-    <span className="ib-sr-only" aria-live="polite">{!playing && current ? `Iteration ${selected + 1}. ${current.label}` : ''}</span>
+    <span className="ib-sr-only" aria-live="polite">{!playing && !scrubbing && current ? `Iteration ${selected + 1}. ${current.label}` : ''}</span>
   </section></MotionConfig>;
 }

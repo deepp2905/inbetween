@@ -29,5 +29,9 @@ export function sanitizeSettings(value: unknown): JourneySettings {
   }
   if (source.mode === 'easing' || source.mode === 'spring') result.mode = source.mode;
   if (['ease-out', 'ease-in-out', 'linear', 'custom'].includes(String(source.easing))) result.easing = source.easing as JourneySettings['easing'];
+  if (result.easing !== 'custom') {
+    const [x1, y1, x2, y2] = easingCurves[result.easing];
+    Object.assign(result, { x1, y1, x2, y2 });
+  }
   return result;
 }

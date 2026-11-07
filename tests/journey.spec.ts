@@ -125,3 +125,16 @@ test('320px mobile has no overflow and validates stored preset values', async ({
   await expect(page.getByRole('spinbutton', { name: 'Component scale value' })).toHaveValue('50');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+
+test('animated end jumps and rapid arrow inputs preserve their intended destination', async ({ page }) => {
+  await page.goto('/?v=1');
+  const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+  await slider.press('ArrowRight'); await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuenow', '3');
+  await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '24');
+  await expect(page).toHaveURL(/v=24$/);
+  await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
+  await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
+  await expect.poll(async () => Number(await slider.inputValue())).toBe(0);
+});

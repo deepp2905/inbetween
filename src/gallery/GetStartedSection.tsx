@@ -28,19 +28,17 @@ export function GetStartedSection() {
     </div>
     <div className="get-started-card">
       <div className="get-started-content">
-        <span className="get-started-eyebrow">Make room for the process</span>
-        <div className="get-started-command">
+        <span className="get-started-eyebrow">Coming soon</span>
+        <div className="get-started-actions">
+          <div className="get-started-command">
           <code><span className="get-started-shell" aria-hidden="true">$</span>{INSTALL_COMMAND}</code>
           <button type="button" className="get-started-copy" onClick={copyCommand} aria-label={copyStatus === 'copied' ? 'Install command copied' : 'Copy install command'} title="Copy install command">
             {copyStatus === 'copied' ? <IconCheck size={18} aria-hidden="true" /> : <IconCopy size={18} aria-hidden="true" />}
           </button>
+          </div>
+          <CopyPromptButton />
         </div>
-        <div className="get-started-note-row">
-          <p className="get-started-package-note">npm package coming soon.</p>
-          <span className="get-started-copy-status" role="status">{copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Couldn’t copy. Select the command above.' : ''}</span>
-        </div>
-        <div className="get-started-divider"><span>or start with a prompt</span></div>
-        <CopyPromptButton />
+        <span className="get-started-copy-status" role="status">{copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Couldn’t copy. Select the command above.' : ''}</span>
       </div>
     </div>
   </section>;

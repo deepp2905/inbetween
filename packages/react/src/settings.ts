@@ -2,9 +2,9 @@ import type { JourneySettings } from './types';
 
 export const defaultSettings: Readonly<JourneySettings> = {
   previewHeight: 560, scale: 1,
-  barSpacing: 7, barsPerRevision: 4, barThickness: 1, barRadius: 0,
-  maxBarHeight: 72, restHeight: 0.13, swellWidth: 4.2, swellStrength: 1,
-  timelineWidth: 820, showLabels: true,
+  barSpacing: 17, barsPerRevision: 5, barThickness: 1, barRadius: 4,
+  maxBarHeight: 114, restHeight: 0.07, swellWidth: 3.4, swellStrength: 1,
+  timelineWidth: 980, showLabels: true,
   barColor: '#858585', playheadColor: '#333333',
 };
 

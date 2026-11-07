@@ -1,4 +1,14 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+/** The Project card now lives in the gallery drawer; open it by deep link and wait for the sheet to settle. */
+async function openProject(page: Page, v?: number) {
+  await page.goto(`/?example=project-card${v ? `&v=${v}` : ''}`);
+  const drawer = page.locator('.drawer');
+  await expect.poll(() => drawer.evaluate(el => {
+    const style = getComputedStyle(el);
+    return (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)') && style.opacity === '1';
+  })).toBe(true);
+}
 
 async function scrubTo(slider: Locator, value: number) {
   await slider.evaluate((node, next) => {
@@ -8,7 +18,7 @@ async function scrubTo(slider: Locator, value: number) {
 }
 
 test('minimal surface removes the old shell and starts with the panel collapsed', async ({ page }) => {
-  await page.goto('/');
+  await openProject(page);
   await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '24');
   await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toHaveCount(0);
   await expect(page.getByText('The journey is the work.')).toHaveCount(0);
@@ -18,7 +28,7 @@ test('minimal surface removes the old shell and starts with the panel collapsed'
 });
 
 test('fractional scrubbing interpolates actual properties without remounting', async ({ page }) => {
-  await page.goto('/?v=1');
+  await openProject(page, 1);
   const card = page.locator('.demo-project');
   await card.evaluate(el => el.setAttribute('data-continuity', 'preserved'));
   await scrubTo(page.getByRole('slider', { name: 'Scrub iterations' }), 1.5);
@@ -30,7 +40,7 @@ test('fractional scrubbing interpolates actual properties without remounting', a
 });
 
 test('real dragging follows continuously and settles to a saved iteration', async ({ page }) => {
-  await page.goto('/?v=1');
+  await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   await slider.scrollIntoViewIfNeeded(); const box = (await slider.boundingBox())!;
   await page.mouse.move(box.x + 10, box.y + box.height / 2); await page.mouse.down();
@@ -42,7 +52,7 @@ test('real dragging follows continuously and settles to a saved iteration', asyn
 });
 
 test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/?v=1');
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   await slider.press('ArrowRight'); await expect(slider).toHaveAttribute('aria-valuenow', '2'); await expect(page).toHaveURL(/v=2$/);
   await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '24');
@@ -53,7 +63,7 @@ test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page
 });
 
 test('panel changes layout, resets controls, collapses sections, and restores focus', async ({ page }) => {
-  await page.goto('/'); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await openProject(page); await page.getByRole('button', { name: 'Open tweak panel' }).click();
   await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await page.getByRole('spinbutton', { name: 'Preview height value' }).fill('650');
   await expect(page.locator('.ib-visual')).toHaveCSS('height', '650px');
@@ -71,7 +81,7 @@ test('panel changes layout, resets controls, collapses sections, and restores fo
 });
 
 test('presets survive reload, apply saved settings, and can be deleted', async ({ page }) => {
-  await page.goto('/'); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await openProject(page); await page.getByRole('button', { name: 'Open tweak panel' }).click();
   await page.getByRole('spinbutton', { name: 'Thickness value' }).fill('3');
   await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await page.getByRole('spinbutton', { name: 'Preview height value' }).fill('620');
@@ -99,7 +109,7 @@ test('presets survive reload, apply saved settings, and can be deleted', async (
 
 test('timeline controls restyle the bars and copy their values', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/'); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await openProject(page); await page.getByRole('button', { name: 'Open tweak panel' }).click();
   const tick = page.locator('.ib-ruler-tick').first();
   await page.getByRole('spinbutton', { name: 'Max height value' }).fill('100');
   await expect(tick).toHaveCSS('height', '100px');
@@ -121,7 +131,7 @@ test('timeline controls restyle the bars and copy their values', async ({ page, 
 });
 
 test('playback can be interrupted and stops at the final iteration', async ({ page }) => {
-  await page.goto('/?v=22'); await page.getByRole('button', { name: 'Play journey' }).click();
+  await openProject(page, 22); await page.getByRole('button', { name: 'Play journey' }).click();
   await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '24', { timeout: 5000 });
   await expect(page.getByRole('button', { name: 'Play journey' })).toBeVisible();
   await page.getByRole('button', { name: 'Play journey' }).click();
@@ -131,7 +141,7 @@ test('playback can be interrupted and stops at the final iteration', async ({ pa
 });
 
 test('320px mobile has no overflow and validates stored preset values', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 812 }); await page.goto('/');
+  await page.setViewportSize({ width: 320, height: 812 }); await openProject(page);
   await page.evaluate(() => localStorage.setItem('inbetween.presets.v1', '[null,{"name":"bad"},{"id":"unsafe","name":"Clamped","settings":{"previewHeight":999999,"scale":-40,"duration":"oops"}}]'));
   await page.getByRole('button', { name: 'Open tweak panel' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -146,7 +156,7 @@ test('320px mobile has no overflow and validates stored preset values', async ({
 
 
 test('animated end jumps and rapid arrow inputs preserve their intended destination', async ({ page }) => {
-  await page.goto('/?v=1');
+  await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   await slider.press('ArrowRight'); await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuenow', '3');
@@ -159,7 +169,7 @@ test('animated end jumps and rapid arrow inputs preserve their intended destinat
 
 
 test('keyboard navigation settles synchronously', async ({ page }) => {
-  await page.goto('/?v=1');
+  await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   const positions = await slider.evaluate(node => {
     const result: string[] = [];
@@ -173,7 +183,7 @@ test('keyboard navigation settles synchronously', async ({ page }) => {
 });
 
 test('escape closes the panel and restores focus to the toggle', async ({ page }) => {
-  await page.goto('/');
+  await openProject(page);
   await page.getByRole('button', { name: 'Open tweak panel' }).press('Enter');
   await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -183,7 +193,7 @@ test('escape closes the panel and restores focus to the toggle', async ({ page }
 
 
 test('dense ruler bars show and navigate to their nearest saved version', async ({ page }) => {
-  await page.goto('/?v=1');
+  await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   const track = page.locator('.ib-ticks');
   const ticks = page.locator('.ib-ruler-tick');
@@ -209,7 +219,7 @@ test('dense ruler bars show and navigate to their nearest saved version', async 
 });
 
 test('longer travel takes modestly longer and the card morphs throughout', async ({ page }) => {
-  await page.goto('/?v=1');
+  await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   const durations: number[] = [];
   for (const target of [11, 23]) {
@@ -252,7 +262,7 @@ test('longer travel takes modestly longer and the card morphs throughout', async
 test('tweak controls show units while idle and keep section actions and footer accessible', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1280, height: 600 });
-  await page.goto('/');
+  await openProject(page);
   await page.getByRole('button', { name: 'Open tweak panel' }).click();
   const panel = page.getByRole('complementary', { name: 'Tweak panel' });
   for (const [label, unit] of [['Spacing', 'px'], ['Resting height', '%']]) {
@@ -283,7 +293,7 @@ test('tweak controls show units while idle and keep section actions and footer a
 
 
 test('autoplay glides at a steady speed across revision boundaries without pauses', async ({ page }) => {
-  await page.goto('/?v=1');
+  await openProject(page, 1);
   await page.getByRole('button', { name: 'Play journey' }).click();
   const samples = await page.getByRole('slider', { name: 'Scrub iterations' }).evaluate(node => new Promise<{ t: number; value: number }[]>(resolve => {
     const start = performance.now();
@@ -310,10 +320,10 @@ test('autoplay glides at a steady speed across revision boundaries without pause
 
 test('opening and closing the panel does not animate', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/');
+  await openProject(page);
   await page.getByRole('button', { name: 'Open tweak panel' }).click();
-  await expect(page.locator('.microsite-panel')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.microsite-panel')).toHaveCSS('position', 'sticky');
+  // Measured synchronously after the click: an entrance animation would still be mid-fade here.
+  expect(await page.locator('.drawer-panel').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
   await page.getByRole('button', { name: 'Collapse tweak panel', exact: true }).last().click();
   await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toHaveCount(0);
 });

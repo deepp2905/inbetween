@@ -9,7 +9,7 @@
 .brand{display:inline-flex;align-items:center;gap:var(--ib-space-2);color:#222;text-decoration:none;font-size:18px;font-weight:550;letter-spacing:-.4px;border-radius:var(--ib-radius-small)}
 .logo{user-select:none}
 .logo-mark{display:block;flex-shrink:0}
-.logo-name{font-size:14px;font-weight:550;letter-spacing:-.3px;color:#333}
+.logo-name{font-size:18px;font-weight:550;letter-spacing:-.4px;color:#333}
 .logo-bar{transform-box:fill-box;transform-origin:center}
 .logo[data-waving=true] .logo-bar{animation:logo-wave 1.4s cubic-bezier(.45,0,.2,1) both}
 .logo[data-waving=true] .logo-bar:nth-child(2){animation-delay:.08s}

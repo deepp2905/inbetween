@@ -54,11 +54,12 @@ test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page
 
 test('panel changes layout, resets controls, collapses sections, and restores focus', async ({ page }) => {
   await page.goto('/'); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await page.getByRole('spinbutton', { name: 'Preview height value' }).fill('650');
   await expect(page.locator('.ib-visual')).toHaveCSS('height', '650px');
   await page.getByRole('spinbutton', { name: 'Component scale value' }).fill('120');
   await expect(page.locator('.ib-preview-scale')).toHaveCSS('transform', 'matrix(1.2, 0, 0, 1.2, 0, 0)');
-  await page.getByRole('button', { name: 'Reset preview height', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset layout', exact: true }).click();
   await expect(page.getByRole('spinbutton', { name: 'Preview height value' })).toHaveValue('560');
   await page.getByRole('button', { name: 'Reset layout', exact: true }).click();
   await expect(page.getByRole('spinbutton', { name: 'Component scale value' })).toHaveValue('100');
@@ -71,37 +72,52 @@ test('panel changes layout, resets controls, collapses sections, and restores fo
 
 test('presets survive reload, apply saved settings, and can be deleted', async ({ page }) => {
   await page.goto('/'); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await page.getByRole('spinbutton', { name: 'Thickness value' }).fill('3');
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await page.getByRole('spinbutton', { name: 'Preview height value' }).fill('620');
-  await page.getByRole('spinbutton', { name: 'Duration value' }).fill('410');
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByRole('textbox', { name: 'Preset name' }).fill('Slow study');
   await page.getByRole('button', { name: 'Save preset', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Preset saved');
   await page.reload(); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByRole('combobox', { name: 'Saved presets' }).selectOption({ label: 'Slow study' });
   await page.getByRole('button', { name: 'Apply preset', exact: true }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await expect(page.getByRole('spinbutton', { name: 'Preview height value' })).toHaveValue('620');
-  await expect(page.getByRole('spinbutton', { name: 'Duration value' })).toHaveValue('410');
+  await page.getByRole('button', { name: 'Bars', exact: true }).click();
+  await expect(page.getByRole('spinbutton', { name: 'Thickness value' })).toHaveValue('3');
+  await expect(page.locator('.ib-ruler-tick').first()).toHaveCSS('width', '3px');
   await page.getByRole('button', { name: 'Reset all', exact: true }).click();
-  await expect(page.getByRole('spinbutton', { name: 'Duration value' })).toHaveValue('280');
+  await expect(page.getByRole('spinbutton', { name: 'Thickness value' })).toHaveValue('1');
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByRole('button', { name: 'Delete selected preset', exact: true }).click();
   await page.reload(); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Saved presets' }).locator('option')).toHaveCount(1);
 });
 
-test('copy values and configure spring and custom easing', async ({ page, context }) => {
+test('timeline controls restyle the bars and copy their values', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/'); await page.getByRole('button', { name: 'Open tweak panel' }).click();
-  await page.getByRole('button', { name: 'Copy preview height', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('560');
-  await page.getByRole('button', { name: 'Spring', exact: true }).click();
-  await expect(page.getByRole('spinbutton', { name: 'Stiffness value' })).toHaveValue('400');
-  await page.getByRole('spinbutton', { name: 'Damping value' }).fill('42');
-  await page.getByRole('button', { name: 'Easing', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Easing', exact: true }).last().click();
-  await page.getByRole('combobox', { name: 'Easing curve' }).selectOption('custom');
-  await page.getByRole('spinbutton', { name: 'Bézier x1', exact: true }).fill('0.3');
-  await page.getByRole('button', { name: 'Copy values', exact: true }).click();
-  await expect.poll(async () => JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).x1).toBe(0.3);
+  const tick = page.locator('.ib-ruler-tick').first();
+  await page.getByRole('spinbutton', { name: 'Max height value' }).fill('100');
+  await expect(tick).toHaveCSS('height', '100px');
+  await page.getByRole('spinbutton', { name: 'Thickness value' }).fill('4');
+  await expect(tick).toHaveCSS('width', '4px');
+  const before = (await page.locator('.ib-timeline').boundingBox())!.width;
+  await page.getByRole('spinbutton', { name: 'Spacing value' }).fill('3');
+  await expect.poll(async () => (await page.locator('.ib-timeline').boundingBox())!.width).toBeLessThan(before);
+  await page.getByRole('spinbutton', { name: 'Bars per version value' }).fill('2');
+  await expect(page.locator('.ib-ruler-tick')).toHaveCount(47);
+  await page.getByRole('button', { name: 'Copy bars values', exact: true }).click();
+  await expect.poll(async () => JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).maxBarHeight).toBe(100);
+  await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Version labels' }).uncheck();
+  await expect(page.locator('.ib-ruler-labels')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset all', exact: true }).click();
+  await expect(page.locator('.ib-ruler-tick')).toHaveCount(93);
+  await expect(page.locator('.ib-ruler-labels')).toHaveCount(1);
 });
 
 test('playback can be interrupted and stops at the final iteration', async ({ page }) => {
@@ -119,8 +135,10 @@ test('320px mobile has no overflow and validates stored preset values', async ({
   await page.evaluate(() => localStorage.setItem('inbetween.presets.v1', '[null,{"name":"bad"},{"id":"unsafe","name":"Clamped","settings":{"previewHeight":999999,"scale":-40,"duration":"oops"}}]'));
   await page.getByRole('button', { name: 'Open tweak panel' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByRole('combobox', { name: 'Saved presets' }).selectOption({ label: 'Clamped' });
   await page.getByRole('button', { name: 'Apply preset', exact: true }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await expect(page.getByRole('spinbutton', { name: 'Preview height value' })).toHaveValue('900');
   await expect(page.getByRole('spinbutton', { name: 'Component scale value' })).toHaveValue('50');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -137,4 +155,166 @@ test('animated end jumps and rapid arrow inputs preserve their intended destinat
   await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
   await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await expect.poll(async () => Number(await slider.inputValue())).toBe(0);
+});
+
+
+test('keyboard navigation settles synchronously', async ({ page }) => {
+  await page.goto('/?v=1');
+  const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+  const positions = await slider.evaluate(node => {
+    const result: string[] = [];
+    for (const key of ['ArrowRight', 'ArrowRight', 'End', 'Home', 'PageUp']) {
+      node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      result.push((node as HTMLInputElement).value);
+    }
+    return result;
+  });
+  expect(positions).toEqual(['1', '2', '23', '0', '5']);
+});
+
+test('escape closes the panel and restores focus to the toggle', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open tweak panel' }).press('Enter');
+  await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open tweak panel' })).toBeFocused();
+});
+
+
+test('dense ruler bars show and navigate to their nearest saved version', async ({ page }) => {
+  await page.goto('/?v=1');
+  const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+  const track = page.locator('.ib-ticks');
+  const ticks = page.locator('.ib-ruler-tick');
+  await expect(ticks).toHaveCount(93);
+  const box = (await track.boundingBox())!;
+  for (let i = 0; i < 93; i++) {
+    await page.mouse.move(box.x + box.width * i / 92, box.y + 40);
+    await expect(page.getByRole('tooltip')).toHaveText(`Version ${Math.round(i / 4) + 1}`);
+  }
+  await page.mouse.down();
+  expect(Number(await slider.inputValue())).toBe(0);
+  await page.mouse.up();
+  await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
+  await expect(page).toHaveURL(/v=24$/);
+  // The 63rd decorative bar maps to iteration 17, not a fractional revision.
+  await page.mouse.move(box.x + box.width * 62 / 92, box.y + 40);
+  await expect(page.getByRole('tooltip')).toHaveText('Version 17');
+  await page.mouse.click(box.x + box.width * 62 / 92, box.y + 40);
+  await expect.poll(async () => Number(await slider.inputValue())).toBe(16);
+  await expect(page).toHaveURL(/v=17$/);
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+});
+
+test('longer travel takes modestly longer and the card morphs throughout', async ({ page }) => {
+  await page.goto('/?v=1');
+  const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+  const durations: number[] = [];
+  for (const target of [11, 23]) {
+    await slider.press('Home');
+    await slider.evaluate((node, target) => {
+      (window as any).travel = null;
+      node.addEventListener('pointerup', () => {
+        const start = performance.now();
+        const samples: { value: number; radius: number; cover: number; middleDescription: number }[] = [];
+        function frame() {
+          const value = Number((node as HTMLInputElement).value);
+          const card = document.querySelector('.ib-preview-host')!.shadowRoot!.querySelector('.demo-project')!;
+          samples.push({ value, radius: parseFloat(getComputedStyle(card).borderRadius),
+            cover: parseFloat(getComputedStyle(card.querySelector('.demo-cover')!).opacity),
+            middleDescription: parseFloat(getComputedStyle(card.querySelectorAll('.demo-description p')[1]).opacity),
+          });
+          if (Math.abs(value - target) < 0.00001) (window as any).travel = { elapsed: performance.now() - start, samples };
+          else requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }, { once: true });
+    }, target);
+    const box = (await page.locator('.ib-ticks').boundingBox())!;
+    await page.mouse.click(box.x + box.width * target / 23, box.y + 40);
+    await expect.poll(() => page.evaluate(() => (window as any).travel !== null)).toBe(true);
+    const travel = await page.evaluate(() => (window as any).travel);
+    durations.push(travel.elapsed);
+    // Cover exists only in intervening experiments: direct clicks must never flash it.
+    expect(travel.samples.every((sample: any) => sample.cover === 0)).toBe(true);
+    if (target === 23) expect(travel.samples.every((sample: any) => sample.middleDescription === 0)).toBe(true);
+    expect(travel.samples.some((sample: any) => sample.value > 0 && sample.value < target - 1)).toBe(true);
+    expect(new Set(travel.samples.map((sample: any) => sample.radius)).size).toBeGreaterThan(3);
+    await expect(slider).toHaveAttribute('aria-valuenow', String(target + 1));
+  }
+  expect(durations[1]).toBeGreaterThan(durations[0]);
+  expect(durations[1] / durations[0]).toBeLessThan(1.3);
+});
+
+
+test('tweak controls show units while idle and keep section actions and footer accessible', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  const panel = page.getByRole('complementary', { name: 'Tweak panel' });
+  for (const [label, unit] of [['Spacing', 'px'], ['Resting height', '%']]) {
+    const input = page.getByRole('spinbutton', { name: `${label} value` });
+    const suffix = input.locator('..').locator('span');
+    await input.blur();
+    await expect(suffix).toHaveText(unit);
+    await expect(suffix).toBeVisible();
+    await input.focus();
+    await expect(suffix).toBeHidden();
+    await expect(input).toHaveCSS('outline-style', 'none');
+    await input.blur();
+    await expect(suffix).toBeVisible();
+  }
+  await expect(page.getByRole('slider', { name: 'Thickness', exact: true })).toHaveCSS('cursor', 'grab');
+  await expect(panel.locator('.ib-section-toggle[aria-expanded=true]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Swell', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Bars', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel.getByRole('button', { name: /^Copy/, includeHidden: true })).toHaveCount(5);
+  const footer = (await page.locator('.ib-tweak-footer').boundingBox())!;
+  expect(footer.y + footer.height).toBeLessThanOrEqual(600);
+  const copySwell = page.getByRole('button', { name: 'Copy swell values' });
+  await copySwell.click();
+  await expect(copySwell.locator('.tabler-icon-check')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset swell', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Values reset');
+});
+
+
+test('autoplay glides at a steady speed across revision boundaries without pauses', async ({ page }) => {
+  await page.goto('/?v=1');
+  await page.getByRole('button', { name: 'Play journey' }).click();
+  const samples = await page.getByRole('slider', { name: 'Scrub iterations' }).evaluate(node => new Promise<{ t: number; value: number }[]>(resolve => {
+    const start = performance.now();
+    const samples: { t: number; value: number }[] = [];
+    function frame() {
+      const t = performance.now() - start;
+      samples.push({ t, value: Number((node as HTMLInputElement).value) });
+      if (t >= 2300) resolve(samples);
+      else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }));
+  const start = samples[0];
+  expect(samples.at(-1)!.value - start.value).toBeGreaterThan(2.1);
+  // A single linear sweep stays on the same line, including across integer revisions.
+  for (const sample of samples) {
+    expect(Math.abs(sample.value - start.value - (sample.t - start.t) / 1000)).toBeLessThan(0.09);
+  }
+  await page.getByRole('button', { name: 'Pause journey' }).click();
+  await expect(page.getByRole('button', { name: 'Play journey' })).toBeVisible();
+});
+
+
+test('opening and closing the panel does not animate or resize the timeline', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await expect(page.locator('.microsite-panel')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.microsite-panel')).toHaveCSS('position', 'sticky');
+  const ruler = (await page.locator('.ib-ticks').boundingBox())!;
+  expect(Math.abs(ruler.width - 736)).toBeLessThan(2);
+  await page.getByRole('button', { name: 'Collapse tweak panel', exact: true }).last().click();
+  await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toHaveCount(0);
 });

@@ -16,7 +16,7 @@
 .logo[data-waving=true] .logo-bar:nth-child(3){animation-delay:.16s}
 .logo[data-waving=true] .logo-bar:nth-child(4){animation-delay:.24s}
 @keyframes logo-wave{0%{transform:translateY(0) scaleY(1)}20%{transform:translateY(-3px) scaleY(1.35)}45%{transform:translateY(3px) scaleY(.6)}70%{transform:translateY(-2px) scaleY(1.2)}100%{transform:translateY(0) scaleY(1)}}
-.copy-prompt{display:inline-flex;align-items:center;gap:var(--ib-space-2);height:40px;padding:0 var(--ib-space-4) 0 var(--ib-space-3);border:0;border-radius:var(--ib-radius-pill);background:#222;color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
+.copy-prompt{display:inline-flex;align-items:center;justify-content:center;gap:var(--ib-space-2);width:136px;height:40px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:#222;color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
 .copy-prompt:active{scale:.97}
 .copy-icon{display:grid;place-items:center;width:16px;height:16px}
 .copy-icon>span{display:grid;place-items:center}
@@ -39,7 +39,7 @@
 
 /* Drawer */
 .drawer-backdrop{position:fixed;inset:0;z-index:10;background:rgb(0 0 0 / .32)}
-.drawer{position:fixed;left:0;right:0;bottom:0;z-index:11;height:98dvh;display:flex;flex-direction:column;background:#fff;border-radius:var(--ib-radius-round) var(--ib-radius-round) 0 0;box-shadow:0 -8px 40px rgb(0 0 0 / .12);overflow:hidden;outline:none}
+.drawer{position:fixed;left:0;right:0;bottom:0;z-index:11;height:92dvh;display:flex;flex-direction:column;background:#fff;border-radius:var(--ib-radius-round) var(--ib-radius-round) 0 0;box-shadow:0 -8px 40px rgb(0 0 0 / .12);overflow:hidden;outline:none}
 .drawer-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-4);flex-shrink:0;padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-2) var(--ib-space-6)}
 .drawer-header::before{content:'';position:absolute;top:var(--ib-space-2);left:50%;width:36px;height:4px;margin-left:-18px;border-radius:var(--ib-radius-pill);background:#e2e2e2}
 .drawer-title{display:flex;align-items:baseline;gap:var(--ib-space-3);min-width:0}

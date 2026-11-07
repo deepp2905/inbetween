@@ -18,7 +18,7 @@ interface ExampleDrawerProps {
   onSettingsChange: (settings: JourneySettings) => void;
 }
 
-/** Full-width bottom sheet, 98% of the viewport tall, holding one example and its timeline. */
+/** Full-width bottom sheet, 92% of the viewport tall, holding one example and its timeline. */
 export function ExampleDrawer({ example, index, onIndexChange, onClose, settings, onSettingsChange }: ExampleDrawerProps) {
   const reduced = useReducedMotion();
   const titleId = useId();

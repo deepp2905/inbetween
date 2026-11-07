@@ -297,10 +297,11 @@ test('autoplay glides at a steady speed across revision boundaries without pause
     requestAnimationFrame(frame);
   }));
   const start = samples[0];
-  expect(samples.at(-1)!.value - start.value).toBeGreaterThan(2.1);
+  // Default 1× plays two revisions per second.
+  expect(samples.at(-1)!.value - start.value).toBeGreaterThan(4.2);
   // A single linear sweep stays on the same line, including across integer revisions.
   for (const sample of samples) {
-    expect(Math.abs(sample.value - start.value - (sample.t - start.t) / 1000)).toBeLessThan(0.09);
+    expect(Math.abs(sample.value - start.value - (sample.t - start.t) * 2 / 1000)).toBeLessThan(0.18);
   }
   await page.getByRole('button', { name: 'Pause journey' }).click();
   await expect(page.getByRole('button', { name: 'Play journey' })).toBeVisible();

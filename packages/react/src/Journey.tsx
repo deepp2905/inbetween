@@ -12,6 +12,9 @@ const bound = (value: number, count: number) => Math.max(0, Math.min(Math.max(0,
 // Fixed playback transition: one calm ease-out, slightly longer for longer jumps.
 const PLAYBACK_MS = 280;
 const PLAYBACK_EASE: [number, number, number, number] = [0.19, 1, 0.22, 1];
+// Labels are relative to the default pace; `rate` is revisions per second.
+const SPEEDS = [{ label: '0.5×', rate: 1 }, { label: '1×', rate: 2 }, { label: '2×', rate: 4 }] as const;
+const DEFAULT_RATE = 2;
 
 interface SwellShape { rest: number; spread: number; strength: number }
 
@@ -36,7 +39,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const [selected, setSelected] = useState(initial);
   const [playing, setPlaying] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
-  const [speed, setSpeed] = useState('1');
+  const [speed, setSpeed] = useState<number>(DEFAULT_RATE);
   const slider = useRef<HTMLInputElement>(null);
   const tickTrack = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ id: number; startX: number; moved: boolean } | null>(null);
@@ -109,13 +112,13 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
         const next = Math.min(count - 1, Math.floor(position.get()) + 1);
         position.set(next);
         if (next === count - 1) setPlaying(false);
-      }, 1000 / Number(speed));
+      }, 1000 / speed);
       return () => clearInterval(timer);
     }
     // One clock for the entire journey: no per-revision dwell or easing restart.
     const playback = animate(position, count - 1, {
       type: 'tween', ease: 'linear',
-      duration: (count - 1 - position.get()) / Number(speed),
+      duration: (count - 1 - position.get()) / speed,
       onComplete: () => setPlaying(false),
     });
     animation.current = playback;
@@ -233,7 +236,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
         }}>{playing ? <IconPlayerPause size={15} fill="currentColor" /> : <IconPlayerPlay size={15} fill="currentColor" />}</button>
         <span className="ib-position"><span>{pad(selected + (count ? 1 : 0))}</span><span className="ib-position-slash">/</span>{pad(count)}</span>
         <span className="ib-transport-divider" />
-        <label className="ib-speed"><span className="ib-sr-only">Playback speed</span><select aria-label="Playback speed" value={speed} onChange={event => setSpeed(event.target.value)}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>
+        <label className="ib-speed"><span className="ib-sr-only">Playback speed</span><select aria-label="Playback speed" value={speed} onChange={event => setSpeed(Number(event.target.value))}>{SPEEDS.map(option => <option key={option.rate} value={option.rate}>{option.label}</option>)}</select></label>
       </div>
     </div>
     <span className="ib-sr-only" aria-live="polite">{!playing && !scrubbing && current ? `Iteration ${selected + 1}. ${current.label}` : ''}</span>

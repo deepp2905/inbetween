@@ -29,7 +29,7 @@
 .copy-prompt:active{scale:.97}
 .copy-icon{display:grid;place-items:center;width:16px;height:16px}
 .copy-icon>span{display:grid;place-items:center}
-.hero{margin:48px 0 72px}
+.hero{margin:96px 0 48px}
 .hero h1{margin:0 0 12px;color:#333;font-size:43px;font-weight:450;letter-spacing:-1.65px;line-height:1.15;text-wrap:balance}
 .hero-dot{color:#989898}
 /* Mini timeline inside the headline: bars grow from the baseline like the real ruler, just a touch thicker. */
@@ -78,7 +78,7 @@
 @media(max-width:760px){
   .home{padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-10)}
   .home-header{margin-bottom:var(--ib-space-5)}
-  .hero{margin:40px 0 40px}
+  .hero{margin:88px 0 48px}
   .hero h1{margin-bottom:16px;font-size:clamp(26px,8.2vw,32px);letter-spacing:-.03em;line-height:1.2}
   .gallery{grid-template-columns:minmax(0,1fr);gap:var(--ib-space-3)}
   .tile{border-radius:var(--ib-radius-round)}

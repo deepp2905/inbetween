@@ -24,18 +24,18 @@ test('minimal surface removes the old shell and starts with the panel collapsed'
   await expect(page.getByText('The journey is the work.')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Compare previous' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open tweak panel' })).toBeVisible();
-  await expect(page.locator('.demo-project')).toBeVisible();
+  await expect(page.locator('.drawer .demo-project')).toBeVisible();
 });
 
 test('fractional scrubbing interpolates actual properties without remounting', async ({ page }) => {
   await openProject(page, 1);
-  const card = page.locator('.demo-project');
+  const card = page.locator('.drawer .demo-project');
   await card.evaluate(el => el.setAttribute('data-continuity', 'preserved'));
   await scrubTo(page.getByRole('slider', { name: 'Scrub iterations' }), 1.5);
   await expect.poll(() => card.evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBeCloseTo(8, 1);
   await expect(card).toHaveAttribute('data-continuity', 'preserved');
   await scrubTo(page.getByRole('slider', { name: 'Scrub iterations' }), 2.5);
-  await expect.poll(() => page.locator('.demo-mark-wrap').evaluate(el => parseFloat(getComputedStyle(el).width))).toBeCloseTo(18, 1);
+  await expect.poll(() => page.locator('.drawer .demo-mark-wrap').evaluate(el => parseFloat(getComputedStyle(el).width))).toBeCloseTo(18, 1);
   await expect(card).toHaveAttribute('data-continuity', 'preserved');
 });
 
@@ -48,7 +48,7 @@ test('real dragging follows continuously and settles to a saved iteration', asyn
   const during = await slider.inputValue(); expect(Number(during) % 1).not.toBe(0);
   await page.mouse.up();
   await expect.poll(async () => Math.abs(Number(await slider.inputValue()) - Math.round(Number(during)))).toBeLessThan(0.002);
-  await expect(page.locator('.ib-preview-host')).toHaveAttribute('data-revision', `demo-${String(Math.round(Number(during)) + 1).padStart(2, '0')}`);
+  await expect(page.locator('.drawer .ib-preview-host')).toHaveAttribute('data-revision', `demo-${String(Math.round(Number(during)) + 1).padStart(2, '0')}`);
 });
 
 test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page }) => {
@@ -56,13 +56,15 @@ test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   await slider.press('ArrowRight'); await expect(slider).toHaveAttribute('aria-valuenow', '2'); await expect(page).toHaveURL(/v=2$/);
   await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '24');
-  await expect.poll(() => page.locator('.demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(24);
+  await expect.poll(() => page.locator('.drawer .demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(24);
   await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await scrubTo(slider, 1.5);
-  await expect.poll(() => page.locator('.demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(12);
+  await expect.poll(() => page.locator('.drawer .demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(12);
 });
 
 test('panel changes layout, resets controls, collapses sections, and restores focus', async ({ page }) => {
+  // The drawer shrinks the preview to fit; give it room to reach the requested height.
+  await page.setViewportSize({ width: 1280, height: 1100 });
   await openProject(page); await page.getByRole('button', { name: 'Open tweak panel' }).click();
   await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await page.getByRole('spinbutton', { name: 'Preview height value' }).fill('650');
@@ -231,7 +233,7 @@ test('longer travel takes modestly longer and the card morphs throughout', async
         const samples: { value: number; radius: number; cover: number; middleDescription: number }[] = [];
         function frame() {
           const value = Number((node as HTMLInputElement).value);
-          const card = document.querySelector('.ib-preview-host')!.shadowRoot!.querySelector('.demo-project')!;
+          const card = document.querySelector('.drawer .ib-preview-host')!.shadowRoot!.querySelector('.demo-project')!;
           samples.push({ value, radius: parseFloat(getComputedStyle(card).borderRadius),
             cover: parseFloat(getComputedStyle(card.querySelector('.demo-cover')!).opacity),
             middleDescription: parseFloat(getComputedStyle(card.querySelectorAll('.demo-description p')[1]).opacity),

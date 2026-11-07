@@ -6,6 +6,8 @@ import { FitPreview } from './FitPreview';
 import type { Example } from './examples';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
+/** The tweak panel is an authoring tool: `vite build` replaces this with false and drops it. */
+const TWEAKS_ENABLED = import.meta.env.DEV;
 
 interface ExampleDrawerProps {
   example: Example;
@@ -59,8 +61,8 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
       <div className="drawer-body" data-panel-open={panelOpen} style={{ ['--example-width' as string]: `${example.width}px` }}>
         <Journey className="drawer-journey" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
           renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
-          toolbar={tweakToggle} />
-        <AnimatePresence initial={false}>{panelOpen && <motion.div className="drawer-panel" key="tweaks"
+          toolbar={TWEAKS_ENABLED ? tweakToggle : undefined} />
+        <AnimatePresence initial={false}>{TWEAKS_ENABLED && panelOpen &&<motion.div className="drawer-panel" key="tweaks"
           initial={{ opacity: 0, x: reduced ? 0 : 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduced ? 0 : 8 }} transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}>
           <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
         </motion.div>}</AnimatePresence>

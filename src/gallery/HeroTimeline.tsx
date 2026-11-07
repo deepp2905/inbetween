@@ -28,7 +28,9 @@ export function HeroTimeline() {
     if (reduced) return;
     // Resume from wherever the pointer left the playhead, heading to the far end first.
     const target = position.get() > LAST / 2 ? 0 : LAST;
-    playback.current = animate(position, target, { ...SWEEP, repeat: 0, onComplete: () => { playback.current = animate(position, [target, LAST - target], SWEEP); } });
+    // The first leg keeps the full sweep's pace, so a short trip back isn't stretched over 3.4s.
+    const duration = Math.max(0.4, SWEEP.duration * Math.abs(target - position.get()) / LAST);
+    playback.current = animate(position, target, { ...SWEEP, duration, repeat: 0, onComplete: () => { playback.current = animate(position, [target, LAST - target], SWEEP); } });
   }
 
   useEffect(() => {

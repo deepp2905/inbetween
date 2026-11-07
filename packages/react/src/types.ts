@@ -29,16 +29,25 @@ export interface JourneyProps<T> {
 export interface JourneySettings {
   previewHeight: number;
   scale: number;
-  mode: 'easing' | 'spring';
-  duration: number;
-  stiffness: number;
-  damping: number;
-  mass: number;
-  easing: 'ease-out' | 'ease-in-out' | 'linear' | 'custom';
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
+  /** Gap between neighbouring bars, in px. */
+  barSpacing: number;
+  /** Decorative bars drawn between each pair of revisions. */
+  barsPerRevision: number;
+  barThickness: number;
+  barRadius: number;
+  /** Height of the tallest (active) bar, in px. */
+  maxBarHeight: number;
+  /** Resting bar height as a fraction of the max height. */
+  restHeight: number;
+  /** How many revisions on each side rise with the active bar. */
+  swellWidth: number;
+  /** 0 keeps every bar at rest height; 1 lifts the active bar to full height. */
+  swellStrength: number;
+  /** Upper limit for the timeline width, in px. */
+  timelineWidth: number;
+  showLabels: boolean;
+  barColor: string;
+  playheadColor: string;
 }
 
 export interface RevisionRenderContext<T> {
@@ -46,4 +55,6 @@ export interface RevisionRenderContext<T> {
   position: MotionValue<number>;
   revisions: readonly Revision<T>[];
   reducedMotion: boolean;
+  /** Blend weights for direct click transitions; scrubbing blends adjacent revisions. */
+  previewWeights?: MotionValue<readonly number[]>;
 }

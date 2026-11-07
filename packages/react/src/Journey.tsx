@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { animate, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls } from 'framer-motion';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
@@ -9,9 +9,16 @@ import './styles.css';
 const pad = (n: number) => String(n).padStart(2, '0');
 const bound = (value: number, count: number) => Math.max(0, Math.min(Math.max(0, count - 1), Number.isFinite(value) ? value : 0));
 
-function RulerTick({ at, major, position }: { at: number; major: boolean; position: RevisionRenderContext<unknown>['position'] }) {
-  const scale = useTransform(position, p => 0.13 + Math.exp(-Math.pow((p - at) / 4.2, 2)) * (major ? 0.83 : 0.67));
-  const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / 4, 2)) * 0.4);
+// Fixed playback transition: one calm ease-out, slightly longer for longer jumps.
+const PLAYBACK_MS = 280;
+const PLAYBACK_EASE: [number, number, number, number] = [0.19, 1, 0.22, 1];
+
+interface SwellShape { rest: number; spread: number; strength: number }
+
+function RulerTick({ at, major, position, shape }: { at: number; major: boolean; position: RevisionRenderContext<unknown>['position']; shape: SwellShape }) {
+  const { rest, spread, strength } = shape;
+  const scale = useTransform(position, p => rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength);
+  const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / (spread * 0.95), 2)) * 0.4 * strength);
   return <motion.span className="ib-ruler-tick" style={{ scaleY: scale, opacity }} />;
 }
 
@@ -20,11 +27,20 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const settings = useMemo(() => sanitizeSettings({ ...defaultSettings, ...supplied }), [supplied]);
   const initial = Math.round(bound(controlledIndex ?? initialIndex, count));
   const position = useMotionValue(initial);
+  const weightsAt = useCallback((value: number): number[] => {
+    const p = bound(value, count);
+    return revisions.map((_, i) => Math.max(0, 1 - Math.abs(i - p)));
+  }, [count, revisions]);
+  const previewWeights = useMotionValue<readonly number[]>(weightsAt(initial));
+  const directPreview = useRef<{ from: number; to: number; weights: readonly number[] } | null>(null);
   const [selected, setSelected] = useState(initial);
   const [playing, setPlaying] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const [speed, setSpeed] = useState('1');
   const slider = useRef<HTMLInputElement>(null);
+  const tickTrack = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{ id: number; startX: number; moved: boolean } | null>(null);
+  const [hoveredTick, setHoveredTick] = useState<number | null>(null);
   const dragging = useRef(false);
   const selectedRef = useRef(initial);
   const targetRef = useRef(initial);
@@ -35,24 +51,39 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   externalChange.current = onIndexChange;
 
   useMotionValueEvent(position, 'change', value => {
+    const direct = directPreview.current;
+    if (direct && direct.to !== direct.from) {
+      const progress = Math.max(0, Math.min(1, (value - direct.from) / (direct.to - direct.from)));
+      previewWeights.set(revisions.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
+    } else previewWeights.set(weightsAt(value));
     const next = Math.round(bound(value, count));
     if (!dragging.current && slider.current) slider.current.value = String(bound(value, count));
     if (next !== selectedRef.current) {
       selectedRef.current = next;
+      if (playing) {
+        targetRef.current = next;
+        externalChange.current?.(next);
+      }
       setSelected(next);
     }
   });
 
-  const seek = useCallback((value: number, immediate = false, notify = true) => {
+  const seek = useCallback((value: number, immediate = false, notify = true, direct = false) => {
     const next = bound(value, count);
+    // Keep long jumps only modestly slower; measure from the current visual position.
+    const distance = Math.abs(next - position.get());
+    const travelFactor = 1 + 0.25 * Math.min(1, Math.max(0, distance - 1) / Math.max(1, count - 2));
+    directPreview.current = direct && !immediate && !reducedMotion && distance > 0
+      ? { from: position.get(), to: next, weights: [...previewWeights.get()] }
+      : null;
+    if (distance === 0) previewWeights.set(weightsAt(next));
     targetRef.current = next;
     if (notify) externalChange.current?.(Math.round(next));
     animation.current?.stop();
-    if (immediate || reducedMotion || (settings.mode === 'easing' && settings.duration === 0)) position.set(next);
-    else if (settings.mode === 'spring') animation.current = animate(position, next, { type: 'spring', stiffness: settings.stiffness, damping: settings.damping, mass: settings.mass });
-    else animation.current = animate(position, next, { type: 'tween', duration: settings.duration / 1000, ease: [settings.x1, settings.y1, settings.x2, settings.y2] });
+    if (immediate || reducedMotion) position.set(next);
+    else animation.current = animate(position, next, { type: 'tween', duration: PLAYBACK_MS * travelFactor / 1000, ease: PLAYBACK_EASE });
     if (slider.current && immediate) slider.current.value = String(next);
-  }, [count, position, reducedMotion, settings]);
+  }, [count, position, previewWeights, reducedMotion, weightsAt]);
 
   useEffect(() => {
     if (controlledIndex !== undefined && Math.round(bound(controlledIndex, count)) !== Math.round(targetRef.current) && !dragging.current) seek(Math.round(bound(controlledIndex, count)), false, false);
@@ -61,44 +92,119 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (selectedRef.current >= count && count) seek(count - 1, true);
   }, [count, seek]);
   useEffect(() => () => animation.current?.stop(), []);
-  useEffect(() => { if (reducedMotion) { animation.current?.stop(); targetRef.current = selectedRef.current; position.set(selectedRef.current); externalChange.current?.(selectedRef.current); setPlaying(false); } }, [reducedMotion, position]);
+  useEffect(() => { if (reducedMotion) { directPreview.current = null; previewWeights.set(weightsAt(selectedRef.current)); animation.current?.stop(); targetRef.current = selectedRef.current; position.set(selectedRef.current); externalChange.current?.(selectedRef.current); setPlaying(false); } }, [reducedMotion, position, previewWeights, weightsAt]);
   useEffect(() => {
-    const pauseHidden = () => { if (document.hidden) { setPlaying(false); animation.current?.stop(); const stopped = Math.round(bound(position.get(), count)); targetRef.current = stopped; position.set(stopped); externalChange.current?.(stopped); } };
+    const pauseHidden = () => { if (document.hidden) { directPreview.current = null; setPlaying(false); animation.current?.stop(); const stopped = Math.round(bound(position.get(), count)); targetRef.current = stopped; position.set(stopped); externalChange.current?.(stopped); } };
     document.addEventListener('visibilitychange', pauseHidden);
     return () => document.removeEventListener('visibilitychange', pauseHidden);
   }, [count, position]);
   useEffect(() => {
     if (!playing || count < 2) return;
-    if (selected >= count - 1) { setPlaying(false); return; }
-    const timer = window.setTimeout(() => seek(selected + 1), Math.max(settings.duration + 120, 1000 / Number(speed)));
-    return () => clearTimeout(timer);
-  }, [playing, selected, count, speed, seek, settings.duration]);
+    animation.current?.stop();
+    directPreview.current = null;
+    previewWeights.set(weightsAt(position.get()));
+    if (position.get() >= count - 1) { setPlaying(false); return; }
+    if (reducedMotion) {
+      const timer = window.setInterval(() => {
+        const next = Math.min(count - 1, Math.floor(position.get()) + 1);
+        position.set(next);
+        if (next === count - 1) setPlaying(false);
+      }, 1000 / Number(speed));
+      return () => clearInterval(timer);
+    }
+    // One clock for the entire journey: no per-revision dwell or easing restart.
+    const playback = animate(position, count - 1, {
+      type: 'tween', ease: 'linear',
+      duration: (count - 1 - position.get()) / Number(speed),
+      onComplete: () => setPlaying(false),
+    });
+    animation.current = playback;
+    return () => playback.stop();
+  }, [playing, count, speed, position, previewWeights, reducedMotion, weightsAt]);
 
   function scrub(event: ChangeEvent<HTMLInputElement>) {
+    scrubTo(Number(event.currentTarget.value));
+  }
+  function scrubTo(value: number) {
+    directPreview.current = null;
     animation.current?.stop();
-    const value = Number(event.currentTarget.value);
     const changed = Math.round(bound(value, count)) !== targetRef.current;
     targetRef.current = Math.round(bound(value, count));
+    previewWeights.set(weightsAt(reducedMotion ? Math.round(bound(value, count)) : bound(value, count)));
     position.set(reducedMotion ? Math.round(bound(value, count)) : bound(value, count));
     if (changed) externalChange.current?.(targetRef.current);
-    if (reducedMotion && slider.current) slider.current.value = String(position.get());
+    if (slider.current) slider.current.value = String(position.get());
   }
   function finish() {
+    gesture.current = null;
     if (!dragging.current) return;
     dragging.current = false;
     setScrubbing(false);
     seek(Math.round(bound(position.get(), count)));
   }
+  function pointerPosition(clientX: number) {
+    const rect = tickTrack.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return 0;
+    return bound((clientX - rect.left) / rect.width * Math.max(0, count - 1), count);
+  }
+  function pointerTick(clientX: number) {
+    return Math.round(pointerPosition(clientX) / Math.max(1, count - 1) * divisions);
+  }
+  function pointerMove(event: PointerEvent<HTMLInputElement>) {
+    const value = pointerPosition(event.clientX);
+    if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      setHoveredTick(pointerTick(event.clientX));
+    }
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId) return;
+    if (Math.abs(event.clientX - active.startX) > 4) active.moved = true;
+    if (active.moved) {
+      dragging.current = true;
+      setScrubbing(true);
+      scrubTo(value);
+    }
+  }
+  function pointerDown(event: PointerEvent<HTMLInputElement>) {
+    if (event.button !== 0 || !event.isPrimary || gesture.current || count < 2) return;
+    // Native range track presses jump immediately; handle taps separately from drags.
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
+    animation.current?.stop();
+    setPlaying(false);
+    gesture.current = { id: event.pointerId, startX: event.clientX, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function pointerUp(event: PointerEvent<HTMLInputElement>) {
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId) return;
+    gesture.current = null;
+    if (active.moved) finish();
+    else seek(Math.round(pointerTick(event.clientX) * Math.max(0, count - 1) / divisions), false, true, true);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (event.pointerType !== 'mouse') setHoveredTick(null);
+  }
   function keyboard(event: KeyboardEvent<HTMLInputElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) return;
     event.preventDefault(); setPlaying(false);
     const key = event.key;
-    seek(key === 'Home' ? 0 : key === 'End' ? count - 1 : targetRef.current + (['ArrowRight', 'ArrowUp', 'PageUp'].includes(key) ? 1 : -1) * (key.startsWith('Page') ? 5 : 1));
+    seek(key === 'Home' ? 0 : key === 'End' ? count - 1 : targetRef.current + (['ArrowRight', 'ArrowUp', 'PageUp'].includes(key) ? 1 : -1) * (key.startsWith('Page') ? 5 : 1), true);
   }
 
-  const context: RevisionRenderContext<T> = { position, revisions, reducedMotion };
+  const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
   const current = revisions[selected] ?? revisions[0];
-  const divisions = Math.max(1, Math.min(120, (count - 1) * 4));
+  const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
+  const shape: SwellShape = { rest: settings.restHeight, spread: settings.swellWidth, strength: settings.swellStrength };
+  // Bars are centre-to-centre, 12px in from each edge, so the playhead thumb lines up with them.
+  const naturalWidth = 24 + divisions * (settings.barThickness + settings.barSpacing);
+  const timelineStyle = {
+    '--ib-timeline-w': `${Math.min(settings.timelineWidth, naturalWidth)}px`,
+    '--ib-bar-h': `${settings.maxBarHeight}px`,
+    '--ib-bar-w': `${settings.barThickness}px`,
+    '--ib-bar-radius': `${settings.barRadius}px`,
+    '--ib-bar-color': settings.barColor,
+    '--ib-playhead': settings.playheadColor,
+  } as CSSProperties;
+  const hoveredVersion = hoveredTick === null ? null : Math.round(hoveredTick * Math.max(0, count - 1) / divisions);
   const labelStep = Math.max(1, Math.ceil((count - 1) / 6));
   const labels = revisions.map((revision, i) => ({ revision, i })).filter(({ i }) => i % labelStep === 0 || i === count - 1);
 
@@ -110,15 +216,16 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
         {current ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <p className="ib-empty">No iterations yet.</p>}
       </motion.div>
     </div>
-    <div className="ib-timeline">
-      <div className="ib-ruler" aria-hidden="true"><div className="ib-ticks">{Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={i} at={i / divisions * Math.max(0, count - 1)} major={i % 4 === 0} position={position} />)}</div></div>
+    <div className="ib-timeline" style={timelineStyle}>
+      <div className="ib-ruler"><div className="ib-ticks" ref={tickTrack}>
+        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}`} at={i / divisions * Math.max(0, count - 1)} major={i % settings.barsPerRevision === 0} position={position} shape={shape} />)}
+        {hoveredVersion !== null && count > 0 && <span className="ib-version-tooltip" role="tooltip" style={{ left: `${(hoveredTick ?? 0) / divisions * 100}%` }}>Version {hoveredVersion + 1}</span>}
+      </div></div>
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>
-        <input id={sliderId} ref={slider} className="ib-scrubber" type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={event => {
-          animation.current?.stop(); setPlaying(false); setScrubbing(true); dragging.current = true; event.currentTarget.setPointerCapture(event.pointerId);
-        }} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={finish} />
+        <input id={sliderId} ref={slider} className="ib-scrubber" type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => setHoveredTick(null)} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={() => { finish(); setHoveredTick(null); }} />
       </div>
-      <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <span key={revision.id} style={{ left: `${i / Math.max(1, count - 1) * 100}%` }} data-current={i === selected}>{pad(i + 1)}</span>)}</div>
+      {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <span key={revision.id} style={{ left: `${i / Math.max(1, count - 1) * 100}%` }} data-current={i === selected}>{pad(i + 1)}</span>)}</div>}
       <div className="ib-transport">
         <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
           if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }

@@ -10,7 +10,7 @@ export interface WireframeDesign {
 }
 
 const initial: WireframeDesign = {
-  radius: 2, cardRadius: 2,
+  radius: 12, cardRadius: 6,
   headlineWidth: 180, headlineHeight: 18, twoLines: true,
   button: false, textButton: false, icon: false,
   thumbHeight: 66, metaWidth: 114, avatar: false,
@@ -28,8 +28,8 @@ const steps: Step<WireframeDesign>[] = [
   step('Taller images', { thumbHeight: 84 }),
   step('Shorter meta', { metaWidth: 72 }),
   step('Avatars on cards', { avatar: true }),
-  step('Softer cards', { cardRadius: 12 }),
-  { ...step('Rounder window', { radius: 16 }), milestone: { label: 'Finding its form', kind: 'refinement' } },
+  step('Softer cards', { cardRadius: 14 }),
+  { ...step('Rounder window', { radius: 20 }), milestone: { label: 'Finding its form', kind: 'refinement' } },
 ];
 
 export const wireframeHistory = buildHistory('wireframe', initial, steps);

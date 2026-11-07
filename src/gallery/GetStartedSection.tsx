@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { CopyPromptButton } from './CopyPromptButton';
 import './get-started.css';
@@ -33,14 +34,20 @@ export function GetStartedSection() {
           <div className="get-started-command">
           <code><span className="get-started-shell" aria-hidden="true">$</span>{INSTALL_COMMAND}</code>
           <button type="button" className="get-started-copy" onClick={copyCommand} aria-label={copyStatus === 'copied' ? 'Install command copied' : 'Copy install command'} title="Copy install command">
-            {copyStatus === 'copied' ? <IconCheck size={18} aria-hidden="true" /> : <IconCopy size={18} aria-hidden="true" />}
+            <span className="copy-icon" style={{ width: 18, height: 18 }} aria-hidden="true">
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span key={copyStatus === 'copied' ? 'check' : 'copy'} initial={{ opacity: 0, scale: 0.6, filter: 'blur(2px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.6, filter: 'blur(2px)' }} transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}>
+                  {copyStatus === 'copied' ? <IconCheck size={18} /> : <IconCopy size={18} />}
+                </motion.span>
+              </AnimatePresence>
+            </span>
           </button>
           </div>
           <CopyPromptButton />
         </div>
-        <span className="get-started-copy-status" role="status">{copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Couldn’t copy. Select the command above.' : ''}</span>
       </div>
     </div>
+    <div className="copy-toast" role="status" data-visible={copyStatus !== 'idle'}>{copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Couldn’t copy' : ''}</div>
   </section>;
 }
 

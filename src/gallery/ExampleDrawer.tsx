@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { IconAdjustmentsHorizontal, IconX } from '@tabler/icons-react';
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
@@ -62,10 +62,9 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
         <Journey className="drawer-journey" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
           renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
           toolbar={TWEAKS_ENABLED ? tweakToggle : undefined} />
-        <AnimatePresence initial={false}>{TWEAKS_ENABLED && panelOpen &&<motion.div className="drawer-panel" key="tweaks"
-          initial={{ opacity: 0, x: reduced ? 0 : 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduced ? 0 : 8 }} transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}>
+        {TWEAKS_ENABLED && panelOpen && <div className="drawer-panel">
           <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
-        </motion.div>}</AnimatePresence>
+        </div>}
       </div>
     </motion.div>
   </>;

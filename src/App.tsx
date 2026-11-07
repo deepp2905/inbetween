@@ -8,14 +8,13 @@ import { CopyPromptButton } from './gallery/CopyPromptButton';
 
 const lastIndex = (id: string) => (examples.find(e => e.id === id)?.revisions.length ?? 1) - 1;
 
-/** Deep links: ?example=<id>&v=<1-based iteration>. */
+/** Deep links: ?example=<id>&v=<1-based iteration>. Without v, an example opens at its first iteration. */
 function readLocation() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('example');
   if (!id || !examples.some(e => e.id === id)) return { id: null, index: 0 };
   const v = Number(params.get('v'));
-  const last = lastIndex(id);
-  return { id, index: Number.isFinite(v) && v > 0 ? Math.min(last, Math.round(v) - 1) : last };
+  return { id, index: Number.isFinite(v) && v > 0 ? Math.min(lastIndex(id), Math.round(v) - 1) : 0 };
 }
 
 /** Home link whose bars run a short wave on hover; the wave always finishes once started. */
@@ -50,7 +49,7 @@ export function App() {
   }, [openId, index]);
 
   const close = useCallback(() => setOpenId(null), []);
-  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(lastIndex(example.id)); setSettings(settingsFor(example)); setOpenId(example.id); }, []);
+  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(0); setSettings(settingsFor(example)); setOpenId(example.id); }, []);
 
   return <MotionConfig reducedMotion="user">
     <main className="home" inert={!!open}>

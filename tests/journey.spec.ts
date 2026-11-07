@@ -19,7 +19,8 @@ async function scrubTo(slider: Locator, value: number) {
 
 test('minimal surface removes the old shell and starts with the panel collapsed', async ({ page }) => {
   await openProject(page);
-  await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '24');
+  // Examples open at their first iteration.
+  await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '1');
   await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toHaveCount(0);
   await expect(page.getByText('The journey is the work.')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Compare previous' })).toHaveCount(0);
@@ -199,21 +200,22 @@ test('dense ruler bars show and navigate to their nearest saved version', async 
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   const track = page.locator('.ib-ticks');
   const ticks = page.locator('.ib-ruler-tick');
-  await expect(ticks).toHaveCount(185);
+  // The project card uses 5 bars per version: 23 gaps × 5 + 1 = 116 bars.
+  await expect(ticks).toHaveCount(116);
   const box = (await track.boundingBox())!;
-  for (let i = 0; i < 185; i++) {
-    await page.mouse.move(box.x + box.width * i / 184, box.y + 40);
-    await expect(page.getByRole('tooltip')).toHaveText(`Version ${Math.round(i / 8) + 1}`);
+  for (let i = 0; i < 116; i++) {
+    await page.mouse.move(box.x + box.width * i / 115, box.y + 40);
+    await expect(page.getByRole('tooltip')).toHaveText(`Version ${Math.round(i / 5) + 1}`);
   }
   await page.mouse.down();
   expect(Number(await slider.inputValue())).toBe(0);
   await page.mouse.up();
   await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
   await expect(page).toHaveURL(/v=24$/);
-  // The 121st decorative bar maps to iteration 16, not a fractional revision.
-  await page.mouse.move(box.x + box.width * 120 / 184, box.y + 40);
+  // The 77th decorative bar sits between versions and maps to the nearest, iteration 16, not a fractional revision.
+  await page.mouse.move(box.x + box.width * 76 / 115, box.y + 40);
   await expect(page.getByRole('tooltip')).toHaveText('Version 16');
-  await page.mouse.click(box.x + box.width * 120 / 184, box.y + 40);
+  await page.mouse.click(box.x + box.width * 76 / 115, box.y + 40);
   await expect.poll(async () => Number(await slider.inputValue())).toBe(15);
   await expect(page).toHaveURL(/v=16$/);
   await page.mouse.move(0, 0);

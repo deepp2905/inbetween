@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { defaultSettings, type JourneySettings } from '@inbetween/react';
-import { examples } from './gallery/examples';
+import { examples, type Example } from './gallery/examples';
 import { ExampleTile } from './gallery/ExampleTile';
 import { ExampleDrawer } from './gallery/ExampleDrawer';
 import { CopyPromptButton } from './gallery/CopyPromptButton';
@@ -50,6 +50,7 @@ export function App() {
   }, [openId, index]);
 
   const close = useCallback(() => setOpenId(null), []);
+  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(lastIndex(example.id)); setOpenId(example.id); }, []);
 
   return <MotionConfig reducedMotion="user">
     <main className="home" inert={!!open}>
@@ -58,7 +59,7 @@ export function App() {
         <CopyPromptButton />
       </header>
       <section className="gallery" aria-label="Examples">
-        {examples.map(example => <ExampleTile key={example.id} example={example} onOpen={button => { trigger.current = button; setIndex(lastIndex(example.id)); setOpenId(example.id); }} />)}
+        {examples.map(example => <ExampleTile key={example.id} example={example} onOpen={openExample} />)}
       </section>
     </main>
     <AnimatePresence onExitComplete={() => trigger.current?.focus()}>

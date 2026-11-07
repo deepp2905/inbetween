@@ -221,7 +221,11 @@ test('dense ruler bars show and navigate to their nearest saved version', async 
 });
 
 test('longer travel takes modestly longer and the card morphs throughout', async ({ page }) => {
-  await openProject(page, 1);
+  // A fake clock drives rAF and performance.now, so durations reflect the animation's schedule, not frame jitter.
+  await page.clock.install();
+  await page.goto('/?example=project-card&v=1');
+  await page.clock.runFor(1000);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   const durations: number[] = [];
   for (const target of [11, 23]) {
@@ -246,7 +250,8 @@ test('longer travel takes modestly longer and the card morphs throughout', async
     }, target);
     const box = (await page.locator('.ib-ticks').boundingBox())!;
     await page.mouse.click(box.x + box.width * target / 23, box.y + 40);
-    await expect.poll(() => page.evaluate(() => (window as any).travel !== null)).toBe(true);
+    for (let elapsed = 0; elapsed < 2000 && !(await page.evaluate(() => (window as any).travel !== null)); elapsed += 16) await page.clock.runFor(16);
+    expect(await page.evaluate(() => (window as any).travel !== null)).toBe(true);
     const travel = await page.evaluate(() => (window as any).travel);
     durations.push(travel.elapsed);
     // Cover exists only in intervening experiments: direct clicks must never flash it.

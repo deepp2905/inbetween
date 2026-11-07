@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { animate, AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls } from 'framer-motion';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
@@ -18,12 +18,13 @@ const DEFAULT_RATE = 2;
 
 interface SwellShape { rest: number; spread: number; strength: number }
 
-function RulerTick({ at, major, hovered, position, shape }: { at: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; shape: SwellShape }) {
+/** Memoized: the playhead crosses revisions many times per jump, and only `hovered` changes then. */
+const RulerTick = memo(function RulerTick({ at, major, hovered, position, shape }: { at: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; shape: SwellShape }) {
   const { rest, spread, strength } = shape;
   const scale = useTransform(position, p => rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength);
   const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / (spread * 0.95), 2)) * 0.4 * strength);
   return <motion.span className="ib-ruler-tick" data-hovered={hovered || undefined} style={{ scaleY: scale, opacity }} />;
-}
+});
 
 export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar }: JourneyProps<T>) {
   const count = revisions.length;
@@ -206,7 +207,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
   const current = revisions[selected] ?? revisions[0];
   const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
-  const shape: SwellShape = { rest: settings.restHeight, spread: settings.swellWidth, strength: settings.swellStrength };
+  const shape = useMemo<SwellShape>(() => ({ rest: settings.restHeight, spread: settings.swellWidth, strength: settings.swellStrength }), [settings.restHeight, settings.swellWidth, settings.swellStrength]);
   // Bars are centre-to-centre, 12px in from each edge, so the playhead thumb lines up with them.
   const naturalWidth = 24 + divisions * (settings.barThickness + settings.barSpacing);
   const timelineStyle = {

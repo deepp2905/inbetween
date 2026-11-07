@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { animate, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls } from 'framer-motion';
+import { animate, AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls } from 'framer-motion';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettings, sanitizeSettings } from './settings';
@@ -193,6 +193,16 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     seek(key === 'Home' ? 0 : key === 'End' ? count - 1 : targetRef.current + (['ArrowRight', 'ArrowUp', 'PageUp'].includes(key) ? 1 : -1) * (key.startsWith('Page') ? 5 : 1), true);
   }
 
+  function speedKeyboard(event: KeyboardEvent<HTMLDivElement>) {
+    const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const current = SPEEDS.findIndex(option => option.rate === speed);
+    const next = (current + step + SPEEDS.length) % SPEEDS.length;
+    setSpeed(SPEEDS[next].rate);
+    (event.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+  }
+
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
   const current = revisions[selected] ?? revisions[0];
   const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
@@ -230,13 +240,28 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       </div>
       {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <span key={revision.id} style={{ left: `${i / Math.max(1, count - 1) * 100}%` }} data-current={i === selected}>{pad(i + 1)}</span>)}</div>}
       <div className="ib-transport">
-        <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
-          if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
-          else { if (selected >= count - 1) seek(0, true); setPlaying(true); }
-        }}>{playing ? <IconPlayerPause size={15} fill="currentColor" /> : <IconPlayerPlay size={15} fill="currentColor" />}</button>
         <span className="ib-position"><span>{pad(selected + (count ? 1 : 0))}</span><span className="ib-position-slash">/</span>{pad(count)}</span>
-        <span className="ib-transport-divider" />
-        <label className="ib-speed"><span className="ib-sr-only">Playback speed</span><select aria-label="Playback speed" value={speed} onChange={event => setSpeed(Number(event.target.value))}>{SPEEDS.map(option => <option key={option.rate} value={option.rate}>{option.label}</option>)}</select></label>
+        <div className="ib-transport-pill">
+          <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
+            if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
+            else { if (selected >= count - 1) seek(0, true); setPlaying(true); }
+          }}>
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span key={playing ? 'pause' : 'play'} className="ib-play-glyph" data-icon={playing ? 'pause' : 'play'} initial={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} transition={{ type: 'spring', duration: 0.3, bounce: 0 }}>
+                {playing ? <IconPlayerPause size={15} fill="currentColor" /> : <IconPlayerPlay size={15} fill="currentColor" />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+          <div className="ib-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={speedKeyboard}>
+            {SPEEDS.map(option => {
+              const active = option.rate === speed;
+              return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => setSpeed(option.rate)}>
+                {active && <motion.span layoutId={`${sliderId}-speed`} className="ib-speed-indicator" transition={{ type: 'spring', duration: 0.35, bounce: 0.2 }} />}
+                <span className="ib-speed-label">{option.label}</span>
+              </button>;
+            })}
+          </div>
+        </div>
       </div>
     </div>
     <span className="ib-sr-only" aria-live="polite">{!playing && !scrubbing && current ? `Iteration ${selected + 1}. ${current.label}` : ''}</span>

@@ -20,6 +20,6 @@ export const ExampleTile = memo(function ExampleTile({ example, onOpen }: { exam
       <span className="tile-title">{example.title}<IconArrowUpRight className="tile-arrow" size={16} stroke={1.75} aria-hidden="true" /></span>
       <span className="tile-count">{example.revisions.length} iterations</span>
     </button>
-    <span className="tile-scrim" aria-hidden="true"><IconMaximize size={22} stroke={1.75} />Preview</span>
+    <span className="tile-scrim" aria-hidden="true"><span className="tile-scrim-label"><IconMaximize size={22} stroke={1.75} />Preview</span></span>
   </article>;
 });

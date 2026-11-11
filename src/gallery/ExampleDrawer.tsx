@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
+import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
 import { IconAdjustmentsHorizontal, IconX } from '@tabler/icons-react';
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
 import type { Example } from './examples';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
+const PANEL_EASE = [0.23, 1, 0.32, 1] as const;
 
 interface ExampleDrawerProps {
   example: Example;
@@ -93,13 +94,20 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
         <div className="drawer-title"><h2 id={titleId}>{example.title}</h2><span>{example.revisions.length} iterations</span></div>
         <button type="button" className="drawer-close" aria-label="Close" onClick={onClose}><IconX size={18} /></button>
       </header>
-      <div className="drawer-body" data-panel-open={panelOpen} style={{ ['--example-width' as string]: `${example.width}px` }}>
+      <div className="drawer-body" style={{ ['--example-width' as string]: `${example.width}px` }}>
         <Journey className="drawer-journey" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
           renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
           toolbar={tweakToggle} hint={hintActive} onHintEnd={() => setHintDone(true)} />
-        {panelOpen && <div className="drawer-panel">
-          <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
-        </div>}
+        {/* Floats over the journey, so opening it never reflows the preview. */}
+        <AnimatePresence>
+          {panelOpen && <motion.div key="panel" className="drawer-panel"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }}
+            transition={{ duration: reduced ? 0.15 : 0.3, ease: PANEL_EASE }}>
+            <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
+          </motion.div>}
+        </AnimatePresence>
       </div>
     </motion.div>
   </>;

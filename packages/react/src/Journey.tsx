@@ -289,7 +289,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
               </motion.span>
             </AnimatePresence>
           </button>
-          <div className="ib-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={speedKeyboard} style={{ '--ib-speed-index': Math.max(0, SPEEDS.findIndex(option => option.rate === speed)) } as CSSProperties}>
+          <div className="ib-speed" data-edge={speed === SPEEDS[0].rate ? 'start' : speed === SPEEDS[SPEEDS.length - 1].rate ? 'end' : undefined} role="radiogroup" aria-label="Playback speed" onKeyDown={speedKeyboard} style={{ '--ib-speed-index': Math.max(0, SPEEDS.findIndex(option => option.rate === speed)) } as CSSProperties}>
             {/* One indicator positioned within the group, so page layout shifts never animate it. */}
             <span className="ib-speed-indicator" aria-hidden="true" />
             {SPEEDS.map(option => {

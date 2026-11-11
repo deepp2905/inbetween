@@ -38,7 +38,10 @@
 .ib-speed>button{position:relative;display:grid;place-items:center;width:var(--ib-speed-w);height:var(--ib-speed-h);padding:0;border:0;border-radius:var(--ib-radius-small);background:transparent;color:var(--ib-muted);font-family:inherit;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ib-speed>button[data-active=true]{color:var(--ib-ink);font-weight:500}
 .ib-speed>button:focus-visible{outline-offset:1px}
-.ib-speed-indicator{position:absolute;top:calc(50% - var(--ib-speed-h) / 2 + var(--ib-speed-inset));left:var(--ib-speed-inset);width:calc(var(--ib-speed-w) - var(--ib-speed-inset) * 2);height:calc(var(--ib-speed-h) - var(--ib-speed-inset) * 2);border-radius:var(--ib-radius-small);background:#f4f4f4;pointer-events:none;translate:calc(var(--ib-speed-index,0) * var(--ib-speed-w)) 0;transition:translate 320ms cubic-bezier(.34,1.36,.64,1)}
+.ib-speed-indicator{position:absolute;top:calc(50% - var(--ib-speed-h) / 2 + var(--ib-speed-inset));left:var(--ib-speed-inset);width:calc(var(--ib-speed-w) - var(--ib-speed-inset) * 2);height:calc(var(--ib-speed-h) - var(--ib-speed-inset) * 2);border-radius:var(--ib-radius-small);background:#f4f4f4;pointer-events:none;translate:calc(var(--ib-speed-index,0) * var(--ib-speed-w)) 0;transition:translate 300ms cubic-bezier(.34,1.12,.64,1),border-radius 300ms var(--ib-ease-out)}
+/* Square off the corner that meets a divider. */
+.ib-speed[data-edge=start] .ib-speed-indicator{border-top-left-radius:0;border-bottom-left-radius:0}
+.ib-speed[data-edge=end] .ib-speed-indicator{border-top-right-radius:0;border-bottom-right-radius:0}
 @media(prefers-reduced-motion:reduce){.ib-speed-indicator{transition:none}}
 .ib-speed-label{position:relative}
 .ib-empty{color:#777;font-size:13px;text-align:center}

@@ -34,10 +34,13 @@ export function App() {
   const [index, setIndex] = useState(0);
   const [settings, setSettings] = useState<JourneySettings>(() => settingsFor(undefined));
   const trigger = useRef<HTMLButtonElement | null>(null);
+  // The timeline hint plays on the first example opened per page load.
+  const hintShown = useRef(false);
+  const [hint, setHint] = useState(false);
   const open = examples.find(e => e.id === openId) ?? null;
 
   const close = useCallback(() => setOpenId(null), []);
-  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(0); setSettings(settingsFor(example)); setOpenId(example.id); }, []);
+  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(0); setSettings(settingsFor(example)); setHint(!hintShown.current); hintShown.current = true; setOpenId(example.id); }, []);
 
   return <MotionConfig reducedMotion="user">
     <main className="home" inert={!!open}>
@@ -57,7 +60,7 @@ export function App() {
       <SiteFooter />
     </main>
     <AnimatePresence onExitComplete={() => trigger.current?.focus()}>
-      {open && <ExampleDrawer key={open.id} example={open} index={index} onIndexChange={setIndex} onClose={close} settings={settings} onSettingsChange={setSettings} />}
+      {open && <ExampleDrawer key={open.id} example={open} index={index} onIndexChange={setIndex} onClose={close} settings={settings} onSettingsChange={setSettings} hint={hint} />}
     </AnimatePresence>
   </MotionConfig>;
 }

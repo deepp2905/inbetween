@@ -3,6 +3,7 @@ import { animate, AnimatePresence, motion, MotionConfig, useMotionValue, useMoti
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettings, sanitizeSettings } from './settings';
+import { motionTokens } from './tokens';
 import type { JourneyProps, RevisionRenderContext } from './types';
 import './styles.css';
 
@@ -15,6 +16,10 @@ const PLAYBACK_EASE: [number, number, number, number] = [0.19, 1, 0.22, 1];
 // Labels are relative to the default pace; `rate` is revisions per second.
 const SPEEDS = [{ label: '0.5×', rate: 1 }, { label: '1×', rate: 2 }, { label: '2×', rate: 4 }] as const;
 const DEFAULT_RATE = 2;
+// Intro hint: scrub forward up to 4 iterations, then back, 600ms each way on the shared ease-in-out.
+const HINT_STEPS = 4;
+const HINT_LEG_MS = 600;
+const HINT_EASE = motionTokens.easeInOut.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
 
 interface SwellShape { rest: number; spread: number; strength: number }
 
@@ -26,7 +31,7 @@ const RulerTick = memo(function RulerTick({ at, major, hovered, position, shape 
   return <motion.span className="ib-ruler-tick" data-hovered={hovered || undefined} style={{ scaleY: scale, opacity }} />;
 });
 
-export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar }: JourneyProps<T>) {
+export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd }: JourneyProps<T>) {
   const count = revisions.length;
   const settings = useMemo(() => sanitizeSettings({ ...defaultSettings, ...supplied }), [supplied]);
   const initial = Math.round(bound(controlledIndex ?? initialIndex, count));
@@ -52,7 +57,10 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const animation = useRef<AnimationPlaybackControls | null>(null);
   const reducedMotion = !!useReducedMotion();
   const sliderId = useId();
+  const hinting = useRef(false);
+  const hintEnd = useRef(onHintEnd);
   externalChange.current = onIndexChange;
+  hintEnd.current = onHintEnd;
 
   useMotionValueEvent(position, 'change', value => {
     const direct = directPreview.current;
@@ -96,9 +104,31 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (selectedRef.current >= count && count) seek(count - 1, true);
   }, [count, seek]);
   useEffect(() => () => animation.current?.stop(), []);
+  useEffect(() => {
+    if (!hint) return;
+    const from = Math.round(bound(position.get(), count));
+    const to = Math.min(count - 1, from + HINT_STEPS);
+    if (reducedMotion || to === from) { hintEnd.current?.(); return; }
+    // The hint only moves the playhead: the selected index (and the app's state) stays put.
+    hinting.current = true;
+    directPreview.current = null;
+    animation.current?.stop();
+    animation.current = animate(position, [from, to, from], {
+      duration: HINT_LEG_MS * 2 / 1000, times: [0, 0.5, 1], ease: [HINT_EASE, HINT_EASE],
+      onComplete: () => { hinting.current = false; hintEnd.current?.(); },
+    });
+  }, [hint]); // eslint-disable-line react-hooks/exhaustive-deps -- run once when the hint is requested
+  /** Any user input stops the hint and takes over from wherever the playhead is. */
+  function interruptHint() {
+    if (!hinting.current) return;
+    hinting.current = false;
+    animation.current?.stop();
+    targetRef.current = Math.round(bound(position.get(), count));
+    hintEnd.current?.();
+  }
   useEffect(() => { if (reducedMotion) { directPreview.current = null; previewWeights.set(weightsAt(selectedRef.current)); animation.current?.stop(); targetRef.current = selectedRef.current; position.set(selectedRef.current); externalChange.current?.(selectedRef.current); setPlaying(false); } }, [reducedMotion, position, previewWeights, weightsAt]);
   useEffect(() => {
-    const pauseHidden = () => { if (document.hidden) { directPreview.current = null; setPlaying(false); animation.current?.stop(); const stopped = Math.round(bound(position.get(), count)); targetRef.current = stopped; position.set(stopped); externalChange.current?.(stopped); } };
+    const pauseHidden = () => { if (document.hidden) { if (hinting.current) { hinting.current = false; hintEnd.current?.(); } directPreview.current = null; setPlaying(false); animation.current?.stop(); const stopped = Math.round(bound(position.get(), count)); targetRef.current = stopped; position.set(stopped); externalChange.current?.(stopped); } };
     document.addEventListener('visibilitychange', pauseHidden);
     return () => document.removeEventListener('visibilitychange', pauseHidden);
   }, [count, position]);
@@ -130,6 +160,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     scrubTo(Number(event.currentTarget.value));
   }
   function scrubTo(value: number) {
+    interruptHint();
     directPreview.current = null;
     animation.current?.stop();
     const changed = Math.round(bound(value, count)) !== targetRef.current;
@@ -170,6 +201,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   }
   function pointerDown(event: PointerEvent<HTMLInputElement>) {
     if (event.button !== 0 || !event.isPrimary || gesture.current || count < 2) return;
+    interruptHint();
     // Native range track presses jump immediately; handle taps separately from drags.
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
@@ -189,7 +221,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   }
   function keyboard(event: KeyboardEvent<HTMLInputElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) return;
-    event.preventDefault(); setPlaying(false);
+    event.preventDefault(); setPlaying(false); interruptHint();
     const key = event.key;
     seek(key === 'Home' ? 0 : key === 'End' ? count - 1 : targetRef.current + (['ArrowRight', 'ArrowUp', 'PageUp'].includes(key) ? 1 : -1) * (key.startsWith('Page') ? 5 : 1), true);
   }
@@ -242,6 +274,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       <div className="ib-transport">
         <div className="ib-transport-pill">
           <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
+            interruptHint();
             if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
             else { if (selected >= count - 1) seek(0, true); setPlaying(true); }
           }}>

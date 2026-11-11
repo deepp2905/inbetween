@@ -12,4 +12,5 @@ for (const [key, value] of Object.entries(tokens.radius)) declarations.push(`  -
 for (const [key, value] of Object.entries(tokens.size)) declarations.push(`  --ib-size-${key}: ${value}px;`);
 for (const [key, value] of Object.entries(tokens.shadow)) declarations.push(`  --ib-shadow-${key}: 0 ${value.y}px ${value.blur}px rgb(0 0 0 / ${value.opacity});`);
 declarations.push(`  --ib-ease-out: ${tokens.motion.easeOut};`);
+declarations.push(`  --ib-ease-in-out: ${tokens.motion.easeInOut};`);
 await writeFile(destination, `/* Generated from tokens.json by npm run tokens. */\n:root, :host {\n${declarations.join('\n')}\n}\n`);

@@ -9,6 +9,8 @@ async function openProject(page: Page, v?: number) {
     const style = getComputedStyle(el);
     return (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)') && style.opacity === '1';
   })).toBe(true);
+  // The first open per page load plays the timeline hint; let it finish before testing.
+  await expect(page.locator('.drawer[data-hint]')).toHaveCount(0, { timeout: 5000 });
   if (v && v > 1) {
     const slider = page.getByRole('slider', { name: 'Scrub iterations' });
     for (let i = 1; i < v; i++) await slider.press('ArrowRight');
@@ -234,7 +236,8 @@ test('longer travel takes modestly longer and the card morphs throughout', async
   await page.clock.install();
   await page.goto('/');
   await page.getByRole('button', { name: /^Project card/ }).click();
-  await page.clock.runFor(1000);
+  // Drawer slide (500ms) plus the first-open hint (1200ms).
+  await page.clock.runFor(2500);
   await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
   const durations: number[] = [];
@@ -343,4 +346,52 @@ test('opening and closing the panel does not animate', async ({ page }) => {
   expect(await page.locator('.drawer-panel').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
   await page.getByRole('button', { name: 'Collapse tweak panel', exact: true }).last().click();
   await expect(page.getByRole('complementary', { name: 'Tweak panel' })).toHaveCount(0);
+});
+
+
+test('first open per page load hints the timeline forward and back without moving the URL', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Project card/ }).click();
+  const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+  const samples = await slider.evaluate(node => new Promise<number[]>(resolve => {
+    const values: number[] = []; const start = performance.now();
+    (function frame() {
+      values.push(Number((node as HTMLInputElement).value));
+      if (performance.now() - start > 2400) resolve(values); else requestAnimationFrame(frame);
+    })();
+  }));
+  // Scrubs to version 5 (4 iterations forward) and comes back to version 1.
+  expect(Math.max(...samples)).toBeCloseTo(4, 1);
+  expect(samples.at(-1)).toBe(0);
+  await expect(slider).toHaveAttribute('aria-valuenow', '1');
+  await expect(page).toHaveURL(/\/$/);
+  // A second open in the same visit does not replay it.
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: /^Train ticket/ }).click();
+  await expect(page.locator('.drawer[data-hint]')).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  expect(Number(await slider.inputValue())).toBe(0);
+});
+
+test('touching the timeline during the hint hands control over immediately', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Project card/ }).click();
+  const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(1.5);
+  await slider.press('ArrowRight');
+  await expect(page.locator('.drawer[data-hint]')).toHaveCount(0);
+  const settled = Number(await slider.inputValue());
+  await page.waitForTimeout(900);
+  expect(Number(await slider.inputValue())).toBe(settled);
+  expect(settled).toBeGreaterThan(1);
+});
+
+test('reduced motion skips the hint', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Project card/ }).click();
+  const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+  await expect(page.locator('.drawer[data-hint]')).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  expect(Number(await slider.inputValue())).toBe(0);
 });

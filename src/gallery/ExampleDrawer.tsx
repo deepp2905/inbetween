@@ -14,15 +14,20 @@ interface ExampleDrawerProps {
   onClose: () => void;
   settings: JourneySettings;
   onSettingsChange: (settings: JourneySettings) => void;
+  /** Play the first-open timeline hint once the sheet has settled. */
+  hint?: boolean;
 }
 
 /** Full-width bottom sheet, 92% of the viewport tall, holding one example and its timeline. */
-export function ExampleDrawer({ example, index, onIndexChange, onClose, settings, onSettingsChange }: ExampleDrawerProps) {
+export function ExampleDrawer({ example, index, onIndexChange, onClose, settings, onSettingsChange, hint = false }: ExampleDrawerProps) {
   const reduced = useReducedMotion();
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [hintDone, setHintDone] = useState(false);
+  const hintActive = hint && !reduced && !hintDone;
   const dragControls = useDragControls();
   const y = useMotionValue(0);
   const didDrag = useRef(false);
@@ -67,7 +72,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
   return <>
     <motion.div className="drawer-backdrop" aria-hidden="true" onClick={onClose} style={{ backgroundColor: backdropColor }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} />
-    <motion.div ref={dialog} className="drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
+    <motion.div ref={dialog} className="drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-hint={hintActive || undefined}
       style={{ y }} drag="y" dragControls={dragControls} dragListener={false}
       dragConstraints={{ top: 0 }} dragElastic={0} dragMomentum={false}
       onDragStart={() => { didDrag.current = true; }} onDragEnd={release}
@@ -79,6 +84,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
           ? { duration: 0.3, ease: EASE }
           : { type: 'spring', stiffness: 400, damping: 40, velocity: releaseVelocity.current },
       } }}
+      onAnimationComplete={() => setSettled(true)}
       transition={{ duration: 0.5, ease: EASE }}>
       <header className="drawer-header">
         <button type="button" className="drawer-handle" aria-label="Drag down to close" onPointerDown={event => {
@@ -92,7 +98,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
       <div className="drawer-body" data-panel-open={panelOpen} style={{ ['--example-width' as string]: `${example.width}px` }}>
         <Journey className="drawer-journey" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
           renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
-          toolbar={tweakToggle} />
+          toolbar={tweakToggle} hint={hintActive && settled} onHintEnd={() => setHintDone(true)} />
         {panelOpen && <div className="drawer-panel">
           <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
         </div>}

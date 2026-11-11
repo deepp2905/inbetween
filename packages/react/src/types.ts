@@ -24,6 +24,10 @@ export interface JourneyProps<T> {
   className?: string;
   settings?: Partial<JourneySettings>;
   toolbar?: ReactNode;
+  /** When true, play the one-time intro hint: scrub a few iterations forward and back. */
+  hint?: boolean;
+  /** Called once the hint finishes, is interrupted, or is skipped (reduced motion). */
+  onHintEnd?: () => void;
 }
 
 export interface JourneySettings {

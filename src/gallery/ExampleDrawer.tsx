@@ -106,7 +106,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
           {panelOpen && <motion.div key="panel" className="drawer-panel"
             initial={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }}
+            exit={{ ...(reduced ? { opacity: 0 } : { opacity: 0, x: 24 }), transition: { duration: 0.15, ease: PANEL_EASE } }}
             transition={{ duration: reduced ? 0.15 : 0.3, ease: PANEL_EASE }}>
             <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
           </motion.div>}

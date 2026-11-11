@@ -93,8 +93,9 @@
 .ib-value-input>span{flex-shrink:0;user-select:none}
 
 /* Slider: a ruled track whose fill ends at the pointer; the native range sits on top, invisible. */
-.ib-slider{--ib-fill-w:max(var(--ib-space-3),calc((100% - var(--ib-space-1)) * var(--ib-progress,0)));position:relative;height:var(--ib-space-5);flex-shrink:0;border-radius:var(--ib-radius-small);background:#fff;box-shadow:0 0 0 1px var(--ib-line)}
-.ib-slider-fill{position:absolute;inset-block:var(--ib-space-half);left:var(--ib-space-half);width:var(--ib-fill-w);border-radius:var(--ib-radius-tight);background:var(--ib-line);pointer-events:none}
+/* Concentric corners: the fill's radius is the track's radius minus the fill's inset (8 - 2 = 6). */
+.ib-slider{--ib-slider-radius:var(--ib-radius-small);--ib-slider-inset:var(--ib-space-half);--ib-fill-w:max(var(--ib-space-3),calc((100% - var(--ib-slider-inset) * 2) * var(--ib-progress,0)));position:relative;height:var(--ib-space-5);flex-shrink:0;border-radius:var(--ib-slider-radius);background:#fff;box-shadow:0 0 0 1px var(--ib-line)}
+.ib-slider-fill{position:absolute;inset-block:var(--ib-slider-inset);left:var(--ib-slider-inset);width:var(--ib-fill-w);border-radius:calc(var(--ib-slider-radius) - var(--ib-slider-inset));background:var(--ib-line);pointer-events:none}
 .ib-slider-thumb{position:absolute;top:50%;left:calc(var(--ib-fill-w) - var(--ib-space-1));width:var(--ib-space-half);height:10px;translate:0 -50%;border-radius:var(--ib-radius-pill);background:var(--ib-muted);pointer-events:none}
 .ib-slider:has(input:focus-visible){outline:2px solid #777;outline-offset:var(--ib-space-half)}
 .ib-slider>input[type=range]{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:pointer;touch-action:pan-y}

@@ -227,11 +227,18 @@ function PresetMenu({ presets, selectedId, settings, onApply, onDelete }: { pres
             onPointerDown={event => event.preventDefault()}
             onPointerMove={() => { if (index !== active) { setActive(index); if (confirmId && !confirming) setConfirmId(null); } }}
             onClick={() => choose(preset)}>
-            <span>{preset.name}</span>
+            <span className="ib-preset-name">{preset.name}</span>
             {preset.id === selectedId && <IconCheck size={14} className="ib-preset-check" aria-hidden="true" />}
             <button type="button" tabIndex={-1} className="ib-preset-remove" data-confirm={confirming} aria-label={confirming ? `Confirm deleting ${preset.name}` : `Delete ${preset.name}`}
               onClick={event => { event.stopPropagation(); remove(preset); }}>
-              {confirming ? 'Delete?' : <IconTrash size={14} aria-hidden="true" />}
+              {/* popLayout lifts the outgoing glyph out of flow, so the button takes the new width at once while the two cross-fade. */}
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span key={String(confirming)} className="ib-preset-remove-glyph"
+                  initial={{ opacity: 0, scale: reduced ? 1 : 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduced ? 1 : 0.9 }}
+                  transition={{ type: 'spring', duration: 0.2, bounce: 0 }}>
+                  {confirming ? 'Delete?' : <IconTrash size={14} aria-hidden="true" />}
+                </motion.span>
+              </AnimatePresence>
             </button>
           </div>;
         })}

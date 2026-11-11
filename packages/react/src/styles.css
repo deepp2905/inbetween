@@ -130,11 +130,14 @@
 .ib-tweaks .ib-preset-list:focus-visible{outline:none}
 .ib-preset-option{display:flex;align-items:center;gap:var(--ib-space-2);flex-shrink:0;height:var(--ib-space-8);padding-inline:var(--ib-space-2) var(--ib-space-1);border-radius:var(--ib-radius-small);color:var(--ib-ink);cursor:pointer}
 .ib-preset-option[data-active=true]{background:var(--ib-field)}
-.ib-preset-option>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Name hugs its text so the tick sits right beside it; the trash is pushed to the far edge. */
+.ib-preset-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib-preset-check{color:var(--ib-ink);stroke-width:2}
-.ib-preset-remove{display:grid;place-items:center;min-width:var(--ib-space-6);height:var(--ib-space-6);padding:0;border:0;border-radius:var(--ib-radius-tight);background:transparent;color:var(--ib-muted);visibility:hidden}
+.ib-preset-remove{position:relative;display:grid;place-items:center;flex-shrink:0;min-width:var(--ib-space-6);height:var(--ib-space-6);margin-left:auto;padding:0;border:0;border-radius:var(--ib-radius-tight);background:transparent;color:var(--ib-muted);visibility:hidden;transition:background-color 120ms ease,box-shadow 120ms ease,color 120ms ease}
+.ib-preset-remove-glyph{display:grid;place-items:center;white-space:nowrap}
 .ib-preset-option[data-active=true] .ib-preset-remove,.ib-preset-remove[data-confirm=true]{visibility:visible}
-.ib-preset-remove[data-confirm=true]{padding-inline:var(--ib-space-2);background:var(--ib-ink);color:#fff;font-weight:500}
+/* Secondary button: white on the highlighted row, a quiet ring, darker on hover. */
+.ib-preset-remove[data-confirm=true]{padding-inline:var(--ib-space-2);background:#fff;box-shadow:inset 0 0 0 1px #dedede;color:var(--ib-ink);font-weight:500}
 .ib-save-preset{display:flex;gap:var(--ib-space-2)}
 .ib-save-preset>input{width:100%;padding-inline:var(--ib-space-3)}
 .ib-save-preset>input::placeholder{color:var(--ib-muted)}
@@ -156,6 +159,7 @@
   .ib-value-input:hover{background:var(--ib-field);color:var(--ib-ink)}
   .ib-global-actions>button:hover,.ib-save-preset>button:hover:not(:disabled),.ib-preset-trigger:hover:not(:disabled){background:var(--ib-hover);color:var(--ib-ink)}
   .ib-preset-remove:not([data-confirm=true]):hover{background:var(--ib-line);color:var(--ib-ink)}
+  .ib-preset-remove[data-confirm=true]:hover{background:var(--ib-hover);box-shadow:inset 0 0 0 1px #cfcfcf}
 }
 
 @media(hover:hover){.ib-play:hover:not(:disabled)::before{background:#f4f4f4}.ib-speed>button:hover:not([data-active=true]){color:#4a4a4a}}

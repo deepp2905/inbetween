@@ -51,9 +51,14 @@ export function GetStartedSection() {
   </section>;
 }
 
+const FooterArrow = () => <svg className="site-footer-arrow" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 7.5l5-5M3.5 2.5h4v4" /></svg>;
+
 export function SiteFooter() {
   return <footer className="site-footer">
-    <p>Created by <a href="https://deeepatel.com" target="_blank" rel="noopener noreferrer">Deep Patel<svg className="site-footer-arrow" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 7.5l5-5M3.5 2.5h4v4" /></svg></a></p>
-    <p>For UXC NYU Hackathon ’26</p>
+    <p>Created by <a href="https://deeepatel.com" target="_blank" rel="noopener noreferrer">Deep Patel<FooterArrow /></a></p>
+    <p className="site-footer-social">
+      <a href="https://x.com/deepp2905" target="_blank" rel="noopener noreferrer">X<FooterArrow /></a>
+      <a href="https://github.com/deepp2905/" target="_blank" rel="noopener noreferrer">GitHub<FooterArrow /></a>
+    </p>
   </footer>;
 }

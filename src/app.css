@@ -50,7 +50,7 @@
 .tile-title{display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:550;letter-spacing:-.3px}
 .tile-arrow{display:none;flex-shrink:0;opacity:.6}
 /* Hover devices: a dark scrim with "Preview" covers the whole tile; touch devices never see it. */
-.tile-scrim{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:var(--ib-space-2);border-radius:inherit;background:rgb(20 20 20 / .6);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;font-size:16px;font-weight:500;letter-spacing:-.2px;opacity:0;pointer-events:none;transition:opacity 200ms var(--ib-ease-out)}
+.tile-scrim{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:var(--ib-space-2);border-radius:inherit;background:rgb(20 20 20 / .45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;font-size:16px;font-weight:500;letter-spacing:-.2px;opacity:0;pointer-events:none;transition:opacity 200ms var(--ib-ease-out)}
 .tile-count{color:#8a8a8a;font-family:'IBM Plex Mono',Consolas,monospace;font-size:11px;font-weight:400;text-transform:uppercase}
 .tile-open:focus-visible{outline:none}
 .tile:has(.tile-open:focus-visible){outline:2px solid #737373;outline-offset:3px}

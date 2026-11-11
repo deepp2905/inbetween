@@ -16,8 +16,8 @@ const PLAYBACK_EASE: [number, number, number, number] = [0.19, 1, 0.22, 1];
 // Labels are relative to the default pace; `rate` is revisions per second.
 const SPEEDS = [{ label: '0.5×', rate: 1 }, { label: '1×', rate: 2 }, { label: '2×', rate: 4 }] as const;
 const DEFAULT_RATE = 2;
-// Intro hint: the timeline (not the preview) scrubs forward up to 4 iterations, then back, 800ms each way on the shared ease-in-out.
-const HINT_STEPS = 4;
+// Intro hint: the timeline (not the preview) scrubs forward up to 7 iterations (version 1 to 8), then back, 800ms each way on the shared ease-in-out.
+const HINT_STEPS = 7;
 const HINT_LEG_MS = 800;
 const HINT_EASE = motionTokens.easeInOut.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
 

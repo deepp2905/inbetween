@@ -365,8 +365,8 @@ test('first open per page load hints the timeline forward and back without movin
   expect(samples.findIndex(sample => sample.value > 0.05)).toBeLessThan(30);
   // Only the timeline moves: the preview stays on the first iteration throughout.
   expect(new Set(samples.map(sample => sample.revision))).toEqual(new Set(['demo-01']));
-  // Scrubs to version 5 (4 iterations forward) and comes back to version 1.
-  expect(Math.max(...samples.map(sample => sample.value))).toBeCloseTo(4, 1);
+  // Scrubs to version 8 (7 iterations forward) and comes back to version 1.
+  expect(Math.max(...samples.map(sample => sample.value))).toBeCloseTo(7, 1);
   expect(samples.at(-1)!.value).toBe(0);
   await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await expect(page).toHaveURL(/\/$/);

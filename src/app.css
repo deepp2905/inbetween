@@ -50,7 +50,7 @@
 .tile-title{display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:550;letter-spacing:-.3px}
 .tile-arrow{display:none;flex-shrink:0;opacity:.6}
 /* Hover devices: a dark scrim with "Preview" covers the whole tile; touch devices never see it. */
-.tile-scrim{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:inherit;background:rgb(20 20 20 / .45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;font-size:16px;font-weight:500;letter-spacing:-.2px;opacity:0;pointer-events:none;transition:opacity 200ms var(--ib-ease-out)}
+.tile-scrim{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:inherit;background:rgb(20 20 20 / .45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;font-size:16px;font-weight:500;letter-spacing:-.2px;opacity:0;pointer-events:none;transition:opacity 200ms ease-out}
 .tile-scrim-label{display:flex;align-items:center;gap:var(--ib-space-2);will-change:transform;transition:scale 150ms var(--ib-ease-out)}
 /* On press the tile scales as one composited layer and the label (at the scale origin) cancels it on its own layer, so the icon and text never re-snap by a pixel. */
 .tile:has(.tile-open:active) .tile-scrim-label{scale:calc(1 / .995)}

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Hanken+Grotesk:wght@400;450;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Hanken+Grotesk:wght@400;450;500;600&display=swap');
 
 :root{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-synthesis:none;font-optical-sizing:auto;color:#303030;background:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 *{box-sizing:border-box}body{margin:var(--ib-space-0);min-width:320px;background:#fff}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}::selection{background:#d5d5d5;color:#222}
@@ -80,10 +80,12 @@
 .drawer .ib-preview-scale{width:var(--example-width,340px)}
 .drawer-panel{min-width:0;min-height:0;padding-bottom:var(--ib-space-4)}
 .drawer .ib-tweaks{min-height:0;height:100%;overflow-y:auto;box-shadow:0 0 0 1px #eee}
-.tweak-toggle{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:var(--ib-radius-small);background:transparent;color:#747474;cursor:pointer;transition:background-color 120ms ease,color 120ms ease,scale 150ms var(--ib-ease-out)}
+.tweak-toggle{position:relative;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:0 var(--ib-radius-medium) var(--ib-radius-medium) 0;background:transparent;color:var(--ib-muted);cursor:pointer;transition:color 120ms ease,scale 150ms var(--ib-ease-out)}
+.tweak-toggle::before{content:"";position:absolute;inset:2px;border-radius:0 10px 10px 0;background:transparent;transition:background-color 120ms ease}
+.tweak-toggle>svg{position:relative}
 .tweak-toggle:active{scale:.95}
-.tweak-toggle[aria-expanded=true]{background:#f1f1f1;color:#333}
-@media(hover:hover) and (pointer:fine){.tweak-toggle:hover{background:#f3f3f3;color:#333}.drawer-close:hover{background:#ebebeb;color:#333}}
+.tweak-toggle[aria-expanded=true]{color:var(--ib-ink)}
+@media(hover:hover) and (pointer:fine){.tweak-toggle:hover{color:var(--ib-ink)}.tweak-toggle:hover::before{background:#f4f4f4}.drawer-close:hover{background:#ebebeb;color:#333}}
 
 @media(max-width:760px){
   .home{padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-10)}

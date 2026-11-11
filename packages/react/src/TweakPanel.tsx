@@ -43,10 +43,10 @@ function ActionButton({ kind, label, children, action, className }: { kind: 'cop
     else { setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 1500); }
   }
   return <button type="button" className={className} aria-label={label} title={label} onClick={event => { void run(event.detail > 0); }}>
-    <span className="ib-action-icon" aria-hidden="true">
+    {children}<span className="ib-action-icon" aria-hidden="true">
       {kind === 'reset' ? <motion.span className="ib-action-glyph" animate={{ rotate: turns * 360 }} transition={{ duration: animate ? 0.3 : 0, ease: [0.645, 0.045, 0.355, 1] }}><IconRotate2 size={14} /></motion.span> :
         <AnimatePresence initial={false} mode="popLayout"><motion.span key={String(copied)} className="ib-action-glyph" initial={{ opacity: 0, scale: animate ? 0.25 : 1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: animate ? 0.25 : 1 }} transition={{ type: 'spring', duration: animate ? 0.3 : 0, bounce: 0 }}>{copied ? <IconCheck size={14} /> : <IconCopy size={14} />}</motion.span></AnimatePresence>}
-    </span>{children}
+    </span>
   </button>;
 }
 
@@ -55,7 +55,7 @@ function Section({ title, children, copy, reset, open, onToggle }: { title: stri
   const reduced = useReducedMotion();
   const id = useId();
   return <section className="ib-tweak-section" data-open={open}>
-    <div className="ib-section-heading"><button type="button" className="ib-section-toggle" data-motion={pointerToggle && !reduced} aria-expanded={open} aria-controls={id} onClick={event => { setPointerToggle(event.detail > 0); onToggle(); }}><IconChevronDown size={13} style={{ transform: open ? 'none' : 'rotate(-90deg)' }} />{title}</button><div className="ib-section-actions">{copy && <ActionButton kind="copy" className="ib-small-icon" label={`Copy ${title.toLowerCase()} values`} action={copy} />}{reset && <ActionButton kind="reset" className="ib-small-icon" label={`Reset ${title.toLowerCase()}`} action={reset} />}</div></div>
+    <div className="ib-section-heading"><button type="button" className="ib-section-toggle" data-motion={pointerToggle && !reduced} aria-expanded={open} aria-controls={id} onClick={event => { setPointerToggle(event.detail > 0); onToggle(); }}><IconChevronDown size={12} style={{ transform: open ? 'none' : 'rotate(-90deg)' }} />{title}</button><div className="ib-section-actions">{copy && <ActionButton kind="copy" className="ib-small-icon" label={`Copy ${title.toLowerCase()} values`} action={copy} />}{reset && <ActionButton kind="reset" className="ib-small-icon" label={`Reset ${title.toLowerCase()}`} action={reset} />}</div></div>
     <div id={id} className="ib-section-fold" hidden={!open} inert={!open} aria-hidden={!open}><div className="ib-section-fields">{children}</div></div>
   </section>;
 }
@@ -67,17 +67,58 @@ function NumericControl({ name, label, value, change, unit = '', disabled = fals
   const formatted = String(Number((value * multiplier).toFixed(3)));
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(formatted);
+  const progress = max > min ? (value - min) / (max - min) : 0;
+  const field = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  // Width at the start of an edit; the pill never shrinks below it while typing.
+  const [editWidth, setEditWidth] = useState<number>();
+  const original = useRef(value);
+  const cancelled = useRef(false);
   return <div className="ib-control" data-disabled={disabled}>
-    <div className="ib-control-heading"><label htmlFor={`${id}-range`}>{label}</label><div className="ib-value-input" data-has-unit={!!unit}>
-      <input id={`${id}-number`} aria-label={`${label} value`} aria-description={unit ? `Value in ${unit === '%' ? 'percent' : unit === 'px' ? 'pixels' : 'milliseconds'}` : undefined} type="number" min={min * multiplier} max={max * multiplier} step={step * multiplier} value={editing ? draft : formatted} disabled={disabled}
-        onFocus={() => { setDraft(formatted); setEditing(true); }}
+    <div className="ib-control-heading"><label htmlFor={`${id}-range`}>{label}</label><div ref={field} className="ib-value-input" data-has-unit={!!unit} data-editing={editing}
+      style={{ ['--ib-chars' as string]: Math.max(1, (editing ? draft : formatted).length), minWidth: editing ? editWidth : undefined }}
+      // Any click on the pill (number, unit or padding) enters edit mode with the whole number selected.
+      onPointerDown={event => { if (disabled || document.activeElement === input.current || event.button !== 0) return; event.preventDefault(); input.current?.focus(); }}>
+      <input ref={input} id={`${id}-number`} aria-label={`${label} value`} aria-description={unit ? `Value in ${unit === '%' ? 'percent' : unit === 'px' ? 'pixels' : 'milliseconds'}` : undefined} type="number" min={min * multiplier} max={max * multiplier} step={step * multiplier} value={editing ? draft : formatted} disabled={disabled}
+        onFocus={event => { original.current = value; cancelled.current = false; setEditWidth(field.current?.offsetWidth); setDraft(formatted); setEditing(true); event.currentTarget.select(); }}
         onChange={event => { const text = event.currentTarget.value; setDraft(text); const next = Number(text) / multiplier; if (text !== '' && Number.isFinite(next) && next >= min && next <= max) change(next); }}
-        onBlur={() => { if (draft.trim() !== '' && Number.isFinite(Number(draft))) change(Math.min(max, Math.max(min, Number(draft) / multiplier))); setEditing(false); }}
-        onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+        onBlur={() => { if (!cancelled.current && draft.trim() !== '' && Number.isFinite(Number(draft))) change(Math.min(max, Math.max(min, Number(draft) / multiplier))); setEditing(false); }}
+        onKeyDown={event => {
+          if (event.key === 'Enter') event.currentTarget.blur();
+          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelled.current = true; change(original.current); event.currentTarget.blur(); }
+        }} />
       {unit && <span aria-hidden="true">{unit}</span>}
     </div></div>
-    <input id={`${id}-range`} type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-label={label} onChange={event => change(Number(event.currentTarget.value))} />
+    <div className="ib-slider" style={{ ['--ib-progress' as string]: Math.min(1, Math.max(0, progress)) }}>
+      <span className="ib-slider-fill" aria-hidden="true" /><span className="ib-slider-thumb" aria-hidden="true" />
+      <input id={`${id}-range`} type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-label={label} onChange={event => change(Number(event.currentTarget.value))} />
+    </div>
   </div>;
+}
+
+/** Expands #abc / abc / #aabbcc to a lowercase #aabbcc, or returns null. */
+function parseHex(text: string) {
+  const raw = text.trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(raw)) return `#${raw.split('').map(c => c + c).join('')}`.toLowerCase();
+  if (/^[0-9a-f]{6}$/i.test(raw)) return `#${raw}`.toLowerCase();
+  return null;
+}
+
+/** The hex beside a swatch, edited in place: select-all on focus, live while valid, Escape reverts. */
+function HexInput({ label, value, change }: { label: string; value: string; change: (value: string) => void }) {
+  const shown = value.slice(1).toUpperCase();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(shown);
+  const original = useRef(value);
+  const cancelled = useRef(false);
+  return <input className="ib-hex-input" type="text" aria-label={`${label} hex value`} spellCheck={false} autoComplete="off" maxLength={7} value={editing ? draft : shown}
+    onFocus={event => { original.current = value; cancelled.current = false; setDraft(shown); setEditing(true); event.currentTarget.select(); }}
+    onChange={event => { const text = event.currentTarget.value; setDraft(text); const next = parseHex(text); if (next && text.replace(/^#/, '').length === 6) change(next); }}
+    onBlur={() => { const next = parseHex(draft); if (!cancelled.current && next) change(next); setEditing(false); }}
+    onKeyDown={event => {
+      if (event.key === 'Enter') event.currentTarget.blur();
+      else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelled.current = true; change(original.current); event.currentTarget.blur(); }
+    }} />;
 }
 
 export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1' }: TweakPanelProps) {
@@ -120,11 +161,11 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     return <NumericControl name={key} label={label} unit={unit} value={settings[key]} change={value => update(key, value)} />;
   }
   function color(key: 'barColor' | 'playheadColor', label: string) {
-    return <div className="ib-color-row"><label htmlFor={`${fieldId}-${key}`}>{label}</label><div className="ib-color-field"><input id={`${fieldId}-${key}`} type="color" aria-label={label} value={settings[key]} onChange={event => update(key, event.currentTarget.value)} /><span>{settings[key].slice(1).toUpperCase()}</span></div></div>;
+    return <div className="ib-color-row"><label htmlFor={`${fieldId}-${key}`}>{label}</label><div className="ib-color-field"><input id={`${fieldId}-${key}`} type="color" aria-label={label} value={settings[key]} onChange={event => update(key, event.currentTarget.value)} /><HexInput label={label} value={settings[key]} change={value => update(key, value)} /></div></div>;
   }
 
   return <aside className="ib-tweaks" aria-label="Tweak panel">
-    <header className="ib-tweak-header"><div className="ib-tweak-title"><h2>Tweak</h2><p>Fine-tune the timeline</p></div><button type="button" className="ib-panel-close" aria-label="Collapse tweak panel" onClick={() => onClose()}><IconX size={17} /></button></header>
+    <header className="ib-tweak-header"><div className="ib-tweak-title"><h2>Tweak</h2><p>Fine-tune the timeline</p></div><button type="button" className="ib-panel-close" aria-label="Collapse tweak panel" onClick={() => onClose()}><IconX size={16} /></button></header>
     <div className="ib-tweak-scroll">
     <Section title="Bars" {...section('Bars')} copy={() => copyGroup(barKeys)} reset={() => reset(barKeys)}>
       {control('barSpacing', 'Spacing', 'px')}{control('barsPerRevision', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}
@@ -139,11 +180,11 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     </Section>
     <Section title="Layout" {...section('Layout')} copy={() => copyGroup(layoutKeys)} reset={() => reset(layoutKeys)}>{control('previewHeight', 'Preview height', 'px')}{control('scale', 'Component scale', '%')}</Section>
     <Section title="Presets" {...section('Presets')}><div className="ib-preset-fields">
-      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input aria-label="Preset name" placeholder="Name this preset" maxLength={60} value={name} onChange={event => setName(event.target.value)} /><button type="submit" aria-label="Save preset" title="Save preset"><IconDeviceFloppy size={17} /></button></form>
+      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input aria-label="Preset name" placeholder="Name this preset" maxLength={60} value={name} onChange={event => setName(event.target.value)} /><button type="submit" aria-label="Save preset" title="Save preset"><IconDeviceFloppy size={14} /></button></form>
       <label className="ib-sr-only" htmlFor={`${fieldId}-saved-preset`}>Saved presets</label><select id={`${fieldId}-saved-preset`} aria-label="Saved presets" value={selectedPreset} onChange={event => setSelectedPreset(event.target.value)}><option value="">{presets.length ? 'Choose a preset' : 'No saved presets'}</option>{presets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-      <div className="ib-preset-actions"><button type="button" disabled={!selectedPreset} onClick={() => { const preset = presets.find(p => p.id === selectedPreset); if (preset) { onChange({ ...preset.settings }); announce('Preset applied'); } }}>Apply preset</button><button type="button" className="ib-preset-delete" disabled={!selectedPreset} aria-label="Delete selected preset" title="Delete selected preset" onClick={() => { if (persist(presets.filter(p => p.id !== selectedPreset))) { setSelectedPreset(''); announce('Preset deleted'); } }}><IconTrash size={15} /></button></div>
+      <div className="ib-preset-actions"><button type="button" disabled={!selectedPreset} onClick={() => { const preset = presets.find(p => p.id === selectedPreset); if (preset) { onChange({ ...preset.settings }); announce('Preset applied'); } }}>Apply preset</button><button type="button" className="ib-preset-delete" disabled={!selectedPreset} aria-label="Delete selected preset" title="Delete selected preset" onClick={() => { if (persist(presets.filter(p => p.id !== selectedPreset))) { setSelectedPreset(''); announce('Preset deleted'); } }}><IconTrash size={14} /></button></div>
     </div></Section>
     </div>
-    <footer className="ib-tweak-footer"><div className="ib-panel-status" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaultSettings }); announce('All values reset'); }}>Reset all</ActionButton></div></footer>
+    <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaultSettings }); announce('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>
   </aside>;
 }

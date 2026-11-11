@@ -24,7 +24,7 @@ function Logo() {
       <span className="logo-mark" aria-hidden="true">{[10, 18, 25, 18, 10].map((h, i) => <span key={i} className="logo-bar" style={{ height: h }} />)}</span>
       <span className="logo-name">inbetween</span>
     </span>
-    <span className="badge-beta">beta</span>
+    <span className="badge-beta">BETA</span>
   </div>;
 }
 

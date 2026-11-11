@@ -68,7 +68,7 @@
 .ib-tweak-section{flex-shrink:0}
 /* Every section is ruled off below; the last one meets the footer's own rule. */
 .ib-tweak-section{border-bottom:1px solid var(--ib-line)}
-.ib-tweak-section[data-open=true]{padding-bottom:var(--ib-space-4)}
+.ib-tweak-section[data-open=true]{padding-bottom:var(--ib-space-6)}
 .ib-section-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-1);height:var(--ib-space-10);padding-inline:var(--ib-space-4) var(--ib-space-2)}
 .ib-section-toggle{display:flex;align-items:center;gap:var(--ib-space-2);flex:1;align-self:stretch;min-width:0;padding:0;border:0;background:transparent;color:var(--ib-muted);text-align:left}
 .ib-section-toggle svg{stroke-width:2.4}

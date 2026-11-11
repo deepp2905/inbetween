@@ -16,9 +16,9 @@ const PLAYBACK_EASE: [number, number, number, number] = [0.19, 1, 0.22, 1];
 // Labels are relative to the default pace; `rate` is revisions per second.
 const SPEEDS = [{ label: '0.5×', rate: 1 }, { label: '1×', rate: 2 }, { label: '2×', rate: 4 }] as const;
 const DEFAULT_RATE = 2;
-// Intro hint: scrub forward up to 4 iterations, then back, 600ms each way on the shared ease-in-out.
+// Intro hint: the timeline (not the preview) scrubs forward up to 4 iterations, then back, 800ms each way on the shared ease-in-out.
 const HINT_STEPS = 4;
-const HINT_LEG_MS = 600;
+const HINT_LEG_MS = 800;
 const HINT_EASE = motionTokens.easeInOut.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
 
 interface SwellShape { rest: number; spread: number; strength: number }
@@ -36,6 +36,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const settings = useMemo(() => sanitizeSettings({ ...defaultSettings, ...supplied }), [supplied]);
   const initial = Math.round(bound(controlledIndex ?? initialIndex, count));
   const position = useMotionValue(initial);
+  // What the ruler and playhead show: mirrors `position`, except during the intro hint, when only it moves.
+  const ruler = useMotionValue(initial);
   const weightsAt = useCallback((value: number): number[] => {
     const p = bound(value, count);
     return revisions.map((_, i) => Math.max(0, 1 - Math.abs(i - p)));
@@ -62,14 +64,17 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   externalChange.current = onIndexChange;
   hintEnd.current = onHintEnd;
 
+  useMotionValueEvent(ruler, 'change', value => {
+    if (!dragging.current && slider.current) slider.current.value = String(bound(value, count));
+  });
   useMotionValueEvent(position, 'change', value => {
+    if (!hinting.current) ruler.set(value);
     const direct = directPreview.current;
     if (direct && direct.to !== direct.from) {
       const progress = Math.max(0, Math.min(1, (value - direct.from) / (direct.to - direct.from)));
       previewWeights.set(revisions.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
     } else previewWeights.set(weightsAt(value));
     const next = Math.round(bound(value, count));
-    if (!dragging.current && slider.current) slider.current.value = String(bound(value, count));
     if (next !== selectedRef.current) {
       selectedRef.current = next;
       if (playing) {
@@ -109,26 +114,26 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const from = Math.round(bound(position.get(), count));
     const to = Math.min(count - 1, from + HINT_STEPS);
     if (reducedMotion || to === from) { hintEnd.current?.(); return; }
-    // The hint only moves the playhead: the selected index (and the app's state) stays put.
+    // The hint moves only the ruler: the preview, selected index and app state stay on `from`.
     hinting.current = true;
-    directPreview.current = null;
-    animation.current?.stop();
-    animation.current = animate(position, [from, to, from], {
+    animation.current = animate(ruler, [from, to, from], {
       duration: HINT_LEG_MS * 2 / 1000, times: [0, 0.5, 1], ease: [HINT_EASE, HINT_EASE],
-      onComplete: () => { hinting.current = false; hintEnd.current?.(); },
+      onComplete: () => { hinting.current = false; ruler.set(position.get()); hintEnd.current?.(); },
     });
   }, [hint]); // eslint-disable-line react-hooks/exhaustive-deps -- run once when the hint is requested
-  /** Any user input stops the hint and takes over from wherever the playhead is. */
+  /** Any user input stops the hint and takes over from wherever the timeline is. */
   function interruptHint() {
     if (!hinting.current) return;
     hinting.current = false;
     animation.current?.stop();
-    targetRef.current = Math.round(bound(position.get(), count));
+    const at = bound(ruler.get(), count);
+    targetRef.current = Math.round(at);
+    position.set(at);
     hintEnd.current?.();
   }
   useEffect(() => { if (reducedMotion) { directPreview.current = null; previewWeights.set(weightsAt(selectedRef.current)); animation.current?.stop(); targetRef.current = selectedRef.current; position.set(selectedRef.current); externalChange.current?.(selectedRef.current); setPlaying(false); } }, [reducedMotion, position, previewWeights, weightsAt]);
   useEffect(() => {
-    const pauseHidden = () => { if (document.hidden) { if (hinting.current) { hinting.current = false; hintEnd.current?.(); } directPreview.current = null; setPlaying(false); animation.current?.stop(); const stopped = Math.round(bound(position.get(), count)); targetRef.current = stopped; position.set(stopped); externalChange.current?.(stopped); } };
+    const pauseHidden = () => { if (document.hidden) { if (hinting.current) { hinting.current = false; ruler.set(position.get()); hintEnd.current?.(); } directPreview.current = null; setPlaying(false); animation.current?.stop(); const stopped = Math.round(bound(position.get(), count)); targetRef.current = stopped; position.set(stopped); externalChange.current?.(stopped); } };
     document.addEventListener('visibilitychange', pauseHidden);
     return () => document.removeEventListener('visibilitychange', pauseHidden);
   }, [count, position]);
@@ -263,7 +268,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     </div>
     <div className="ib-timeline" style={timelineStyle}>
       <div className="ib-ruler"><div className="ib-ticks" ref={tickTrack}>
-        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}`} at={i / divisions * Math.max(0, count - 1)} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={position} shape={shape} />)}
+        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}`} at={i / divisions * Math.max(0, count - 1)} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={ruler} shape={shape} />)}
         {hoveredVersion !== null && count > 0 && <span className="ib-version-tooltip" role="tooltip" style={{ left: `${(hoveredTick ?? 0) / divisions * 100}%` }}>Version {hoveredVersion + 1}</span>}
       </div></div>
       <div className="ib-slider-hit-area">

@@ -349,20 +349,25 @@ test('opening and closing the panel does not animate', async ({ page }) => {
 });
 
 
-test('first open per page load hints the timeline forward and back without moving the URL', async ({ page }) => {
+test('first open per page load hints the timeline forward and back without moving the preview or URL', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^Project card/ }).click();
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
-  const samples = await slider.evaluate(node => new Promise<number[]>(resolve => {
-    const values: number[] = []; const start = performance.now();
+  const samples = await slider.evaluate(node => new Promise<{ value: number; revision: string | null }[]>(resolve => {
+    const values: { value: number; revision: string | null }[] = []; const start = performance.now();
     (function frame() {
-      values.push(Number((node as HTMLInputElement).value));
+      values.push({ value: Number((node as HTMLInputElement).value), revision: document.querySelector('.drawer .ib-preview-host')?.getAttribute('data-revision') ?? null });
       if (performance.now() - start > 2400) resolve(values); else requestAnimationFrame(frame);
     })();
   }));
+  // Starts while the drawer is still opening and finishes within the 1.6s (800ms each way) hint.
+  expect(samples.filter(sample => sample.value > 0.05).length).toBeGreaterThan(0);
+  expect(samples.findIndex(sample => sample.value > 0.05)).toBeLessThan(30);
+  // Only the timeline moves: the preview stays on the first iteration throughout.
+  expect(new Set(samples.map(sample => sample.revision))).toEqual(new Set(['demo-01']));
   // Scrubs to version 5 (4 iterations forward) and comes back to version 1.
-  expect(Math.max(...samples)).toBeCloseTo(4, 1);
-  expect(samples.at(-1)).toBe(0);
+  expect(Math.max(...samples.map(sample => sample.value))).toBeCloseTo(4, 1);
+  expect(samples.at(-1)!.value).toBe(0);
   await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await expect(page).toHaveURL(/\/$/);
   // A second open in the same visit does not replay it.

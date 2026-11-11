@@ -27,7 +27,7 @@
 .logo[data-waving=true] .logo-bar:nth-child(4){animation-delay:.24s}
 /* Bars only scale on Y around their own centre, so each one stretches above and below the midline equally. */
 @keyframes logo-wave{0%{transform:scaleY(1)}20%{transform:scaleY(1.45)}45%{transform:scaleY(.55)}70%{transform:scaleY(1.25)}100%{transform:scaleY(1)}}
-.copy-prompt{display:inline-flex;align-items:center;justify-content:center;gap:var(--ib-space-2);width:136px;height:40px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:#222;color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
+.copy-prompt{display:inline-flex;align-items:center;justify-content:center;gap:var(--ib-space-2);width:136px;height:40px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:#222;color:#fff;font-size:13px;font-weight:500;cursor:pointer;will-change:transform;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
 .copy-prompt-soft{background:#f4f4f4;color:#222}
 .copy-prompt:active{scale:.97}
 .copy-icon{display:grid;place-items:center;width:16px;height:16px}

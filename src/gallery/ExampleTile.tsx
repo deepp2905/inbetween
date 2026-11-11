@@ -17,9 +17,9 @@ export const ExampleTile = memo(function ExampleTile({ example, onOpen }: { exam
       <IsolatedPreview revisionId={example.revisions[last]?.id ?? example.id} render={() => <FitPreview width={example.width} fill>{example.render(context)}</FitPreview>} />
     </div>
     <button type="button" className="tile-open" onClick={event => onOpen(example, event.currentTarget)}>
-      <span className="tile-title">{example.title}<IconArrowUpRight className="tile-arrow" size={14} stroke={1.75} aria-hidden="true" /></span>
+      <span className="tile-title">{example.title}<IconArrowUpRight className="tile-arrow" size={16} stroke={1.75} aria-hidden="true" /></span>
       <span className="tile-count">{example.revisions.length} iterations</span>
     </button>
-    <span className="tile-scrim" aria-hidden="true"><IconMaximize size={18} stroke={1.75} />Preview</span>
+    <span className="tile-scrim" aria-hidden="true"><IconMaximize size={22} stroke={1.75} />Preview</span>
   </article>;
 });

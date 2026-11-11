@@ -52,9 +52,12 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
   useEffect(() => {
     dialog.current?.focus({ preventScroll: true });
     const root = document.documentElement;
-    const previous = root.style.overflow;
+    const previous = { overflow: root.style.overflow, paddingRight: root.style.paddingRight };
+    // Locking scroll hides a classic scrollbar; pad its width back so the page doesn't widen on open and snap back on close.
+    const scrollbar = window.innerWidth - root.clientWidth;
     root.style.overflow = 'hidden';
-    return () => { root.style.overflow = previous; };
+    if (scrollbar > 0) root.style.paddingRight = `${scrollbar}px`;
+    return () => { root.style.overflow = previous.overflow; root.style.paddingRight = previous.paddingRight; };
   }, []);
 
   useEffect(() => {

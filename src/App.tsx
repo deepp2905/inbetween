@@ -30,10 +30,13 @@ function Logo() {
     setWaving(true);
     timer.current = window.setTimeout(() => setWaving(false), 1800);
   }
-  return <a className="brand logo" href="/" aria-label="inbetween home" data-waving={waving} onPointerEnter={wave}>
-    <svg className="logo-mark" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#222" /><g stroke="#fff" strokeWidth="2" strokeLinecap="round"><path className="logo-bar" d="M11 16v8" /><path className="logo-bar" d="M17 11v18" /><path className="logo-bar" d="M23 11v18" /><path className="logo-bar" d="M29 16v8" /></g></svg>
-    <span className="logo-name">inbetween</span>
-  </a>;
+  return <div className="brand-group">
+    <a className="brand logo" href="/" aria-label="inbetween home" data-waving={waving} onPointerEnter={wave}>
+      <span className="logo-mark" aria-hidden="true">{[10, 18, 25, 18, 10].map((h, i) => <span key={i} className="logo-bar" style={{ height: h }} />)}</span>
+      <span className="logo-name">inbetween</span>
+    </a>
+    <span className="badge-soon">coming soon</span>
+  </div>;
 }
 
 export function App() {
@@ -58,7 +61,7 @@ export function App() {
     <main className="home" inert={!!open}>
       <header className="home-header">
         <Logo />
-        <CopyPromptButton />
+        <CopyPromptButton variant="soft" />
       </header>
       <div className="hero">
         <h1> <span className="hero-nowrap"> The messy <HeroTimeline /> middle</span><br />of your designs<span className="hero-dot">.</span></h1>

@@ -57,7 +57,7 @@
 .ib-tweak-title p{margin:0}
 
 /* Icon buttons stay 20px visually; ::before widens the hit area. */
-.ib-panel-close,.ib-small-icon{position:relative;display:grid;place-items:center;width:var(--ib-space-6);height:var(--ib-space-6);flex-shrink:0;padding:0;border:0;border-radius:var(--ib-radius-small);background:transparent;color:var(--ib-muted)}
+.ib-panel-close,.ib-small-icon{position:relative;display:grid;place-items:center;width:var(--ib-space-6);height:var(--ib-space-6);flex-shrink:0;padding:0;border:0;border-radius:var(--ib-radius-tight);background:transparent;color:var(--ib-muted)}
 /* Hit areas: the close button gets 8px all round; section icons sit side by side, so they only grow vertically. */
 .ib-panel-close::before{content:"";position:absolute;inset:calc(var(--ib-space-2) * -1)}
 .ib-small-icon::before{content:"";position:absolute;inset:calc(var(--ib-space-2) * -1) -1px}

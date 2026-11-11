@@ -1,13 +1,20 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-/** The Project card now lives in the gallery drawer; open it by deep link and wait for the sheet to settle. */
+/** Open the Project card from its gallery tile (the URL never carries drawer state) and wait for the sheet to settle. */
 async function openProject(page: Page, v?: number) {
-  await page.goto(`/?example=project-card${v ? `&v=${v}` : ''}`);
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Project card/ }).click();
   const drawer = page.locator('.drawer');
   await expect.poll(() => drawer.evaluate(el => {
     const style = getComputedStyle(el);
     return (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)') && style.opacity === '1';
   })).toBe(true);
+  if (v && v > 1) {
+    const slider = page.getByRole('slider', { name: 'Scrub iterations' });
+    for (let i = 1; i < v; i++) await slider.press('ArrowRight');
+    await expect(slider).toHaveAttribute('aria-valuenow', String(v));
+  }
+  await expect(page).toHaveURL(/\/$/);
 }
 
 async function scrubTo(slider: Locator, value: number) {
@@ -52,10 +59,10 @@ test('real dragging follows continuously and settles to a saved iteration', asyn
   await expect(page.locator('.drawer .ib-preview-host')).toHaveAttribute('data-revision', `demo-${String(Math.round(Number(during)) + 1).padStart(2, '0')}`);
 });
 
-test('keyboard, reduced motion, and URL boundaries remain usable', async ({ page }) => {
+test('keyboard, reduced motion, and a fixed homepage URL remain usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await openProject(page, 1);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
-  await slider.press('ArrowRight'); await expect(slider).toHaveAttribute('aria-valuenow', '2'); await expect(page).toHaveURL(/v=2$/);
+  await slider.press('ArrowRight'); await expect(slider).toHaveAttribute('aria-valuenow', '2'); await expect(page).toHaveURL(/\/$/);
   await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '31');
   await expect.poll(() => page.locator('.drawer .demo-project').evaluate(el => parseFloat(getComputedStyle(el).borderRadius))).toBe(24);
   await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
@@ -92,7 +99,7 @@ test('presets survive reload, apply saved settings, and can be deleted', async (
   await page.getByRole('textbox', { name: 'Preset name' }).fill('Slow study');
   await page.getByRole('button', { name: 'Save preset', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Preset saved');
-  await page.reload(); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await openProject(page); // fresh page load await page.getByRole('button', { name: 'Open tweak panel' }).click();
   await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByRole('combobox', { name: 'Saved presets' }).selectOption({ label: 'Slow study' });
   await page.getByRole('button', { name: 'Apply preset', exact: true }).click();
@@ -105,7 +112,7 @@ test('presets survive reload, apply saved settings, and can be deleted', async (
   await expect(page.getByRole('spinbutton', { name: 'Thickness value' })).toHaveValue('1');
   await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByRole('button', { name: 'Delete selected preset', exact: true }).click();
-  await page.reload(); await page.getByRole('button', { name: 'Open tweak panel' }).click();
+  await openProject(page); // fresh page load await page.getByRole('button', { name: 'Open tweak panel' }).click();
   await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Saved presets' }).locator('option')).toHaveCount(1);
 });
@@ -164,7 +171,7 @@ test('animated end jumps and rapid arrow inputs preserve their intended destinat
   await slider.press('ArrowRight'); await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuenow', '3');
   await slider.press('End'); await expect(slider).toHaveAttribute('aria-valuenow', '31');
-  await expect(page).toHaveURL(/v=31$/);
+  await expect(page).toHaveURL(/\/$/);
   await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
   await slider.press('Home'); await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await expect.poll(async () => Number(await slider.inputValue())).toBe(0);
@@ -211,13 +218,13 @@ test('dense ruler bars show and navigate to their nearest saved version', async 
   expect(Number(await slider.inputValue())).toBe(0);
   await page.mouse.up();
   await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
-  await expect(page).toHaveURL(/v=31$/);
+  await expect(page).toHaveURL(/\/$/);
   // The 77th decorative bar sits between versions and maps to the nearest, iteration 16, not a fractional revision.
   await page.mouse.move(box.x + box.width * 76 / 115, box.y + 40);
   await expect(page.getByRole('tooltip')).toHaveText('Version 16');
   await page.mouse.click(box.x + box.width * 76 / 115, box.y + 40);
   await expect.poll(async () => Number(await slider.inputValue())).toBe(15);
-  await expect(page).toHaveURL(/v=16$/);
+  await expect(page).toHaveURL(/\/$/);
   await page.mouse.move(0, 0);
   await expect(page.getByRole('tooltip')).toHaveCount(0);
 });
@@ -225,7 +232,8 @@ test('dense ruler bars show and navigate to their nearest saved version', async 
 test('longer travel takes modestly longer and the card morphs throughout', async ({ page }) => {
   // A fake clock drives rAF and performance.now, so durations reflect the animation's schedule, not frame jitter.
   await page.clock.install();
-  await page.goto('/?example=project-card&v=1');
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Project card/ }).click();
   await page.clock.runFor(1000);
   await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });

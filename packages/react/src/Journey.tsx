@@ -285,7 +285,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
           }}>
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span key={playing ? 'pause' : 'play'} className="ib-play-glyph" data-icon={playing ? 'pause' : 'play'} initial={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} transition={{ type: 'spring', duration: 0.3, bounce: 0 }}>
-                {playing ? <IconPlayerPause size={15} fill="currentColor" /> : <IconPlayerPlay size={15} fill="currentColor" />}
+                {playing ? <IconPlayerPause size={14} fill="currentColor" /> : <IconPlayerPlay size={14} fill="currentColor" />}
               </motion.span>
             </AnimatePresence>
           </button>

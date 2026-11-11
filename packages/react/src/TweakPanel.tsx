@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { IconCheck, IconChevronDown, IconCopy, IconDeviceFloppy, IconRotate2, IconTrash, IconX } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconCopy, IconRotate2, IconTrash, IconX } from '@tabler/icons-react';
 import { defaultSettings, sanitizeSettings, settingBounds } from './settings';
 import type { JourneySettings } from './types';
 
@@ -121,9 +121,128 @@ function HexInput({ label, value, change }: { label: string; value: string; chan
     }} />;
 }
 
+function samePreset(a: JourneySettings, b: JourneySettings) {
+  return (Object.keys(defaultSettings) as SettingKey[]).every(key => a[key] === b[key]);
+}
+
+interface MenuPlacement { top?: number; bottom?: number; left: number; width: number; maxHeight: number }
+
+/**
+ * Saved presets as a themed listbox. Picking a row applies it; each row's trash
+ * asks "Delete?" before removing. Positioned against the panel, so the section's
+ * scroll container never clips it.
+ */
+function PresetMenu({ presets, selectedId, settings, onApply, onDelete }: { presets: Preset[]; selectedId: string; settings: JourneySettings; onApply: (preset: Preset) => void; onDelete: (id: string) => void }) {
+  const reduced = useReducedMotion();
+  const listId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [place, setPlace] = useState<MenuPlacement>();
+  const selected = presets.find(p => p.id === selectedId);
+  const edited = !!selected && !samePreset(selected.settings, settings);
+  const activePreset = presets[Math.min(active, presets.length - 1)];
+
+  function measure() {
+    const button = trigger.current, panel = button?.closest('.ib-tweaks');
+    if (!button || !panel) return;
+    const a = button.getBoundingClientRect(), b = panel.getBoundingClientRect();
+    const gap = 4, edge = 8;
+    const below = b.bottom - a.bottom - gap - edge, above = a.top - b.top - gap - edge;
+    const left = a.left - b.left, width = a.width;
+    setPlace(below >= 160 || below >= above ? { top: a.bottom - b.top + gap, left, width, maxHeight: below } : { bottom: b.bottom - a.top + gap, left, width, maxHeight: above });
+  }
+  function show() {
+    if (!presets.length) return;
+    measure();
+    setActive(Math.max(0, presets.findIndex(p => p.id === selectedId)));
+    setConfirmId(null);
+    setOpen(true);
+  }
+  function close(refocus = true) {
+    setOpen(false);
+    setConfirmId(null);
+    if (refocus) trigger.current?.focus();
+  }
+  function choose(preset: Preset) { onApply(preset); close(); }
+  function remove(preset: Preset) {
+    if (confirmId !== preset.id) { setConfirmId(preset.id); return; }
+    const index = presets.findIndex(p => p.id === preset.id);
+    onDelete(preset.id);
+    setConfirmId(null);
+    if (presets.length <= 1) close();
+    else setActive(Math.min(index, presets.length - 2));
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    list.current?.focus({ preventScroll: true });
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!list.current?.contains(target) && !trigger.current?.contains(target)) close(false);
+    };
+    // The trigger can scroll away or the panel can resize; close rather than float detached.
+    const dismiss = (event: Event) => { if (!list.current?.contains(event.target as Node)) close(false); };
+    document.addEventListener('pointerdown', outside, true);
+    window.addEventListener('scroll', dismiss, true);
+    window.addEventListener('resize', dismiss);
+    return () => { document.removeEventListener('pointerdown', outside, true); window.removeEventListener('scroll', dismiss, true); window.removeEventListener('resize', dismiss); };
+  }, [open]);
+  useEffect(() => {
+    // Scroll only the list: scrollIntoView would also scroll the panel and trip the close-on-scroll guard.
+    const box = list.current, row = open && activePreset ? document.getElementById(`${listId}-${activePreset.id}`) : null;
+    if (!box || !row) return;
+    const pad = 4;
+    if (row.offsetTop - pad < box.scrollTop) box.scrollTop = row.offsetTop - pad;
+    else if (row.offsetTop + row.offsetHeight + pad > box.scrollTop + box.clientHeight) box.scrollTop = row.offsetTop + row.offsetHeight + pad - box.clientHeight;
+  }, [open, activePreset, listId]);
+
+  return <div className="ib-preset-menu">
+    <button ref={trigger} type="button" className="ib-preset-trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-label={`Saved presets${selected ? `: ${selected.name}${edited ? ', edited' : ''}` : ''}`} data-placeholder={!selected} disabled={!presets.length}
+      onClick={() => open ? close() : show()}
+      onKeyDown={event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); show(); } }}>
+      <span>{selected ? <>{selected.name}{edited && <span className="ib-preset-edited"> · Edited</span>}</> : presets.length ? 'Choose preset' : 'No saved presets'}</span>
+      <IconChevronDown size={14} />
+    </button>
+    <AnimatePresence>
+      {open && place && <motion.div ref={list} id={listId} role="listbox" tabIndex={-1} className="ib-preset-list" aria-label="Saved presets" aria-activedescendant={activePreset ? `${listId}-${activePreset.id}` : undefined} aria-description="Press Delete twice to remove a preset"
+        style={{ top: place.top, bottom: place.bottom, left: place.left, width: place.width, maxHeight: place.maxHeight, transformOrigin: place.top !== undefined ? 'top' : 'bottom' }}
+        initial={{ opacity: 0, scale: reduced ? 1 : 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+        onKeyDown={event => {
+          const last = presets.length - 1;
+          if (event.key === 'ArrowDown') { event.preventDefault(); setActive(i => Math.min(last, i + 1)); setConfirmId(null); }
+          else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(i => Math.max(0, i - 1)); setConfirmId(null); }
+          else if (event.key === 'Home') { event.preventDefault(); setActive(0); setConfirmId(null); }
+          else if (event.key === 'End') { event.preventDefault(); setActive(last); setConfirmId(null); }
+          else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (activePreset) { if (confirmId === activePreset.id) remove(activePreset); else choose(activePreset); } }
+          else if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); if (activePreset) remove(activePreset); }
+          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (confirmId) setConfirmId(null); else close(); }
+          else if (event.key === 'Tab') close(false);
+        }}>
+        {presets.map((preset, index) => {
+          const confirming = confirmId === preset.id;
+          return <div key={preset.id} id={`${listId}-${preset.id}`} role="option" aria-selected={preset.id === selectedId} className="ib-preset-option" data-active={index === active}
+            onPointerDown={event => event.preventDefault()}
+            onPointerMove={() => { if (index !== active) { setActive(index); if (confirmId && !confirming) setConfirmId(null); } }}
+            onClick={() => choose(preset)}>
+            <span>{preset.name}</span>
+            {preset.id === selectedId && <IconCheck size={14} className="ib-preset-check" aria-hidden="true" />}
+            <button type="button" tabIndex={-1} className="ib-preset-remove" data-confirm={confirming} aria-label={confirming ? `Confirm deleting ${preset.name}` : `Delete ${preset.name}`}
+              onClick={event => { event.stopPropagation(); remove(preset); }}>
+              {confirming ? 'Delete?' : <IconTrash size={14} aria-hidden="true" />}
+            </button>
+          </div>;
+        })}
+      </motion.div>}
+    </AnimatePresence>
+  </div>;
+}
+
 export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1' }: TweakPanelProps) {
   const fieldId = useId();
-  const [openSection, setOpenSection] = useState<string | null>('Bars');
+  const [openSection, setOpenSection] = useState<string | null>('Timeline');
   const section = (title: string) => ({ open: openSection === title, onToggle: () => setOpenSection(current => current === title ? null : title) });
   const [presets, setPresets] = useState<Preset[]>(() => readPresets(storageKey));
   const [name, setName] = useState('');
@@ -167,22 +286,23 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   return <aside className="ib-tweaks" aria-label="Tweak panel">
     <header className="ib-tweak-header"><div className="ib-tweak-title"><h2>Tweak</h2><p>Fine-tune the timeline</p></div><button type="button" className="ib-panel-close" aria-label="Collapse tweak panel" onClick={() => onClose()}><IconX size={16} /></button></header>
     <div className="ib-tweak-scroll">
+    <Section title="Timeline" {...section('Timeline')} copy={() => copyGroup(timelineKeys)} reset={() => reset(timelineKeys)}>
+      {control('timelineWidth', 'Max width', 'px')}
+      <label className="ib-toggle-row">Version labels<input type="checkbox" checked={settings.showLabels} onChange={event => update('showLabels', event.currentTarget.checked)} /></label>
+      {color('barColor', 'Bar color')}{color('playheadColor', 'Playhead color')}
+    </Section>
     <Section title="Bars" {...section('Bars')} copy={() => copyGroup(barKeys)} reset={() => reset(barKeys)}>
       {control('barSpacing', 'Spacing', 'px')}{control('barsPerRevision', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}
     </Section>
     <Section title="Swell" {...section('Swell')} copy={() => copyGroup(swellKeys)} reset={() => reset(swellKeys)}>
       {control('swellWidth', 'Width')}{control('swellStrength', 'Strength', '%')}
     </Section>
-    <Section title="Timeline" {...section('Timeline')} copy={() => copyGroup(timelineKeys)} reset={() => reset(timelineKeys)}>
-      {control('timelineWidth', 'Max width', 'px')}
-      <label className="ib-toggle-row">Version labels<input type="checkbox" checked={settings.showLabels} onChange={event => update('showLabels', event.currentTarget.checked)} /></label>
-      {color('barColor', 'Bar color')}{color('playheadColor', 'Playhead color')}
-    </Section>
     <Section title="Layout" {...section('Layout')} copy={() => copyGroup(layoutKeys)} reset={() => reset(layoutKeys)}>{control('previewHeight', 'Preview height', 'px')}{control('scale', 'Component scale', '%')}</Section>
     <Section title="Presets" {...section('Presets')}><div className="ib-preset-fields">
-      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input aria-label="Preset name" placeholder="Name this preset" maxLength={60} value={name} onChange={event => setName(event.target.value)} /><button type="submit" aria-label="Save preset" title="Save preset"><IconDeviceFloppy size={14} /></button></form>
-      <label className="ib-sr-only" htmlFor={`${fieldId}-saved-preset`}>Saved presets</label><select id={`${fieldId}-saved-preset`} aria-label="Saved presets" value={selectedPreset} onChange={event => setSelectedPreset(event.target.value)}><option value="">{presets.length ? 'Choose a preset' : 'No saved presets'}</option>{presets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-      <div className="ib-preset-actions"><button type="button" disabled={!selectedPreset} onClick={() => { const preset = presets.find(p => p.id === selectedPreset); if (preset) { onChange({ ...preset.settings }); announce('Preset applied'); } }}>Apply preset</button><button type="button" className="ib-preset-delete" disabled={!selectedPreset} aria-label="Delete selected preset" title="Delete selected preset" onClick={() => { if (persist(presets.filter(p => p.id !== selectedPreset))) { setSelectedPreset(''); announce('Preset deleted'); } }}><IconTrash size={14} /></button></div>
+      <PresetMenu presets={presets} selectedId={selectedPreset} settings={settings}
+        onApply={preset => { onChange({ ...preset.settings }); setSelectedPreset(preset.id); announce(`Applied ${preset.name}`); }}
+        onDelete={id => { if (persist(presets.filter(p => p.id !== id))) { if (id === selectedPreset) setSelectedPreset(''); announce('Preset deleted'); } }} />
+      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input aria-label="Preset name" placeholder="Name this preset" maxLength={60} value={name} onChange={event => setName(event.target.value)} /><button type="submit" disabled={!name.trim()}>Save</button></form>
     </div></Section>
     </div>
     <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaultSettings }); announce('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>

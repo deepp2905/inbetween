@@ -43,7 +43,6 @@ export function WireframeSection() {
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(!document.hidden);
   const touch = useRef<{ id: number; x: number } | null>(null);
-  const lastX = useRef<number | null>(null);
   const timeline = useRef<HTMLDivElement>(null);
   const onRuler = useRef(false);
   const catchUntil = useRef(0);
@@ -93,7 +92,7 @@ export function WireframeSection() {
     return () => { stopped = true; animation?.stop(); };
   }, [playing, hovered, reduced, inView, visible, progress]);
 
-  /** Relative scrub: moving the pointer across two thirds of the card covers the whole timeline. */
+  /** Relative touch scrub: dragging across two thirds of the card covers the whole timeline. */
   function scrub(dx: number) {
     const width = card.current?.getBoundingClientRect().width;
     if (width) progress.set(Math.max(0, Math.min(1, progress.get() + dx / width * SCRUB_GAIN)));
@@ -101,32 +100,29 @@ export function WireframeSection() {
   function move(event: PointerEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest('button')) return;
     if (event.pointerType === 'mouse') {
-      setHovered(true);
       const ruler = timeline.current?.getBoundingClientRect();
       const now = performance.now();
       if (ruler && event.clientY >= ruler.top && event.clientY <= ruler.bottom && event.clientX >= ruler.left && event.clientX <= ruler.right) {
-        // Over the timeline itself the playhead sits right under the cursor (1×).
+        // Hover only takes over on the timeline: the playhead sits right under the cursor (1×).
         // Arriving from elsewhere it eases there over 200ms instead of snapping, retargeting if the cursor keeps moving.
         const target = (event.clientX - ruler.left) / ruler.width;
-        if (!onRuler.current) catchUntil.current = now + 200;
+        if (!onRuler.current) { catchUntil.current = now + 200; setHovered(true); }
         onRuler.current = true;
         const remaining = catchUntil.current - now;
         if (remaining > 0) animate(progress, target, { duration: remaining / 1000, ease: [0.23, 1, 0.32, 1] });
         else { progress.stop(); progress.set(target); }
-      } else {
+      } else if (onRuler.current) {
+        // Leaving the timeline hands control back to autoplay.
         onRuler.current = false;
-        progress.stop();
-        // Elsewhere on the card, scrub relative to the last position; the first move only sets the anchor.
-        if (lastX.current !== null) scrub(event.clientX - lastX.current);
+        setHovered(false);
       }
-      lastX.current = event.clientX;
     } else if (touch.current?.id === event.pointerId && Math.abs(event.clientX - touch.current.x) > 3) {
       scrub(event.clientX - touch.current.x); touch.current.x = event.clientX;
     }
   }
   return <section className="wireframe-section" aria-labelledby="wireframe-title">
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
-    <div ref={card} className="wireframe-card" onPointerEnter={event => { if (event.pointerType === 'mouse') { progress.stop(); setHovered(true); } }} onPointerLeave={() => { setHovered(false); lastX.current = null; onRuler.current = false; }} onPointerMove={move}
+    <div ref={card} className="wireframe-card" onPointerLeave={() => { setHovered(false); onRuler.current = false; }} onPointerMove={move}
       onPointerDown={event => {
         if (event.pointerType === 'mouse' || (event.target as HTMLElement).closest('button,input')) return;
         progress.stop(); setPlaying(false); touch.current = { id: event.pointerId, x: event.clientX }; event.currentTarget.setPointerCapture(event.pointerId);

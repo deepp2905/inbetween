@@ -4,7 +4,7 @@
 .wireframe-heading p{margin:0;color:#737373;font-size:15px;line-height:24px;text-wrap:pretty}
 .wireframe-card{background:#f4f4f4;border-radius:32px;padding:56px;touch-action:pan-y;overflow:hidden}
 .wireframe-stage{max-width:680px;margin:auto;padding:0 32px 44px;pointer-events:none}
-.wireframe-screen{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 16px rgb(0 0 0 / .025));font-family:inherit}
+.wireframe-screen{display:block;width:100%;height:auto;overflow:visible;font-family:inherit}
 .wireframe-timeline{position:relative;max-width:540px;margin:auto}
 .wireframe-ruler{height:56px;display:flex;align-items:flex-end;justify-content:space-between;position:relative;pointer-events:none}
 .wireframe-ruler>span{height:48px;width:1px;background:#aaa;transform-origin:center bottom}

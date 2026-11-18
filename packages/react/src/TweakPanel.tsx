@@ -306,10 +306,10 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     </Section>
     <Section title="Layout" {...section('Layout')} copy={() => copyGroup(layoutKeys)} reset={() => reset(layoutKeys)}>{control('previewHeight', 'Preview height', 'px')}{control('scale', 'Component scale', '%')}</Section>
     <Section title="Presets" {...section('Presets')}><div className="ib-preset-fields">
+      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input aria-label="Preset name" placeholder="Name this preset" maxLength={60} value={name} onChange={event => setName(event.target.value)} /><button type="submit">Save</button></form>
       <PresetMenu presets={presets} selectedId={selectedPreset} settings={settings}
         onApply={preset => { onChange({ ...preset.settings }); setSelectedPreset(preset.id); announce(`Applied ${preset.name}`); }}
         onDelete={id => { if (persist(presets.filter(p => p.id !== id))) { if (id === selectedPreset) setSelectedPreset(''); announce('Preset deleted'); } }} />
-      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input aria-label="Preset name" placeholder="Name this preset" maxLength={60} value={name} onChange={event => setName(event.target.value)} /><button type="submit" disabled={!name.trim()}>Save</button></form>
     </div></Section>
     </div>
     <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaultSettings }); announce('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>

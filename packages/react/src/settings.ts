@@ -6,7 +6,7 @@ export const defaultSettings: Readonly<JourneySettings> = {
   maxBarHeight: 114, restHeight: 0.15, swellWidth: 1.6, swellStrength: 1,
   timelineWidth: 720, showLabels: true,
   barColor: '#858585', playheadColor: '#333333',
-  stretchMax: 64, stretchResistance: 8, stretchReach: 0.32, stretchFalloff: 4, stretchRelease: 420, stretchBounce: 0, stretchThinning: 0,
+  stretchMax: 64, stretchResistance: 8, stretchReach: 0.32, stretchFalloff: 4, stretchRelease: 280, stretchBounce: 0, stretchThinning: 0,
 };
 
 export const settingBounds = {

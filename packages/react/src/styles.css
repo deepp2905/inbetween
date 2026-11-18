@@ -53,7 +53,7 @@
 .ib-speed>button:focus-visible{outline-offset:1px}
 /* A focus ring reaches past its button; lift the focused one so the neighbouring speed highlight (0.5× sits flush against play) can't paint over it. */
 .ib-play:focus-visible,.ib-speed>button:focus-visible{z-index:1}
-.ib-speed-indicator{position:absolute;top:calc(50% - var(--ib-speed-h) / 2 + var(--ib-speed-inset));left:var(--ib-speed-inset);width:calc(var(--ib-speed-w) - var(--ib-speed-inset) * 2);height:calc(var(--ib-speed-h) - var(--ib-speed-inset) * 2);border-radius:var(--ib-radius-small);background:#f4f4f4;pointer-events:none;translate:calc(var(--ib-speed-index,0) * var(--ib-speed-w)) 0;transition:translate 300ms cubic-bezier(.34,1.12,.64,1),border-radius 300ms var(--ib-ease-out)}
+.ib-speed-indicator{position:absolute;top:calc(50% - var(--ib-speed-h) / 2 + var(--ib-speed-inset));left:var(--ib-speed-inset);width:calc(var(--ib-speed-w) - var(--ib-speed-inset) * 2);height:calc(var(--ib-speed-h) - var(--ib-speed-inset) * 2);border-radius:var(--ib-radius-small);background:#f4f4f4;pointer-events:none;translate:calc(var(--ib-speed-index,0) * var(--ib-speed-w)) 0;transition:translate 200ms var(--ib-ease-out),border-radius 200ms var(--ib-ease-out)}
 /* Square off the corner that meets a divider. */
 .ib-speed[data-edge=start] .ib-speed-indicator{border-top-left-radius:0;border-bottom-left-radius:0}
 .ib-speed[data-edge=end] .ib-speed-indicator{border-top-right-radius:0;border-bottom-right-radius:0}

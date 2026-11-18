@@ -47,7 +47,8 @@ export function GetStartedSection() {
         </div>
       </div>
     </div>
-    <div className="copy-toast" role="status" data-visible={copyStatus !== 'idle'}>{copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Couldn’t copy' : ''}</div>
+    {/* No toast: the icon swap is the visible feedback; this announces the result to screen readers. */}
+    <div className="ib-sr-only" role="status">{copyStatus === 'copied' ? 'Install command copied' : copyStatus === 'failed' ? 'Couldn’t copy the install command' : ''}</div>
   </section>;
 }
 

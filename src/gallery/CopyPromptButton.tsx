@@ -18,12 +18,13 @@ export function CopyPromptButton({ variant = 'solid' }: { variant?: 'solid' | 's
     timer.current = window.setTimeout(() => setStatus('idle'), 1800);
   }
 
+  // Label and icon are one unit: the whole old state blurs out as the whole new one blurs in, centred in the same cell.
   return <button type="button" className={variant === 'soft' ? 'copy-prompt copy-prompt-soft' : 'copy-prompt'} onClick={copy} title="Copy a prompt that adds a timeline to your own component">
-    <span aria-live="polite">{label[status]}</span>
-    <span className="copy-icon" aria-hidden="true">
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span key={status === 'copied' ? 'check' : 'copy'} initial={{ opacity: 0, scale: 0.6, filter: 'blur(2px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.6, filter: 'blur(2px)' }} transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}>
-          {status === 'copied' ? <IconCheck size={16} /> : <IconCopy size={16} />}
+    <span className="copy-swap" aria-live="polite">
+      <AnimatePresence initial={false}>
+        <motion.span key={status} className="copy-state" initial={{ opacity: 0, filter: 'blur(4px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(4px)' }} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}>
+          {label[status]}
+          <span className="copy-icon" aria-hidden="true">{status === 'copied' ? <IconCheck size={16} /> : <IconCopy size={16} />}</span>
         </motion.span>
       </AnimatePresence>
     </span>

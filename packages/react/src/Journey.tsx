@@ -36,13 +36,24 @@ const thinningAt = (stretch: number, t: number, band: StretchShape) =>
 
 interface SwellShape { rest: number; spread: number; strength: number }
 
+/** A bar's height as a fraction of the max: the swell around the playhead, times any rubber-band thinning. */
+const tickScale = (p: number, s: number, at: number, t: number, major: boolean, { rest, spread, strength }: SwellShape, band: StretchShape) =>
+  (rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength) * thinningAt(s, t, band);
+
 /** Memoized: the playhead crosses revisions many times per jump, and only `hovered` changes then. */
 const RulerTick = memo(function RulerTick({ at, t, major, hovered, position, stretch, band, shape }: { at: number; t: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; stretch: MotionValue<number>; band: StretchShape; shape: SwellShape }) {
-  const { rest, spread, strength } = shape;
-  const scale = useTransform([position, stretch], ([p, s]: number[]) => (rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength) * thinningAt(s, t, band));
+  const { spread, strength } = shape;
+  const scale = useTransform([position, stretch], ([p, s]: number[]) => tickScale(p, s, at, t, major, shape, band));
   const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / (spread * 0.95), 2)) * 0.4 * strength);
   const x = useTransform(stretch, s => stretchAt(s, t, band));
   return <motion.span className="ib-ruler-tick" data-hovered={hovered || undefined} style={{ x, scaleY: scale, opacity }} />;
+});
+
+/** The hover label: it sits a fixed gap above the hovered bar's current top, so it rises and falls with the swell. */
+const VersionTooltip = memo(function VersionTooltip({ at, t, major, position, stretch, band, shape, barHeight, children }: { at: number; t: number; major: boolean; position: MotionValue<number>; stretch: MotionValue<number>; band: StretchShape; shape: SwellShape; barHeight: number; children: string }) {
+  const y = useTransform([position, stretch], ([p, s]: number[]) => (1 - tickScale(p, s, at, t, major, shape, band)) * barHeight);
+  const x = useTransform(stretch, s => stretchAt(s, t, band));
+  return <motion.span className="ib-version-tooltip" role="tooltip" style={{ left: `${t * 100}%`, x, y }}>{children}</motion.span>;
 });
 
 /** A version label under the ruler; it rides the same stretch as the tick above it. */
@@ -309,7 +320,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     <div className="ib-timeline" style={timelineStyle}>
       <div className="ib-ruler"><div className="ib-ticks" ref={tickTrack}>
         {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}-${bandKey}`} at={i / divisions * Math.max(0, count - 1)} t={i / divisions} stretch={stretch} band={band} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={ruler} shape={shape} />)}
-        {hoveredVersion !== null && count > 0 && <span className="ib-version-tooltip" role="tooltip" style={{ left: `${(hoveredTick ?? 0) / divisions * 100}%` }}>Version {hoveredVersion + 1}</span>}
+        {hoveredTick !== null && hoveredVersion !== null && count > 0 && <VersionTooltip key={`${hoveredTick}-${bandKey}`} at={hoveredTick / divisions * Math.max(0, count - 1)} t={hoveredTick / divisions} major={hoveredTick % settings.barsPerRevision === 0} position={ruler} stretch={stretch} band={band} shape={shape} barHeight={settings.maxBarHeight}>{`Version ${hoveredVersion + 1}`}</VersionTooltip>}
       </div></div>
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>

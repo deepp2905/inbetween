@@ -257,6 +257,8 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   const [name, setName] = useState('');
   const [selectedPreset, setSelectedPreset] = useState('');
   const [message, setMessage] = useState('');
+  const [nameInvalid, setNameInvalid] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
   const messageTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { clearTimeout(messageTimer.current); }, []);
   const announce = (text: string) => { setMessage(text); clearTimeout(messageTimer.current); messageTimer.current = setTimeout(() => setMessage(''), 2500); };
@@ -279,7 +281,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   }
   function savePreset() {
     const cleanName = name.trim().slice(0, 60);
-    if (!cleanName) { notify('Give your preset a name'); return; }
+    if (!cleanName) { announce('Give your preset a name'); setNameInvalid(true); nameInput.current?.focus(); return; }
     const existing = presets.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
     if (!existing && presets.length >= 50) { announce('Delete a preset before saving another'); return; }
     const item = { id: existing?.id ?? crypto.randomUUID(), name: cleanName, settings: { ...settings } };
@@ -313,14 +315,14 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     </Section>
     <Section title="Layout" {...section('Layout')} copy={() => copyGroup(layoutKeys)} reset={() => reset(layoutKeys)}>{control('previewHeight', 'Preview height', 'px')}{control('scale', 'Component scale', '%')}</Section>
     <Section title="Presets" {...section('Presets')}><div className="ib-preset-fields">
-      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input aria-label="Preset name" placeholder="Name this preset" maxLength={60} value={name} onChange={event => setName(event.target.value)} /><button type="submit">Save</button></form>
+      <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input ref={nameInput} aria-label="Preset name" aria-invalid={nameInvalid || undefined} data-invalid={nameInvalid || undefined} placeholder="Name this preset" maxLength={60} value={name} onChange={event => { setName(event.target.value); setNameInvalid(false); }} onBlur={() => setNameInvalid(false)} /><button type="submit">Save</button></form>
       <PresetMenu presets={presets} selectedId={selectedPreset} settings={settings}
         onApply={preset => { onChange({ ...preset.settings }); setSelectedPreset(preset.id); announce(`Applied ${preset.name}`); }}
         onDelete={id => { if (persist(presets.filter(p => p.id !== id))) { if (id === selectedPreset) setSelectedPreset(''); announce('Preset deleted'); } }} />
     </div></Section>
     </div>
-    {createPortal(<div className="ib-toast-region"><AnimatePresence>{toast && <motion.div key={toast.id} className="ib-toast" role="presentation"
-      initial={{ opacity: 0, y: reduced ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : 6, transition: { duration: 0.15 } }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>{toast.text}</motion.div>}</AnimatePresence></div>, document.body)}
+    {createPortal(<AnimatePresence>{toast && <motion.div key={toast.id} className="ib-toast" role="presentation"
+      style={{ x: '-50%' }} initial={{ opacity: 0, y: reduced ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : 6, transition: { duration: 0.15 } }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>{toast.text}</motion.div>}</AnimatePresence>, document.body)}
     <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaultSettings }); notify('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>
   </aside>;
 }

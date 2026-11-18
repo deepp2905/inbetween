@@ -141,6 +141,7 @@
 .ib-save-preset{display:flex;gap:var(--ib-space-2)}
 .ib-save-preset>input{width:100%;padding-inline:var(--ib-space-3)}
 .ib-save-preset>input::placeholder{color:var(--ib-muted)}
+.ib-tweaks .ib-save-preset>input[data-invalid=true]{outline:2px solid #e5484d;outline-offset:var(--ib-space-half)}
 .ib-save-preset>button{flex-shrink:0;padding-inline:var(--ib-space-3);font-weight:500}
 
 /* Pulled up 1px so it sits on the last section's rule instead of doubling it when the list fills the panel. */
@@ -179,5 +180,4 @@
 
 
 /* Toast: a quiet pill that rises from the bottom centre of the viewport. Portalled to <body>, so values are literal. */
-.ib-toast-region{position:fixed;inset:auto 0 24px;z-index:1000;display:flex;justify-content:center;pointer-events:none}
-.ib-toast{padding:8px 16px;border-radius:9999px;background:#fff;box-shadow:0 0 0 1px #eaeaea,0 8px 32px rgb(0 0 0 / .045);color:#383838;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;font-weight:500;line-height:18px;letter-spacing:-.02em;white-space:nowrap}
+.ib-toast{position:fixed;left:50%;bottom:24px;z-index:1000;pointer-events:none;padding:8px 16px;border-radius:9999px;background:#fff;box-shadow:0 0 0 1px #eaeaea,0 8px 32px rgb(0 0 0 / .045);color:#383838;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;font-weight:500;line-height:18px;letter-spacing:-.02em;white-space:nowrap}

@@ -79,7 +79,7 @@ export function WireframeSection() {
     let animation: ReturnType<typeof animate>;
     const next = () => {
       if (stopped) return;
-      // Plays forward slowly, then rewinds the whole timeline in 600ms.
+      // Loops until the card is hovered: plays forward slowly, then rewinds the whole timeline quickly.
       const forward = direction.current > 0;
       const target = forward ? 1 : 0;
       const distance = Math.abs(target - progress.get());
@@ -106,23 +106,19 @@ export function WireframeSection() {
         // Hover only takes over on the timeline: the playhead sits right under the cursor (1×).
         // Arriving from elsewhere it eases there over 200ms instead of snapping, retargeting if the cursor keeps moving.
         const target = (event.clientX - ruler.left) / ruler.width;
-        if (!onRuler.current) { catchUntil.current = now + 200; setHovered(true); }
+        if (!onRuler.current) catchUntil.current = now + 200;
         onRuler.current = true;
         const remaining = catchUntil.current - now;
         if (remaining > 0) animate(progress, target, { duration: remaining / 1000, ease: [0.23, 1, 0.32, 1] });
         else { progress.stop(); progress.set(target); }
-      } else if (onRuler.current) {
-        // Leaving the timeline hands control back to autoplay.
-        onRuler.current = false;
-        setHovered(false);
-      }
+      } else onRuler.current = false;
     } else if (touch.current?.id === event.pointerId && Math.abs(event.clientX - touch.current.x) > 3) {
       scrub(event.clientX - touch.current.x); touch.current.x = event.clientX;
     }
   }
   return <section className="wireframe-section" aria-labelledby="wireframe-title">
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
-    <div ref={card} className="wireframe-card" onPointerLeave={() => { setHovered(false); onRuler.current = false; }} onPointerMove={move}
+    <div ref={card} className="wireframe-card" onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }} onPointerLeave={() => { setHovered(false); onRuler.current = false; }} onPointerMove={move}
       onPointerDown={event => {
         if (event.pointerType === 'mouse' || (event.target as HTMLElement).closest('button,input')) return;
         progress.stop(); setPlaying(false); touch.current = { id: event.pointerId, x: event.clientX }; event.currentTarget.setPointerCapture(event.pointerId);

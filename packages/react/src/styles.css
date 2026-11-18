@@ -18,13 +18,21 @@
 .ib-ruler-tick[data-hovered]{background:#4a4a4a;opacity:.9!important}
 .ib-slider-hit-area{position:absolute;top:var(--ib-space-1);left:var(--ib-space-0);right:var(--ib-space-0);height:var(--ib-ruler-h)}
 /* Clear native range chrome, including iOS thumb shadows around the transparent hit target. */
-.ib-scrubber{appearance:none;-webkit-appearance:none;width:100%;height:var(--ib-ruler-h);background:transparent;margin:var(--ib-space-0);padding:0;border:0;border-radius:0;box-shadow:none;cursor:ew-resize;touch-action:pan-y}
+.ib-scrubber{appearance:none;-webkit-appearance:none;width:100%;height:var(--ib-ruler-h);background:transparent;margin:var(--ib-space-0);padding:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;touch-action:pan-y}
+/* The track seeks on click (pointer); only the playhead itself is grabbable. Once held, the fist shows everywhere. */
+.ib-scrubber::-webkit-slider-thumb{cursor:grab}
+.ib-scrubber::-moz-range-thumb{cursor:grab}
+/* Engine-specific pseudos stay in separate rules: one unknown selector would void the whole list. */
+.ib-scrubber[data-grabbing],.ib-scrubber[data-grabbing]::-webkit-slider-thumb{cursor:grabbing}
+.ib-scrubber[data-grabbing]::-moz-range-thumb{cursor:grabbing}
+.ib-scrubber:disabled,.ib-scrubber:disabled::-webkit-slider-thumb{cursor:default}
+.ib-scrubber:disabled::-moz-range-thumb{cursor:default}
 .ib-scrubber::-webkit-slider-runnable-track{height:1px;background:transparent;border:0;box-shadow:none}
 .ib-scrubber::-moz-range-track{height:1px;background:transparent;border:0;box-shadow:none}
 .ib-scrubber::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--ib-space-6);height:var(--ib-bar-h);padding:0;border:0;border-radius:var(--ib-radius-none);box-shadow:none;background:linear-gradient(90deg,transparent calc(var(--ib-space-3) - 1px),var(--ib-playhead) calc(var(--ib-space-3) - 1px),var(--ib-playhead) calc(var(--ib-space-3) + 1px),transparent calc(var(--ib-space-3) + 1px));margin-top:calc(var(--ib-ruler-h) / -2)}
 .ib-scrubber::-moz-range-thumb{width:var(--ib-space-6);height:var(--ib-bar-h);padding:0;border:0;border-radius:var(--ib-radius-none);box-shadow:none;background:linear-gradient(90deg,transparent calc(var(--ib-space-3) - 1px),var(--ib-playhead) calc(var(--ib-space-3) - 1px),var(--ib-playhead) calc(var(--ib-space-3) + 1px),transparent calc(var(--ib-space-3) + 1px))}
 .ib-ruler-labels{position:relative;margin:var(--ib-space-3) var(--ib-space-3) var(--ib-space-0);height:24px;color:var(--ib-bar-color);font-family:'IBM Plex Mono',Consolas,monospace;font-size:11px;font-variant-numeric:tabular-nums}
-.ib-ruler-labels>span{position:absolute;transform:translateX(-50%)}
+.ib-ruler-labels>span{position:absolute;translate:-50% 0}
 .ib-ruler-labels>span[data-current=true]{color:var(--ib-playhead)}
 .ib-transport{display:flex;align-items:center;justify-content:center;gap:var(--ib-space-4);margin-top:var(--ib-space-6);color:#797979}
 .ib-transport-pill{display:flex;align-items:center;border-radius:var(--ib-radius-medium);background:#fff;box-shadow:0 0 0 1px var(--ib-line)}

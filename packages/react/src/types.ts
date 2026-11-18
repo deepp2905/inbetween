@@ -52,6 +52,18 @@ export interface JourneySettings {
   showLabels: boolean;
   barColor: string;
   playheadColor: string;
+  /** Rubber band: furthest the ruler stretches past either end while dragging, in px. 0 turns it off. */
+  stretchMax: number;
+  /** How hard the stretch resists the drag: higher needs a longer pull to approach the max. */
+  stretchResistance: number;
+  /** Share of the ruler, from the pulled edge inward, that stretches. */
+  stretchReach: number;
+  /** Falloff exponent inside the reach: higher piles more of the spread onto the bars nearest the edge. */
+  stretchFalloff: number;
+  /** Spring-back time on release, in ms. */
+  stretchRelease: number;
+  /** Spring-back bounce on release, 0 to 1. */
+  stretchBounce: number;
 }
 
 export interface RevisionRenderContext<T> {

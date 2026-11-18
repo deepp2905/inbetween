@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { animate, AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls } from 'framer-motion';
+import { animate, AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettings, sanitizeSettings } from './settings';
@@ -20,15 +20,31 @@ const DEFAULT_RATE = 2;
 const HINT_STEPS = 7;
 const HINT_LEG_MS = 800;
 const HINT_EASE = motionTokens.easeInOut.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
+// Rubber band: dragging past either end stretches the ruler (never the value). Tuned from the tweak panel's Rubber band section.
+/** Ever-growing resistance: approaches `max` px but never reaches it; `resistance` scales how long a pull that takes. */
+const rubberBand = (overshoot: number, max: number, resistance: number) =>
+  max <= 0 ? 0 : Math.sign(overshoot) * max * (1 - 1 / (Math.abs(overshoot) / (max * resistance) + 1));
+interface StretchShape { reach: number; falloff: number }
+/** How far a point at `t` (0 = first, 1 = last) moves for a given stretch. Only the `reach` nearest the pulled edge moves,
+ *  with a power falloff, so the bars nearest that edge spread the most and the playhead at the edge moves the full amount. */
+const stretchAt = (stretch: number, t: number, { reach, falloff }: StretchShape) =>
+  stretch * Math.pow(Math.max(0, 1 - (stretch > 0 ? 1 - t : t) / reach), falloff);
 
 interface SwellShape { rest: number; spread: number; strength: number }
 
 /** Memoized: the playhead crosses revisions many times per jump, and only `hovered` changes then. */
-const RulerTick = memo(function RulerTick({ at, major, hovered, position, shape }: { at: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; shape: SwellShape }) {
+const RulerTick = memo(function RulerTick({ at, t, major, hovered, position, stretch, band, shape }: { at: number; t: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; stretch: MotionValue<number>; band: StretchShape; shape: SwellShape }) {
   const { rest, spread, strength } = shape;
   const scale = useTransform(position, p => rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength);
   const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / (spread * 0.95), 2)) * 0.4 * strength);
-  return <motion.span className="ib-ruler-tick" data-hovered={hovered || undefined} style={{ scaleY: scale, opacity }} />;
+  const x = useTransform(stretch, s => stretchAt(s, t, band));
+  return <motion.span className="ib-ruler-tick" data-hovered={hovered || undefined} style={{ x, scaleY: scale, opacity }} />;
+});
+
+/** A version label under the ruler; it rides the same stretch as the tick above it. */
+const RulerLabel = memo(function RulerLabel({ t, current, stretch, band, children }: { t: number; current: boolean; stretch: MotionValue<number>; band: StretchShape; children: string }) {
+  const x = useTransform(stretch, s => stretchAt(s, t, band));
+  return <motion.span style={{ left: `${t * 100}%`, x }} data-current={current}>{children}</motion.span>;
 });
 
 export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd }: JourneyProps<T>) {
@@ -38,6 +54,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const position = useMotionValue(initial);
   // What the ruler and playhead show: mirrors `position`, except during the intro hint, when only it moves.
   const ruler = useMotionValue(initial);
+  // Visual-only playhead offset while a drag overshoots the track; the value itself never leaves 0…count-1.
+  const stretch = useMotionValue(0);
   const weightsAt = useCallback((value: number): number[] => {
     const p = bound(value, count);
     return revisions.map((_, i) => Math.max(0, 1 - Math.abs(i - p)));
@@ -47,6 +65,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const [selected, setSelected] = useState(initial);
   const [playing, setPlaying] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
+  // True from pressing the playhead itself until release, so the cursor closes into a fist before the drag starts.
+  const [grabbing, setGrabbing] = useState(false);
   const [speed, setSpeed] = useState<number>(DEFAULT_RATE);
   const slider = useRef<HTMLInputElement>(null);
   const tickTrack = useRef<HTMLDivElement>(null);
@@ -177,6 +197,9 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   }
   function finish() {
     gesture.current = null;
+    // Let go fast: a short spring with no bounce, so the edge never reads as springy.
+    setGrabbing(false);
+    if (stretch.get() !== 0) animate(stretch, 0, { type: 'spring', duration: settings.stretchRelease / 1000, bounce: settings.stretchBounce });
     if (!dragging.current) return;
     dragging.current = false;
     setScrubbing(false);
@@ -186,6 +209,12 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const rect = tickTrack.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return 0;
     return bound((clientX - rect.left) / rect.width * Math.max(0, count - 1), count);
+  }
+  /** How far past either end of the track the pointer is, in px (0 inside it). */
+  function pointerOvershoot(clientX: number) {
+    const rect = tickTrack.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return 0;
+    return clientX < rect.left ? clientX - rect.left : clientX > rect.right ? clientX - rect.right : 0;
   }
   function pointerTick(clientX: number) {
     return Math.round(pointerPosition(clientX) / Math.max(1, count - 1) * divisions);
@@ -202,6 +231,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       dragging.current = true;
       setScrubbing(true);
       scrubTo(value);
+      stretch.set(reducedMotion ? 0 : rubberBand(pointerOvershoot(event.clientX), settings.stretchMax, settings.stretchResistance));
     }
   }
   function pointerDown(event: PointerEvent<HTMLInputElement>) {
@@ -213,12 +243,16 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     animation.current?.stop();
     setPlaying(false);
     gesture.current = { id: event.pointerId, startX: event.clientX, moved: false };
+    // Pressed on the playhead (its 24px-wide thumb), not the track around it.
+    const rect = tickTrack.current?.getBoundingClientRect();
+    if (rect) setGrabbing(Math.abs(event.clientX - (rect.left + bound(ruler.get(), count) / Math.max(1, count - 1) * rect.width + stretch.get())) <= 12);
     event.currentTarget.setPointerCapture(event.pointerId);
   }
   function pointerUp(event: PointerEvent<HTMLInputElement>) {
     const active = gesture.current;
     if (!active || active.id !== event.pointerId) return;
     gesture.current = null;
+    setGrabbing(false);
     if (active.moved) finish();
     else seek(Math.round(pointerTick(event.clientX) * Math.max(0, count - 1) / divisions), false, true, true);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
@@ -244,6 +278,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
   const current = revisions[selected] ?? revisions[0];
   const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
+  const band = useMemo<StretchShape>(() => ({ reach: settings.stretchReach, falloff: settings.stretchFalloff }), [settings.stretchReach, settings.stretchFalloff]);
+  const bandKey = `${band.reach}-${band.falloff}`;
   const shape = useMemo<SwellShape>(() => ({ rest: settings.restHeight, spread: settings.swellWidth, strength: settings.swellStrength }), [settings.restHeight, settings.swellWidth, settings.swellStrength]);
   // Bars are centre-to-centre, 12px in from each edge, so the playhead thumb lines up with them.
   const naturalWidth = 24 + divisions * (settings.barThickness + settings.barSpacing);
@@ -268,14 +304,14 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     </div>
     <div className="ib-timeline" style={timelineStyle}>
       <div className="ib-ruler"><div className="ib-ticks" ref={tickTrack}>
-        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}`} at={i / divisions * Math.max(0, count - 1)} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={ruler} shape={shape} />)}
+        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}-${bandKey}`} at={i / divisions * Math.max(0, count - 1)} t={i / divisions} stretch={stretch} band={band} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={ruler} shape={shape} />)}
         {hoveredVersion !== null && count > 0 && <span className="ib-version-tooltip" role="tooltip" style={{ left: `${(hoveredTick ?? 0) / divisions * 100}%` }}>Version {hoveredVersion + 1}</span>}
       </div></div>
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>
-        <input id={sliderId} ref={slider} className="ib-scrubber" type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => setHoveredTick(null)} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={() => { finish(); setHoveredTick(null); }} />
+        <motion.input id={sliderId} ref={slider} className="ib-scrubber" style={{ x: stretch }} data-grabbing={grabbing || scrubbing || undefined} type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => setHoveredTick(null)} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={() => { finish(); setHoveredTick(null); }} />
       </div>
-      {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <span key={revision.id} style={{ left: `${i / Math.max(1, count - 1) * 100}%` }} data-current={i === selected}>{pad(i + 1)}</span>)}</div>}
+      {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <RulerLabel key={`${revision.id}-${bandKey}`} t={i / Math.max(1, count - 1)} current={i === selected} stretch={stretch} band={band}>{pad(i + 1)}</RulerLabel>)}</div>}
       <div className="ib-transport">
         <div className="ib-transport-pill">
           <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {

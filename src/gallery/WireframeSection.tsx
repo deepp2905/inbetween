@@ -11,6 +11,8 @@ const TICKS = (STEPS - 1) * 8 + 1;
 const SCRUB_GAIN = 1.5;
 /** The shared `--ib-ease-in-out` token, for the rewind. */
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+/** Autoplay runs 1.5× the original pace: about 4.7s forward and a 400ms rewind. */
+const PLAYBACK_SPEED = 1.5;
 
 function Tick({ at, progress }: { at: number; progress: MotionValue<number> }) {
   const scaleY = useTransform(progress, value => 0.22 + Math.exp(-Math.pow((value - at) / 0.14, 2)) * 0.78);
@@ -81,12 +83,12 @@ export function WireframeSection() {
     let animation: ReturnType<typeof animate>;
     const next = () => {
       if (stopped) return;
-      // Plays forward slowly, then rewinds the whole timeline in 600ms.
+      // Plays forward slowly (7s at 1×), then rewinds the whole timeline (600ms at 1×), both sped up by PLAYBACK_SPEED.
       const forward = direction.current > 0;
       const target = forward ? 1 : 0;
       const distance = Math.abs(target - progress.get());
       animation = animate(progress, target, {
-        ...(forward ? { duration: Math.max(0.2, distance * 7), ease: 'linear' } : { duration: Math.max(0.1, distance * 0.6), ease: EASE_IN_OUT }),
+        ...(forward ? { duration: Math.max(0.2, distance * 7) / PLAYBACK_SPEED, ease: 'linear' } : { duration: Math.max(0.1, distance * 0.6) / PLAYBACK_SPEED, ease: EASE_IN_OUT }),
         onComplete: () => { direction.current *= -1; next(); },
       });
     };

@@ -9,6 +9,8 @@ const STEPS = wireframeHistory.length;
 const TICKS = (STEPS - 1) * 8 + 1;
 /** How much faster the mock scrubs than the pointer moves outside the timeline. */
 const SCRUB_GAIN = 1.5;
+/** The shared `--ib-ease-in-out` token, for the rewind. */
+const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 
 function Tick({ at, progress }: { at: number; progress: MotionValue<number> }) {
   const scaleY = useTransform(progress, value => 0.22 + Math.exp(-Math.pow((value - at) / 0.14, 2)) * 0.78);
@@ -84,7 +86,7 @@ export function WireframeSection() {
       const target = forward ? 1 : 0;
       const distance = Math.abs(target - progress.get());
       animation = animate(progress, target, {
-        ...(forward ? { duration: Math.max(0.2, distance * 7), ease: 'linear' } : { duration: Math.max(0.1, distance * 0.6), ease: 'easeInOut' }),
+        ...(forward ? { duration: Math.max(0.2, distance * 7), ease: 'linear' } : { duration: Math.max(0.1, distance * 0.6), ease: EASE_IN_OUT }),
         onComplete: () => { direction.current *= -1; next(); },
       });
     };

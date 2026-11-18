@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { IconCheck, IconChevronDown, IconCopy, IconRotate2, IconTrash, IconX } from '@tabler/icons-react';
 import { defaultSettings, sanitizeSettings, settingBounds } from './settings';
@@ -249,6 +250,7 @@ function PresetMenu({ presets, selectedId, settings, onApply, onDelete }: { pres
 
 export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1' }: TweakPanelProps) {
   const fieldId = useId();
+  const reduced = useReducedMotion();
   const [openSection, setOpenSection] = useState<string | null>('Timeline');
   const section = (title: string) => ({ open: openSection === title, onToggle: () => setOpenSection(current => current === title ? null : title) });
   const [presets, setPresets] = useState<Preset[]>(() => readPresets(storageKey));
@@ -258,12 +260,17 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   const messageTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { clearTimeout(messageTimer.current); }, []);
   const announce = (text: string) => { setMessage(text); clearTimeout(messageTimer.current); messageTimer.current = setTimeout(() => setMessage(''), 2500); };
+  // Reset, copy and a missing preset name also show a toast; the rest stay screen-reader only.
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => { clearTimeout(toastTimer.current); }, []);
+  const notify = (text: string) => { announce(text); setToast(current => ({ id: (current?.id ?? 0) + 1, text })); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2000); };
   function update(key: SettingKey, value: JourneySettings[SettingKey]) { onChange(sanitizeSettings({ ...settings, [key]: value, })); }
-  function reset(keys: SettingKey[]) { onChange({ ...settings, ...Object.fromEntries(keys.map(key => [key, defaultSettings[key]])) }); announce('Values reset'); }
+  function reset(keys: SettingKey[]) { onChange({ ...settings, ...Object.fromEntries(keys.map(key => [key, defaultSettings[key]])) }); notify('Values reset'); }
   async function copy(value: unknown) {
     const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-    try { await navigator.clipboard.writeText(text); announce('Copied'); return true; }
-    catch { announce('Clipboard unavailable in this browser'); return false; }
+    try { await navigator.clipboard.writeText(text); notify('Copied to clipboard'); return true; }
+    catch { notify('Clipboard unavailable in this browser'); return false; }
   }
   function copyGroup(keys: SettingKey[]) { return copy(Object.fromEntries(keys.map(key => [key, settings[key]]))); }
   function persist(next: Preset[]) {
@@ -272,7 +279,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   }
   function savePreset() {
     const cleanName = name.trim().slice(0, 60);
-    if (!cleanName) { announce('Give your preset a name'); return; }
+    if (!cleanName) { notify('Give your preset a name'); return; }
     const existing = presets.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
     if (!existing && presets.length >= 50) { announce('Delete a preset before saving another'); return; }
     const item = { id: existing?.id ?? crypto.randomUUID(), name: cleanName, settings: { ...settings } };
@@ -312,6 +319,8 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
         onDelete={id => { if (persist(presets.filter(p => p.id !== id))) { if (id === selectedPreset) setSelectedPreset(''); announce('Preset deleted'); } }} />
     </div></Section>
     </div>
-    <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaultSettings }); announce('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>
+    {createPortal(<div className="ib-toast-region"><AnimatePresence>{toast && <motion.div key={toast.id} className="ib-toast" role="presentation"
+      initial={{ opacity: 0, y: reduced ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : 6, transition: { duration: 0.15 } }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>{toast.text}</motion.div>}</AnimatePresence></div>, document.body)}
+    <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaultSettings }); notify('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>
   </aside>;
 }

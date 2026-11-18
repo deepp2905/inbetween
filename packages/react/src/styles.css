@@ -27,6 +27,11 @@
 .ib-scrubber[data-grabbing]::-moz-range-thumb{cursor:grabbing}
 .ib-scrubber:disabled,.ib-scrubber:disabled::-webkit-slider-thumb{cursor:default}
 .ib-scrubber:disabled::-moz-range-thumb{cursor:default}
+/* Keyboard focus rings the playhead, not the whole ruler: it steps with the arrow keys and rides the rubber band. */
+.ib-journey .ib-scrubber:focus-visible{outline:none}
+.ib-scrubber:focus-visible::-webkit-slider-thumb{outline:2px solid #777;outline-offset:2px;border-radius:var(--ib-radius-small)}
+.ib-scrubber:focus-visible::-moz-range-thumb{outline:2px solid #777;outline-offset:2px;border-radius:var(--ib-radius-small)}
+.ib-timeline:has(.ib-scrubber:focus-visible) .ib-ruler-labels>span[data-current=true]{font-weight:500}
 .ib-scrubber::-webkit-slider-runnable-track{height:1px;background:transparent;border:0;box-shadow:none}
 .ib-scrubber::-moz-range-track{height:1px;background:transparent;border:0;box-shadow:none}
 .ib-scrubber::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--ib-space-6);height:var(--ib-bar-h);padding:0;border:0;border-radius:var(--ib-radius-none);box-shadow:none;background:linear-gradient(90deg,transparent calc(var(--ib-space-3) - 1px),var(--ib-playhead) calc(var(--ib-space-3) - 1px),var(--ib-playhead) calc(var(--ib-space-3) + 1px),transparent calc(var(--ib-space-3) + 1px));margin-top:calc(var(--ib-ruler-h) / -2)}
@@ -46,6 +51,8 @@
 .ib-speed>button{position:relative;display:grid;place-items:center;width:var(--ib-speed-w);height:var(--ib-speed-h);padding:0;border:0;border-radius:var(--ib-radius-small);background:transparent;color:var(--ib-muted);font-family:inherit;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ib-speed>button[data-active=true]{color:var(--ib-ink);font-weight:500}
 .ib-speed>button:focus-visible{outline-offset:1px}
+/* A focus ring reaches past its button; lift the focused one so the neighbouring speed highlight (0.5× sits flush against play) can't paint over it. */
+.ib-play:focus-visible,.ib-speed>button:focus-visible{z-index:1}
 .ib-speed-indicator{position:absolute;top:calc(50% - var(--ib-speed-h) / 2 + var(--ib-speed-inset));left:var(--ib-speed-inset);width:calc(var(--ib-speed-w) - var(--ib-speed-inset) * 2);height:calc(var(--ib-speed-h) - var(--ib-speed-inset) * 2);border-radius:var(--ib-radius-small);background:#f4f4f4;pointer-events:none;translate:calc(var(--ib-speed-index,0) * var(--ib-speed-w)) 0;transition:translate 300ms cubic-bezier(.34,1.12,.64,1),border-radius 300ms var(--ib-ease-out)}
 /* Square off the corner that meets a divider. */
 .ib-speed[data-edge=start] .ib-speed-indicator{border-top-left-radius:0;border-bottom-left-radius:0}

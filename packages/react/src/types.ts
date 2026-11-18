@@ -64,6 +64,8 @@ export interface JourneySettings {
   stretchRelease: number;
   /** Spring-back bounce on release, 0 to 1. */
   stretchBounce: number;
+  /** How much shorter a bar gets when it has moved the full max stretch, 0 to 1. Bars that move less thin less. */
+  stretchThinning: number;
 }
 
 export interface RevisionRenderContext<T> {

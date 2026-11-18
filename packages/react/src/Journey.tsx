@@ -24,18 +24,22 @@ const HINT_EASE = motionTokens.easeInOut.match(/[\d.]+/g)!.map(Number) as [numbe
 /** Ever-growing resistance: approaches `max` px but never reaches it; `resistance` scales how long a pull that takes. */
 const rubberBand = (overshoot: number, max: number, resistance: number) =>
   max <= 0 ? 0 : Math.sign(overshoot) * max * (1 - 1 / (Math.abs(overshoot) / (max * resistance) + 1));
-interface StretchShape { reach: number; falloff: number }
+interface StretchShape { reach: number; falloff: number; max: number; thinning: number }
 /** How far a point at `t` (0 = first, 1 = last) moves for a given stretch. Only the `reach` nearest the pulled edge moves,
  *  with a power falloff, so the bars nearest that edge spread the most and the playhead at the edge moves the full amount. */
 const stretchAt = (stretch: number, t: number, { reach, falloff }: StretchShape) =>
   stretch * Math.pow(Math.max(0, 1 - (stretch > 0 ? 1 - t : t) / reach), falloff);
+/** Height multiplier while stretched: a bar thins by how far it has moved, relative to the max stretch, like a band under tension.
+ *  So bars outside the reach keep their height, the edge bars thin most, and the thinning eases back out with the release spring. */
+const thinningAt = (stretch: number, t: number, band: StretchShape) =>
+  band.max <= 0 ? 1 : 1 - band.thinning * Math.min(1, Math.abs(stretchAt(stretch, t, band)) / band.max);
 
 interface SwellShape { rest: number; spread: number; strength: number }
 
 /** Memoized: the playhead crosses revisions many times per jump, and only `hovered` changes then. */
 const RulerTick = memo(function RulerTick({ at, t, major, hovered, position, stretch, band, shape }: { at: number; t: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; stretch: MotionValue<number>; band: StretchShape; shape: SwellShape }) {
   const { rest, spread, strength } = shape;
-  const scale = useTransform(position, p => rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength);
+  const scale = useTransform([position, stretch], ([p, s]: number[]) => (rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength) * thinningAt(s, t, band));
   const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / (spread * 0.95), 2)) * 0.4 * strength);
   const x = useTransform(stretch, s => stretchAt(s, t, band));
   return <motion.span className="ib-ruler-tick" data-hovered={hovered || undefined} style={{ x, scaleY: scale, opacity }} />;
@@ -278,8 +282,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
   const current = revisions[selected] ?? revisions[0];
   const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
-  const band = useMemo<StretchShape>(() => ({ reach: settings.stretchReach, falloff: settings.stretchFalloff }), [settings.stretchReach, settings.stretchFalloff]);
-  const bandKey = `${band.reach}-${band.falloff}`;
+  const band = useMemo<StretchShape>(() => ({ reach: settings.stretchReach, falloff: settings.stretchFalloff, max: settings.stretchMax, thinning: settings.stretchThinning }), [settings.stretchReach, settings.stretchFalloff, settings.stretchMax, settings.stretchThinning]);
+  const bandKey = `${band.reach}-${band.falloff}-${band.max}-${band.thinning}`;
   const shape = useMemo<SwellShape>(() => ({ rest: settings.restHeight, spread: settings.swellWidth, strength: settings.swellStrength }), [settings.restHeight, settings.swellWidth, settings.swellStrength]);
   // Bars are centre-to-centre, 12px in from each edge, so the playhead thumb lines up with them.
   const naturalWidth = 24 + divisions * (settings.barThickness + settings.barSpacing);

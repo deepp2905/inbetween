@@ -36,7 +36,7 @@ Sections open one at a time.
 | Bars | Spacing, bars per version, thickness, corner radius, max height, resting height |
 | Swell | Width and strength of the rise around the active bar |
 | Timeline | Max width, version labels on/off, bar and playhead colors |
-| Rubber band | Max stretch, resistance, reach, edge bias, release time and bounce for dragging past either end |
+| Rubber band | Max stretch, resistance, reach, edge bias, thinning, release time and bounce for dragging past either end |
 | Layout | Preview-area height and independent component scale |
 | Presets | Name, save/update, apply, and delete browser-local presets |
 

@@ -6,7 +6,7 @@ export const defaultSettings: Readonly<JourneySettings> = {
   maxBarHeight: 114, restHeight: 0.15, swellWidth: 1.6, swellStrength: 1,
   timelineWidth: 720, showLabels: true,
   barColor: '#858585', playheadColor: '#333333',
-  stretchMax: 64, stretchResistance: 4, stretchReach: 0.32, stretchFalloff: 4, stretchRelease: 440, stretchBounce: 0,
+  stretchMax: 64, stretchResistance: 8, stretchReach: 0.32, stretchFalloff: 4, stretchRelease: 420, stretchBounce: 0, stretchThinning: 0,
 };
 
 export const settingBounds = {
@@ -14,8 +14,8 @@ export const settingBounds = {
   barSpacing: [1, 24, 0.5], barsPerRevision: [1, 8, 1], barThickness: [1, 8, 0.5], barRadius: [0, 4, 0.5],
   maxBarHeight: [24, 160, 2], restHeight: [0.05, 0.8, 0.01],
   swellWidth: [0.5, 12, 0.1], swellStrength: [0, 1, 0.05], timelineWidth: [320, 1400, 10],
-  stretchMax: [0, 120, 1], stretchResistance: [0.25, 8, 0.05], stretchReach: [0.05, 1, 0.01], stretchFalloff: [1, 6, 0.5],
-  stretchRelease: [80, 800, 10], stretchBounce: [0, 0.6, 0.05],
+  stretchMax: [0, 120, 1], stretchResistance: [0.25, 16, 0.05], stretchReach: [0.05, 1, 0.01], stretchFalloff: [1, 6, 0.5],
+  stretchRelease: [80, 800, 10], stretchBounce: [0, 0.6, 0.05], stretchThinning: [0, 1, 0.01],
 } as const;
 
 const hex = /^#[0-9a-f]{6}$/i;

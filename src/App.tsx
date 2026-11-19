@@ -41,8 +41,10 @@ export function App() {
   const [hint, setHint] = useState(false);
   const open = examples.find(e => e.id === openId) ?? null;
 
-  const close = useCallback(() => { play('close'); setOpenId(null); }, []);
-  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { play('open'); trigger.current = button; setIndex(0); setSettings(settingsFor(example)); setHint(!hintShown.current); hintShown.current = true; setOpenId(example.id); }, []);
+  // The backdrop stays clickable while the drawer animates out, so repeat closes must be no-ops (no second sound).
+  const isOpen = useRef(false);
+  const close = useCallback(() => { if (!isOpen.current) return; isOpen.current = false; play('close'); setOpenId(null); }, []);
+  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { isOpen.current = true; play('open'); trigger.current = button; setIndex(0); setSettings(settingsFor(example)); setHint(!hintShown.current); hintShown.current = true; setOpenId(example.id); }, []);
 
   return <MotionConfig reducedMotion="user">
     <main className="home" inert={!!open}>

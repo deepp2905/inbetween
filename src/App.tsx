@@ -19,7 +19,7 @@ function Logo() {
   function wave() {
     if (waving) return;
     setWaving(true);
-    timer.current = window.setTimeout(() => setWaving(false), 1800);
+    timer.current = window.setTimeout(() => setWaving(false), 1000);
   }
   return <div className="brand-group">
     <span className="brand logo" data-waving={waving} onClick={() => { play('save'); wave(); }}>

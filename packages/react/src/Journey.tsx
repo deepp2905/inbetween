@@ -100,6 +100,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const [hoveredTick, setHoveredTick] = useState<number | null>(null);
   const dragging = useRef(false);
   const selectedRef = useRef(initial);
+  const barRef = useRef(-1);
   const targetRef = useRef(initial);
   const externalChange = useRef(onIndexChange);
   const animation = useRef<AnimationPlaybackControls | null>(null);
@@ -123,11 +124,17 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       const progress = Math.max(0, Math.min(1, (value - direct.from) / (direct.to - direct.from)));
       previewWeights.set(revisions.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
     } else previewWeights.set(weightsAt(value));
+    // While dragging, tick on every bar the playhead snaps onto (it pairs with the per-bar detents).
+    const bar = Math.round(bound(value, count) / Math.max(1, count - 1) * divisions);
+    if (bar !== barRef.current) {
+      barRef.current = bar;
+      if (dragging.current && !playing && !hinting.current) cue('tick', { at: bar / divisions });
+    }
     const next = Math.round(bound(value, count));
     if (next !== selectedRef.current) {
       selectedRef.current = next;
-      // Tick on every version the user moves through (drag, keys, a tap's glide); stay quiet for autoplay and the hint.
-      if (!playing && !hinting.current) cue('tick', { at: next / Math.max(1, count - 1) });
+      // Otherwise tick once per version the user moves through (keys, a tap's glide); stay quiet for autoplay and the hint.
+      if (!dragging.current && !playing && !hinting.current) cue('tick', { at: next / Math.max(1, count - 1) });
       if (playing) {
         targetRef.current = next;
         externalChange.current?.(next);

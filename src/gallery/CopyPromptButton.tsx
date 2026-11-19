@@ -13,7 +13,7 @@ export function CopyPromptButton({ variant = 'solid' }: { variant?: 'solid' | 's
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function copy() {
-    try { await navigator.clipboard.writeText(prompt); play('copy'); setStatus('copied'); }
+    try { await navigator.clipboard.writeText(prompt); play('save'); setStatus('copied'); }
     catch { setStatus('failed'); }
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setStatus('idle'), 1800);

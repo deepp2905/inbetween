@@ -117,7 +117,7 @@ export const sounds = defineSounds({
   },
   copy: {
     label: 'Copy',
-    use: 'Copy prompt, command or values',
+    use: 'Copy command or values',
     layers: [
       { hz: 620, to: 880, glide: 22, ms: 60, gain: 0.03, wave: 'sine', cut: 2600, atk: 2, role: 'bubble' },
       { hz: 880, to: 1240, glide: 22, ms: 80, gain: 0.028, wave: 'sine', cut: 3000, atk: 2, at: 75, role: 'bubble' },
@@ -133,7 +133,7 @@ export const sounds = defineSounds({
   },
   save: {
     label: 'Save',
-    use: 'Save a preset',
+    use: 'Copy prompt',
     layers: [
       { hz: 200, ms: 50, gain: 0.02, wave: 'sine', cut: 700, atk: 2 },
       { hz: 520, to: 780, glide: 30, ms: 80, gain: 0.03, wave: 'sine', cut: 2400, atk: 2, role: 'bubble' },

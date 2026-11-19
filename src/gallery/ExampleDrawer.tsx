@@ -4,7 +4,7 @@ import { IconAdjustmentsHorizontal, IconArrowUpRight, IconX } from '@tabler/icon
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
 import type { Example } from './examples';
-import { playCue } from '../sound';
+import { play, playCue } from '../sound';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const PANEL_EASE = [0.23, 1, 0.32, 1] as const;
@@ -70,8 +70,8 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
     return () => window.removeEventListener('keydown', onKey);
   }, [panelOpen, onClose]);
 
-  function closePanel() { setPanelOpen(false); toggle.current?.focus(); }
-  function openPanel() { setPanelOpen(true); }
+  function closePanel() { play('notch'); setPanelOpen(false); toggle.current?.focus(); }
+  function openPanel() { play('notch'); setPanelOpen(true); }
   const tweakToggle = <button ref={toggle} type="button" className="tweak-toggle" aria-label={panelOpen ? 'Collapse tweak panel' : 'Open tweak panel'} aria-expanded={panelOpen} onClick={() => panelOpen ? closePanel() : openPanel()} title="Tweak"><IconAdjustmentsHorizontal size={18} /></button>;
 
   return <>

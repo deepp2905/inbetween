@@ -338,7 +338,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
         <div className="ib-transport-pill">
           <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
             interruptHint();
-            cue(playing ? 'toggleOff' : 'toggleOn');
+            cue('notch');
             if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
             else { if (selected >= count - 1) seek(0, true); setPlaying(true); }
           }}>

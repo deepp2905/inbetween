@@ -71,7 +71,7 @@ export const sounds = defineSounds({
   },
   toggleOn: {
     label: 'Toggle on',
-    use: 'Play, checkbox on',
+    use: 'Turn sound on',
     layers: [
       { hz: 240, to: 180, glide: 20, ms: 55, gain: 0.045, wave: 'sine', cut: 1000, atk: 2 },
       { hz: 700, to: 1050, glide: 30, ms: 70, gain: 0.024, wave: 'sine', cut: 2600, atk: 3, at: 22, role: 'bubble' },
@@ -79,7 +79,7 @@ export const sounds = defineSounds({
   },
   toggleOff: {
     label: 'Toggle off',
-    use: 'Pause, checkbox off',
+    use: 'Turn sound off',
     layers: [
       { hz: 240, to: 170, glide: 20, ms: 55, gain: 0.045, wave: 'sine', cut: 1000, atk: 2 },
       { hz: 820, to: 560, glide: 30, ms: 70, gain: 0.02, wave: 'sine', cut: 2000, atk: 3, at: 22, role: 'bubble' },
@@ -87,7 +87,7 @@ export const sounds = defineSounds({
   },
   open: {
     label: 'Open',
-    use: 'Drawer or tweak panel opens',
+    use: 'Drawer opens',
     layers: [
       { hz: 200, ms: 40, gain: 0.025, wave: 'sine', cut: 700, atk: 2 },
       { hz: 380, to: 760, glide: 90, ms: 150, gain: 0.04, wave: 'sine', cut: 2400, atk: 6, role: 'bubble' },
@@ -96,7 +96,7 @@ export const sounds = defineSounds({
   },
   close: {
     label: 'Close',
-    use: 'Drawer or tweak panel closes',
+    use: 'Drawer closes',
     layers: [
       { hz: 700, to: 360, glide: 90, ms: 140, gain: 0.035, wave: 'sine', cut: 2000, atk: 5, role: 'bubble' },
       { hz: 190, to: 150, ms: 60, gain: 0.03, wave: 'sine', cut: 700, atk: 2, at: 70 },
@@ -112,7 +112,7 @@ export const sounds = defineSounds({
   },
   notch: {
     label: 'Notch',
-    use: 'Playback speed',
+    use: 'Speed, play/pause, tweak toggle',
     layers: [
       { hz: 1300, to: 1500, glide: 10, ms: 22, gain: 0.014, wave: 'sine', cut: 3200, atk: 1 },
       { hz: 4000, ms: 6, gain: 0.002, noise: 'bandpass', q: 5, atk: 0.5 },

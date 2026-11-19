@@ -13,7 +13,7 @@ export interface Revision<T = unknown> {
 }
 
 /** Interaction moments a host can attach sound (or haptics) to. */
-export type SoundCue = 'tick' | 'toggleOn' | 'toggleOff' | 'notch';
+export type SoundCue = 'tick' | 'notch';
 /** `at` is a 0–1 position: the version for `tick`, the speed for `notch`. */
 export type SoundHandler = (cue: SoundCue, detail?: { at?: number }) => void;
 

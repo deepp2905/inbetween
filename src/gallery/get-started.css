@@ -31,3 +31,5 @@
 @media(max-width:369px){.site-footer .site-footer-playground{display:none}}
 @media(max-width:520px){.get-started-actions{flex-direction:column}.get-started-command{flex:none;width:100%}.get-started-content .copy-prompt{width:100%}}
 @media(prefers-reduced-motion:reduce){.get-started-copy{transition:none}.get-started-copy:active{scale:1}}
+/* Feedback link is desktop-only. */
+@media(max-width:767px){.site-footer .site-footer-feedback{display:none}}

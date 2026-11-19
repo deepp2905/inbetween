@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/playground", "destination": "/index.html" }
+    { "source": "/playground", "destination": "/index.html" },
+    { "source": "/feedback", "destination": "/index.html" }
   ]
 }

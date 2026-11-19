@@ -5,8 +5,10 @@ import './app.css';
 
 // Hidden sound playground at /playground; loaded on demand so the homepage bundle is unchanged.
 const Playground = lazy(() => import('./playground/Playground').then(m => ({ default: m.Playground })));
-const isPlayground = window.location.pathname.replace(/\/+$/, '') === '/playground';
+const Feedback = lazy(() => import('./feedback/Feedback').then(m => ({ default: m.Feedback })));
+const path = window.location.pathname.replace(/\/+$/, '');
+const page = path === '/playground' ? <Playground /> : path === '/feedback' ? <Feedback /> : null;
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>
-  {isPlayground ? <Suspense fallback={null}><Playground /></Suspense> : <App />}
+  {page ? <Suspense fallback={null}>{page}</Suspense> : <App />}
 </React.StrictMode>);

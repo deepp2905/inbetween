@@ -222,7 +222,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (stretch.get() !== 0) animate(stretch, 0, { type: 'spring', duration: settings.stretchRelease / 1000, bounce: settings.stretchBounce });
     if (!dragging.current) return;
     dragging.current = false;
-    cue('release');
     setScrubbing(false);
     seek(Math.round(bound(position.get(), count)));
   }
@@ -269,7 +268,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const rect = tickTrack.current?.getBoundingClientRect();
     if (rect) setGrabbing(Math.abs(event.clientX - (rect.left + bound(ruler.get(), count) / Math.max(1, count - 1) * rect.width + stretch.get())) <= 12);
     event.currentTarget.setPointerCapture(event.pointerId);
-    cue('grab');
   }
   function pointerUp(event: PointerEvent<HTMLInputElement>) {
     const active = gesture.current;
@@ -277,7 +275,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     gesture.current = null;
     setGrabbing(false);
     if (active.moved) finish();
-    else { cue('release'); seek(Math.round(pointerTick(event.clientX) * Math.max(0, count - 1) / divisions), false, true, true); }
+    else { seek(Math.round(pointerTick(event.clientX) * Math.max(0, count - 1) / divisions), false, true, true); }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (event.pointerType !== 'mouse') setHoveredTick(null);
   }

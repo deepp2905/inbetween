@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { IconArrowLeft, IconCheck, IconCopy, IconRotate2, IconVolume, IconVolumeOff } from '@tabler/icons-react';
+import { IconArrowLeft, IconCheck, IconCopy, IconRotate2 } from '@tabler/icons-react';
 import { NumericControl } from '../../packages/react/src/TweakPanel';
 import '../../packages/react/src/styles.css';
 import { defaultCharacter, defaultPitch, play, soundNames, sounds, soundSettings, type Character } from '../sound';
@@ -27,7 +27,6 @@ function EndsControl({ label, unit, bounds, value, change, ends }: { label: stri
 
 /** Hidden page at /playground for auditioning the sound set. */
 export function Playground() {
-  const enabled = useSetting(soundSettings.isEnabled);
   const pitch = useSetting(soundSettings.getPitch);
   const character = useSetting(soundSettings.getCharacter);
   const edited = pitch !== defaultPitch || CHARACTER.some(({ key }) => character[key] !== defaultCharacter[key]);
@@ -55,10 +54,6 @@ export function Playground() {
   return <main className="pg">
     <header className="pg-header">
       <a className="pg-back" href="/"><IconArrowLeft size={16} stroke={1.75} aria-hidden="true" />Back to home</a>
-      <button type="button" className="pg-mute" aria-pressed={!enabled} onClick={() => soundSettings.setEnabled(!enabled)}>
-        {enabled ? <IconVolume size={16} stroke={1.75} aria-hidden="true" /> : <IconVolumeOff size={16} stroke={1.75} aria-hidden="true" />}
-        {enabled ? 'Sound on' : 'Sound off'}
-      </button>
     </header>
 
     <div className="pg-intro">

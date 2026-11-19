@@ -1,9 +1,6 @@
 .pg{max-width:760px;margin-inline:auto;padding:var(--ib-space-6) var(--ib-space-6) var(--ib-space-16)}
 .pg-header{display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-4);min-height:44px;margin-bottom:var(--ib-space-12)}
 .pg-back{display:inline-flex;align-items:center;gap:6px;color:#737373;font-size:14px;text-decoration:none;border-radius:var(--ib-radius-small);transition:color 150ms ease}
-.pg-mute{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 var(--ib-space-4) 0 14px;border:0;border-radius:var(--ib-radius-pill);background:#f4f4f4;color:#222;font-size:13px;font-weight:500;cursor:pointer;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
-.pg-mute[aria-pressed=true]{color:#8a8a8a}
-.pg-mute:active{scale:.97}
 
 .pg-intro{margin-bottom:var(--ib-space-8)}
 .pg-intro h1{margin:0 0 var(--ib-space-2);color:#222;font-size:28px;font-weight:600;letter-spacing:-.6px;line-height:1.2}
@@ -30,9 +27,8 @@
 .pg-sound-name{font-size:15px;font-weight:550;letter-spacing:-.2px}
 .pg-sound-use{color:#8a8a8a;font-size:12.5px;line-height:1.35}
 
-.pg-back:focus-visible,.pg-mute:focus-visible,.pg-sound:focus-visible{outline:2px solid #222;outline-offset:2px}
+.pg-back:focus-visible,.pg-sound:focus-visible{outline:2px solid #222;outline-offset:2px}
 
-@media(hover:hover) and (pointer:fine){.pg-back:hover{color:#222}.pg-mute:hover{background:#ebebeb}.pg-sound:hover{background:#f0f0f0}}
+@media(hover:hover) and (pointer:fine){.pg-back:hover{color:#222}.pg-sound:hover{background:#f0f0f0}}
 @media(max-width:560px){.pg{padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-12)}.pg-header{margin-bottom:var(--ib-space-8)}.pg-controls{grid-template-columns:1fr;padding:var(--ib-space-4)}.pg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(pointer:coarse){.pg-mute{height:44px}}
-@media(prefers-reduced-motion:reduce){.pg-sound,.pg-mute{transition:background-color 150ms ease}.pg-sound:active,.pg-mute:active{scale:1}}
+@media(prefers-reduced-motion:reduce){.pg-sound{transition:background-color 150ms ease}.pg-sound:active{scale:1}}

@@ -36,6 +36,25 @@ export type Voice = readonly Layer[];
 
 const defineSounds = <K extends string>(map: Record<K, { label: string; use: string; layers: Voice }>) => map;
 
+/** Same voice, shifted: `pitch` scales every frequency (and filter, to keep the timbre), `speed` < 1 shortens every timing. */
+const retune = (voice: Voice, pitch: number, speed: number, gain = 1): Voice => voice.map(layer => ({
+  ...layer,
+  hz: layer.hz * pitch,
+  to: layer.to && layer.to * pitch,
+  cut: layer.cut && layer.cut * pitch,
+  ms: layer.ms * speed,
+  glide: layer.glide && layer.glide * speed,
+  atk: layer.atk && layer.atk * speed,
+  at: layer.at && layer.at * speed,
+  gain: layer.gain * gain,
+}));
+
+const OPEN: Voice = [
+  { hz: 200, ms: 40, gain: 0.025, wave: 'sine', cut: 700, atk: 2 },
+  { hz: 380, to: 760, glide: 90, ms: 150, gain: 0.04, wave: 'sine', cut: 2400, atk: 6, role: 'bubble' },
+  { hz: 760, to: 1140, glide: 60, ms: 110, gain: 0.012, wave: 'sine', cut: 3000, atk: 8, at: 60, role: 'bubble' },
+];
+
 export const sounds = defineSounds({
   grab: {
     label: 'Grab',
@@ -88,19 +107,13 @@ export const sounds = defineSounds({
   open: {
     label: 'Open',
     use: 'Drawer opens',
-    layers: [
-      { hz: 200, ms: 40, gain: 0.025, wave: 'sine', cut: 700, atk: 2 },
-      { hz: 380, to: 760, glide: 90, ms: 150, gain: 0.04, wave: 'sine', cut: 2400, atk: 6, role: 'bubble' },
-      { hz: 760, to: 1140, glide: 60, ms: 110, gain: 0.012, wave: 'sine', cut: 3000, atk: 8, at: 60, role: 'bubble' },
-    ],
+    layers: OPEN,
   },
   close: {
     label: 'Close',
     use: 'Drawer closes',
-    layers: [
-      { hz: 700, to: 360, glide: 90, ms: 140, gain: 0.035, wave: 'sine', cut: 2000, atk: 5, role: 'bubble' },
-      { hz: 190, to: 150, ms: 60, gain: 0.03, wave: 'sine', cut: 700, atk: 2, at: 70 },
-    ],
+    // The open bubble again, a third higher, 30% quicker and a touch quieter: a light pop rather than a drop.
+    layers: retune(OPEN, 1.25, 0.7, 0.85),
   },
   copy: {
     label: 'Copy',

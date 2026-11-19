@@ -315,6 +315,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   const timelineKeys: SettingKey[] = ['timelineWidth', 'showLabels', 'barColor', 'playheadColor'];
   const layoutKeys: SettingKey[] = ['previewHeight', 'scale'];
   const stretchKeys: SettingKey[] = ['stretchMax', 'stretchResistance', 'stretchReach', 'stretchFalloff', 'stretchRelease', 'stretchBounce', 'stretchThinning'];
+  const detentKeys: SettingKey[] = ['detentStrength'];
   function control(key: NumericKey, label: string, unit = '') {
     return <NumericControl name={key} label={label} unit={unit} value={settings[key]} change={value => update(key, value)} />;
   }
@@ -338,6 +339,9 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     </Section>
     <Section title="Rubber band" {...section('Rubber band')} copy={() => copyGroup(stretchKeys)} reset={() => reset(stretchKeys)}>
       {control('stretchMax', 'Max stretch', 'px')}{control('stretchResistance', 'Resistance')}{control('stretchReach', 'Reach', '%')}{control('stretchFalloff', 'Edge bias')}{control('stretchThinning', 'Thinning', '%')}{control('stretchRelease', 'Release', 'ms')}{control('stretchBounce', 'Release bounce', '%')}
+    </Section>
+    <Section title="Detents" {...section('Detents')} copy={() => copyGroup(detentKeys)} reset={() => reset(detentKeys)}>
+      {control('detentStrength', 'Strength', '%')}
     </Section>
     <Section title="Layout" {...section('Layout')} copy={() => copyGroup(layoutKeys)} reset={() => reset(layoutKeys)}>{control('previewHeight', 'Preview height', 'px')}{control('scale', 'Component scale', '%')}</Section>
     <Section title="Presets" {...section('Presets')}><div className="ib-preset-fields">

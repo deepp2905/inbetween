@@ -34,6 +34,14 @@ const stretchAt = (stretch: number, t: number, { reach, falloff }: StretchShape)
 const thinningAt = (stretch: number, t: number, band: StretchShape) =>
   band.max <= 0 ? 1 : 1 - band.thinning * Math.min(1, Math.abs(stretchAt(stretch, t, band)) / band.max);
 
+/** Detents: the drag catches on each version and slips quickly between them, like a notched knob. The curve is flat at whole
+ *  versions and steepest halfway, so it stays continuous (no jumps) and the ends stay put. `strength` 0 is a plain 1:1 drag. */
+const detent = (value: number, strength: number) => {
+  if (strength <= 0) return value;
+  const n = Math.floor(value), f = value - n;
+  return n + f - (strength / (2 * Math.PI)) * Math.sin(2 * Math.PI * f);
+};
+
 interface SwellShape { rest: number; spread: number; strength: number }
 
 /** A bar's height as a fraction of the max: the swell around the playhead, times any rubber-band thinning. */
@@ -250,7 +258,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (active.moved) {
       dragging.current = true;
       setScrubbing(true);
-      scrubTo(value);
+      scrubTo(reducedMotion ? value : detent(value, settings.detentStrength));
       const pulled = reducedMotion ? 0 : rubberBand(pointerOvershoot(event.clientX), settings.stretchMax, settings.stretchResistance);
       stretch.set(pulled);
     }

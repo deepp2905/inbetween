@@ -73,6 +73,8 @@ export interface JourneySettings {
   stretchBounce: number;
   /** How much shorter a bar gets when it has moved the full max stretch, 0 to 1. Bars that move less thin less. */
   stretchThinning: number;
+  /** Detents: how strongly the playhead catches on each version while dragging, 0 (smooth) to 0.95 (very sticky). */
+  detentStrength: number;
 }
 
 export interface RevisionRenderContext<T> {

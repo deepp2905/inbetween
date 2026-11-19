@@ -13,8 +13,8 @@ export interface Revision<T = unknown> {
 }
 
 /** Interaction moments a host can attach sound (or haptics) to. */
-export type SoundCue = 'grab' | 'tick' | 'release' | 'overshoot' | 'toggleOn' | 'toggleOff' | 'open' | 'close' | 'copy' | 'notch' | 'save' | 'delete';
-/** `at` is a 0–1 position where one makes sense: the version for `tick`, the slider value for `notch`. */
+export type SoundCue = 'grab' | 'tick' | 'release' | 'toggleOn' | 'toggleOff';
+/** `at` is the 0–1 position of the version for `tick`. */
 export type SoundHandler = (cue: SoundCue, detail?: { at?: number }) => void;
 
 export interface JourneyProps<T> {

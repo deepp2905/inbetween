@@ -4,7 +4,7 @@ import { IconAdjustmentsHorizontal, IconArrowUpRight, IconX } from '@tabler/icon
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
 import type { Example } from './examples';
-import { play, playCue } from '../sound';
+import { playCue } from '../sound';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const PANEL_EASE = [0.23, 1, 0.32, 1] as const;
@@ -70,8 +70,8 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
     return () => window.removeEventListener('keydown', onKey);
   }, [panelOpen, onClose]);
 
-  function closePanel() { play('close'); setPanelOpen(false); toggle.current?.focus(); }
-  function openPanel() { play('open'); setPanelOpen(true); }
+  function closePanel() { setPanelOpen(false); toggle.current?.focus(); }
+  function openPanel() { setPanelOpen(true); }
   const tweakToggle = <button ref={toggle} type="button" className="tweak-toggle" aria-label={panelOpen ? 'Collapse tweak panel' : 'Open tweak panel'} aria-expanded={panelOpen} onClick={() => panelOpen ? closePanel() : openPanel()} title="Tweak"><IconAdjustmentsHorizontal size={18} /></button>;
 
   return <>
@@ -110,7 +110,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
             animate={{ opacity: 1, x: 0 }}
             exit={{ ...(reduced ? { opacity: 0 } : { opacity: 0, x: 24 }), transition: { duration: 0.15, ease: PANEL_EASE } }}
             transition={{ duration: reduced ? 0.15 : 0.3, ease: PANEL_EASE }}>
-            <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} onSound={playCue} />
+            <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
           </motion.div>}
         </AnimatePresence>
       </div>

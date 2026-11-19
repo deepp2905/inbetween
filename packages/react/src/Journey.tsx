@@ -97,7 +97,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const hinting = useRef(false);
   const hintEnd = useRef(onHintEnd);
   const soundHandler = useRef(onSound);
-  const overshooting = useRef(false);
   externalChange.current = onIndexChange;
   hintEnd.current = onHintEnd;
   soundHandler.current = onSound;
@@ -221,7 +220,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     // Let go fast: a short spring with no bounce, so the edge never reads as springy.
     setGrabbing(false);
     if (stretch.get() !== 0) animate(stretch, 0, { type: 'spring', duration: settings.stretchRelease / 1000, bounce: settings.stretchBounce });
-    overshooting.current = false;
     if (!dragging.current) return;
     dragging.current = false;
     cue('release');
@@ -255,8 +253,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       setScrubbing(true);
       scrubTo(value);
       const pulled = reducedMotion ? 0 : rubberBand(pointerOvershoot(event.clientX), settings.stretchMax, settings.stretchResistance);
-      if (pulled !== 0 && !overshooting.current) cue('overshoot');
-      overshooting.current = pulled !== 0;
       stretch.set(pulled);
     }
   }
@@ -299,7 +295,6 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const current = SPEEDS.findIndex(option => option.rate === speed);
     const next = (current + step + SPEEDS.length) % SPEEDS.length;
     setSpeed(SPEEDS[next].rate);
-    cue('notch', { at: next / Math.max(1, SPEEDS.length - 1) });
     event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
   }
 
@@ -359,7 +354,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
             <span className="ib-speed-indicator" aria-hidden="true" />
             {SPEEDS.map(option => {
               const active = option.rate === speed;
-              return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => { if (!active) cue('notch', { at: SPEEDS.indexOf(option) / Math.max(1, SPEEDS.length - 1) }); setSpeed(option.rate); }}>
+              return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => setSpeed(option.rate)}>
                 <span className="ib-speed-label">{option.label}</span>
               </button>;
             })}

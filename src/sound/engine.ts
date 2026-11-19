@@ -26,7 +26,7 @@ let volume = 1;
 export const defaultPitch = 0.5;
 let pitch = defaultPitch;
 
-/** Global character controls; every value is a multiplier where 1 leaves the sounds as designed. */
+/** Global character controls; every value is a multiplier where 1 leaves the sounds as designed. Length defaults to 0.5 (tuned by ear in /playground). */
 export type Character = {
   /** Attack time: low = crisp click, high = cushioned press. */
   softness: number;
@@ -39,7 +39,7 @@ export type Character = {
   /** Durations, glides and offsets: low = short and tight, high = long and relaxed. */
   length: number;
 };
-export const defaultCharacter: Readonly<Character> = { softness: 1, brightness: 1, bubble: 1, texture: 1, length: 1 };
+export const defaultCharacter: Readonly<Character> = { softness: 1, brightness: 1, bubble: 1, texture: 1, length: 0.5 };
 let character: Readonly<Character> = defaultCharacter;
 const lastPlayed = new Map<string, number>();
 const listeners = new Set<() => void>();

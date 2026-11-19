@@ -115,7 +115,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const next = Math.round(bound(value, count));
     if (next !== selectedRef.current) {
       selectedRef.current = next;
-      // Tick on every version the user moves through (drag, keys, a tap's glide); stay quiet for autoplay. The hint ticks from its own animation.
+      // Tick on every version the user moves through (drag, keys, a tap's glide); stay quiet for autoplay and the hint.
       if (!playing && !hinting.current) cue('tick', { at: next / Math.max(1, count - 1) });
       if (playing) {
         targetRef.current = next;
@@ -156,16 +156,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (reducedMotion || to === from) { hintEnd.current?.(); return; }
     // The hint moves only the ruler: the preview, selected index and app state stay on `from`.
     hinting.current = true;
-    // Tick as the hint's ruler passes each version, there and back, so the demo sounds like a real scrub.
-    let passed = from;
     animation.current = animate(ruler, [from, to, from], {
       duration: HINT_LEG_MS * 2 / 1000, times: [0, 0.5, 1], ease: [HINT_EASE, HINT_EASE],
-      onUpdate: value => {
-        const at = Math.round(value);
-        if (at === passed || !hinting.current) return;
-        passed = at;
-        cue('tick', { at: at / Math.max(1, count - 1) });
-      },
       onComplete: () => { hinting.current = false; ruler.set(position.get()); hintEnd.current?.(); },
     });
   }, [hint]); // eslint-disable-line react-hooks/exhaustive-deps -- run once when the hint is requested

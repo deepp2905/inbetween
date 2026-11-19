@@ -12,11 +12,15 @@ export function CopyPromptButton({ variant = 'solid' }: { variant?: 'solid' | 's
   const timer = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // Only a click in the default state copies and plays the sound; repeat clicks are ignored until the button is back to idle.
+  const busy = useRef(false);
+
   async function copy() {
+    if (busy.current) return;
+    busy.current = true;
     try { await navigator.clipboard.writeText(prompt); play('save'); setStatus('copied'); }
     catch { setStatus('failed'); }
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setStatus('idle'), 1800);
+    timer.current = window.setTimeout(() => { busy.current = false; setStatus('idle'); }, 1800);
   }
 
   // Label and icon are one unit: the whole old state blurs out as the whole new one blurs in, centred in the same cell.

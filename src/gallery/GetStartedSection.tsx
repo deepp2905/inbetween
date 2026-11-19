@@ -12,8 +12,12 @@ export function GetStartedSection() {
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timeout.current), []);
 
+  // Only a click in the default state copies and plays the sound; repeat clicks are ignored until the icon is back to idle.
+  const busy = useRef(false);
+
   async function copyCommand() {
-    clearTimeout(timeout.current);
+    if (busy.current) return;
+    busy.current = true;
     try {
       await navigator.clipboard.writeText(INSTALL_COMMAND);
       play('copy');
@@ -21,7 +25,7 @@ export function GetStartedSection() {
     } catch {
       setCopyStatus('failed');
     }
-    timeout.current = setTimeout(() => setCopyStatus('idle'), 2400);
+    timeout.current = setTimeout(() => { busy.current = false; setCopyStatus('idle'); }, 2400);
   }
 
   return <section className="get-started-section" aria-labelledby="get-started-title">

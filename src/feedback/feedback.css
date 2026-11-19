@@ -1,12 +1,33 @@
-.fb{max-width:960px;margin-inline:auto;padding:clamp(96px,22vh,220px) var(--ib-space-6,24px) var(--ib-space-12,96px)}
-.fb-question{display:block;margin-bottom:var(--ib-space-4,16px);color:#222;font-size:15px;line-height:24px}
-.fb-input{display:block;font:inherit;width:100%;padding:0;margin:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;color:#303030;font-size:clamp(36px,6vw,64px);font-weight:450;letter-spacing:-.035em;line-height:1.15;caret-color:#303030}
+.fb{--fb-ease:cubic-bezier(.23,1,.32,1);max-width:960px;margin-inline:auto;padding:clamp(96px,22vh,220px) var(--ib-space-6,24px) var(--ib-space-12,96px)}
+.fb-question{display:block;margin-bottom:var(--ib-space-4,16px);color:#222;font-size:19px;line-height:28px;transition:color 300ms var(--fb-ease)}
+/* Once typing starts, the question steps back so the answer leads. */
+.fb:has(.fb-input:not(:placeholder-shown)) .fb-question{color:#a3a3a3}
+
+/* The field and the thanks share one grid cell, so the thanks lands exactly where the text was. */
+.fb-stage{display:grid}
+.fb-stage>*{grid-area:1/1}
+/* Desktop: a narrower measure; phones keep the full width. */
+@media(min-width:768px){.fb-stage{max-width:640px}}
+
+.fb-input,.fb-thanks{font:inherit;font-size:clamp(36px,6vw,64px);font-weight:450;letter-spacing:-.035em;line-height:1.15}
+.fb-input{display:block;width:100%;padding:0;margin:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;color:#303030;caret-color:#303030;transition:opacity 260ms var(--fb-ease),filter 260ms var(--fb-ease),transform 260ms var(--fb-ease)}
 .fb-input::placeholder{color:#c4c4c4;opacity:1}
+.fb-thanks{margin:0;color:#303030;pointer-events:none;opacity:0;filter:blur(6px);transform:translateY(6px);transition:opacity 200ms var(--fb-ease),filter 200ms var(--fb-ease),transform 200ms var(--fb-ease)}
+
+/* Typed text lifts and blurs away; the thanks rises into its place a beat later. */
+.fb-stage[data-state=thanks] .fb-input{opacity:0;filter:blur(6px);transform:translateY(-6px);transition-duration:200ms}
+.fb-stage[data-state=thanks] .fb-thanks{opacity:1;filter:none;transform:none;transition-duration:300ms;transition-delay:120ms}
+
 .fb-actions{display:flex;align-items:center;gap:var(--ib-space-4,16px);min-height:52px;margin-top:var(--ib-space-8,32px)}
-.fb-send{height:52px;padding:0 28px;border:0;border-radius:var(--ib-radius-pill,999px);background:#222;color:#fff;font-size:17px;font-weight:500;cursor:pointer;animation:fb-in 200ms var(--ib-ease-out,ease-out) both;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out,ease-out)}
+.fb-send{width:140px;height:52px;padding:0;border:0;border-radius:var(--ib-radius-pill,999px);background:#222;color:#fff;font-size:17px;font-weight:500;cursor:pointer;animation:fb-in 200ms var(--fb-ease) both;transition:background-color 150ms ease,scale 150ms var(--fb-ease)}
 .fb-send:active{scale:.97}
 .fb-send:disabled{background:#8a8a8a;cursor:default}
 .fb-send:focus-visible{outline:2px solid #222;outline-offset:2px}
-.fb-note{margin:0;color:#8a8a8a;font-size:15px;animation:fb-in 200ms var(--ib-ease-out,ease-out) both}
+.fb-note{margin:0;color:#8a8a8a;font-size:15px;animation:fb-in 200ms var(--fb-ease) both}
+.fb-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @keyframes fb-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.fb-send,.fb-note{animation:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .fb-send,.fb-note{animation:none}
+  .fb-input,.fb-thanks,.fb-stage[data-state=thanks] .fb-input,.fb-stage[data-state=thanks] .fb-thanks{filter:none;transform:none}
+}

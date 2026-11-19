@@ -74,7 +74,7 @@ function PresetsCard({ values }: { values: SoundValues }) {
       <button type="submit">Save</button>
     </form>
     <PresetMenu presets={presets} selectedId={selectedId} settings={values} same={sameValues}
-      onApply={preset => { loadValues(preset.settings); setSelectedId(preset.id); announce(`Loaded ${preset.name}. Apply to site to use it everywhere`); }}
+      onApply={preset => { loadValues(preset.settings); setSelectedId(preset.id); }}
       onDelete={id => { const gone = presets.find(p => p.id === id); if (soundPresets.remove(id)) { play('delete'); if (id === selectedId) setSelectedId(''); announce(`Deleted ${gone?.name ?? 'preset'}`); } }} />
     <footer className="pg-presets-footer">
       <p className="pg-live"><span className="pg-live-dot" data-pending={!applied} aria-hidden="true" />{applied ? 'Live on site:' : 'On site now:'}<span className="pg-live-name">{livePreset ? livePreset.name : 'Custom'}</span></p>

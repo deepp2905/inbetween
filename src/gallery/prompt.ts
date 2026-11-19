@@ -8,7 +8,7 @@ inbetween is a small React library that turns a component's design history into 
 Status: this is a mock for now. inbetween is coming soon as an npm package and is not published yet, so the command below will not install anything today. Build against the API described here, and swap in the real package when it ships.
 
 \`\`\`
-npm install inbetween
+npm install @inbetween/react
 \`\`\`
 
 ## Task

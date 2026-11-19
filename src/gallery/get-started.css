@@ -9,6 +9,9 @@
 .get-started-command{display:flex;align-items:center;flex:1;min-width:0;height:44px;gap:8px;padding:0 4px 0 20px;border-radius:var(--ib-radius-pill);background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / .06),0 2px 4px rgb(0 0 0 / .02);text-align:left}
 .get-started-command code{flex:1;min-width:0;font-family:'IBM Plex Mono',Consolas,monospace;font-size:14px;line-height:1.6;color:#333;white-space:nowrap}
 .get-started-shell{margin-right:14px;color:#aaa;user-select:none}
+.get-started-command .tok-bin{color:#7c3aed}
+.get-started-command .tok-cmd{color:#555}
+.get-started-command .tok-pkg{color:#0f7b5f}
 .get-started-copy{position:relative;display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:transparent;color:#777;cursor:pointer;transition:background-color 120ms ease,scale 150ms var(--ib-ease-out)}
 .get-started-copy::after{content:'';position:absolute;inset:-4px}
 .get-started-copy:active{scale:.96;background:#ececec}

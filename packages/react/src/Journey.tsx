@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { animate, AnimatePresence, motion, MotionConfig, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
+import { animate, AnimatePresence, cubicBezier, motion, MotionConfig, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettingsFor, PHONE_QUERY, sanitizeSettings } from './settings';
@@ -24,6 +24,9 @@ const TICK_SLOW_BELOW = 8;
 /** Ambient loop (`loop`): one pass across the whole timeline, then a quick ease-in-out rewind. */
 const LOOP_FORWARD_MS = 4700;
 const LOOP_REWIND_MS = 400;
+/** Pausing glides the loop to a stop (~0.5s) and resuming eases it back up (~0.8s): exponential time constants. */
+const LOOP_SLOW_TAU_MS = 160;
+const LOOP_SPEED_UP_TAU_MS = 260;
 /** Hover scrub: arriving on the timeline, the playhead eases to the cursor over this long instead of snapping. */
 const HOVER_CATCH_MS = 200;
 const HINT_LEG_MS = 800;
@@ -271,25 +274,45 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     document.addEventListener('visibilitychange', change);
     return () => document.removeEventListener('visibilitychange', change);
   }, [loop]);
-  // Ambient loop: forward across the whole timeline, a quick rewind, repeat. Pauses while hovered, dragged,
-  // off screen or in a hidden tab, and resumes from wherever the playhead was left.
+  // Ambient loop: forward across the whole timeline, a quick rewind, repeat. It runs on its own frame clock with a
+  // speed that eases, so `paused` glides it to a stop and back up to speed instead of cutting in and out. Dragging,
+  // hover scrub, off screen or a hidden tab stop it outright; it always resumes from wherever the playhead was left.
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const loopSpeed = useRef(0);
   useEffect(() => {
-    if (!loopActive || paused || hovering || scrubbing || grabbing || playing || reducedMotion || !inView || !pageVisible || count < 2) return;
-    let stopped = false;
-    let pass: AnimationPlaybackControls | undefined;
+    if (!loopActive || hovering || scrubbing || grabbing || playing || reducedMotion || !inView || !pageVisible || count < 2) return;
     looping.current = true;
     directPreview.current = null;
     const last = count - 1;
-    const next = () => {
-      if (stopped) return;
-      const from = position.get();
-      pass = from >= last - 0.001
-        ? animate(position, 0, { duration: Math.max(0.1, from / last) * LOOP_REWIND_MS / 1000, ease: HINT_EASE, onComplete: next })
-        : animate(position, last, { duration: Math.max(0.2, (last - from) / last) * LOOP_FORWARD_MS / 1000, ease: 'linear', onComplete: next });
-    };
-    next();
-    return () => { stopped = true; looping.current = false; pass?.stop(); };
-  }, [loopActive, paused, hovering, scrubbing, grabbing, playing, reducedMotion, inView, pageVisible, count, position]);
+    const rewindEase = cubicBezier(...HINT_EASE);
+    let rewind: { from: number; t: number } | null = position.get() >= last - 0.001 ? { from: position.get(), t: 0 } : null;
+    let previous = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      const dt = Math.min(64, now - previous);
+      previous = now;
+      // Ease the speed toward 0 (paused) or 1 (running): exponential, so it glides rather than ramps.
+      const target = pausedRef.current ? 0 : 1;
+      const tau = target === 0 ? LOOP_SLOW_TAU_MS : LOOP_SPEED_UP_TAU_MS;
+      loopSpeed.current += (target - loopSpeed.current) * (1 - Math.exp(-dt / tau));
+      if (Math.abs(target - loopSpeed.current) < 0.002) loopSpeed.current = target;
+      const speed = loopSpeed.current;
+      // Leave a running settle animation (after a drag) alone, and don't touch the value at rest.
+      if (speed > 0 && !position.isAnimating()) {
+        if (rewind) {
+          rewind.t = Math.min(1, rewind.t + speed * dt / (Math.max(0.1, rewind.from / last) * LOOP_REWIND_MS));
+          position.set(rewind.from * (1 - rewindEase(rewind.t)));
+          if (rewind.t >= 1) rewind = null;
+        } else {
+          const next = Math.min(last, position.get() + speed * dt * last / LOOP_FORWARD_MS);
+          position.set(next);
+          if (next >= last) rewind = { from: last, t: 0 };
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    });
+    return () => { cancelAnimationFrame(frame); looping.current = false; };
+  }, [loopActive, hovering, scrubbing, grabbing, playing, reducedMotion, inView, pageVisible, count, position]);
 
   function scrub(event: ChangeEvent<HTMLInputElement>) {
     scrubTo(Number(event.currentTarget.value));

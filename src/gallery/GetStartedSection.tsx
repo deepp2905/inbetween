@@ -30,7 +30,7 @@ export function GetStartedSection() {
 
   return <section className="get-started-section" aria-labelledby="get-started-title">
     <div className="get-started-intro">
-      <h2 id="get-started-title">For designers, developers and technologists</h2>
+      <h2 id="get-started-title">For designers, developers and technologists <span className="get-started-chip">Coming soon</span></h2>
       <p>Show the thinking behind the finished thing. Bring a timeline into your project, or give your coding agent a prompt to get started.</p>
     </div>
     <div className="get-started-card">

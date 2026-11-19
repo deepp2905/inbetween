@@ -23,7 +23,8 @@ let gestured = false;
 let enabled = readEnabled();
 let volume = 1;
 /** The set is voiced an octave down by default (tuned by ear in /playground). */
-let pitch = 0.5;
+export const defaultPitch = 0.5;
+let pitch = defaultPitch;
 
 /** Global character controls; every value is a multiplier where 1 leaves the sounds as designed. */
 export type Character = {

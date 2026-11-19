@@ -70,11 +70,11 @@ export function Playground() {
       <header className="pg-card-header">
         <div><h2 id="pg-character-title">Character</h2><p>Shapes every sound at once</p></div>
         <div className="pg-card-actions">
+          <button type="button" className="pg-reset" disabled={!edited} onClick={reset}><IconRotate2 size={14} stroke={1.75} aria-hidden="true" />Reset</button>
           <button type="button" className="pg-reset" onClick={copyValues}>
             {copyState === 'copied' ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconCopy size={14} stroke={1.75} aria-hidden="true" />}
             <span aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy values'}</span>
           </button>
-          <button type="button" className="pg-reset" disabled={!edited} onClick={reset}><IconRotate2 size={14} stroke={1.75} aria-hidden="true" />Reset</button>
         </div>
       </header>
       {CHARACTER.map(({ key, label, ends, unit, bounds }) => <EndsControl key={key} label={label} unit={unit} bounds={bounds} ends={ends} value={character[key]} change={value => soundSettings.setCharacter({ [key]: value })} />)}

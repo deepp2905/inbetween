@@ -29,12 +29,12 @@ export const MOBILE_QUERY = '(max-width: 760px)';
 
 /** The settings an example's timeline opens with; phones get a tighter, shorter ruler. */
 export function settingsFor(example: Example | null | undefined): JourneySettings {
-  // Long histories (12+ iterations): fewer bars per version and a wider swell by default; an example's own timeline still wins.
-  const settings = { ...defaultSettings, ...(example && example.revisions.length >= 12 ? { swellWidth: 6.4, barsPerRevision: 4 } : {}), ...example?.timeline };
+  // Long histories (16+ iterations): fewer bars per version and a wider swell by default; an example's own timeline still wins.
+  const settings = { ...defaultSettings, ...(example && example.revisions.length >= 16 ? { swellWidth: 6.4, barsPerRevision: 4 } : {}), ...example?.timeline };
   if (typeof window === 'undefined' || !window.matchMedia(MOBILE_QUERY).matches) return settings;
   return {
     ...settings, barSpacing: 4, barThickness: 1, maxBarHeight: 84,
-    ...(example && example.revisions.length < 12 ? { barsPerRevision: 3 } : {}),
+    ...(example && example.revisions.length < 16 ? { barsPerRevision: 3 } : {}),
   };
 }
 

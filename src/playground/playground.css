@@ -32,3 +32,22 @@
 @media(hover:hover) and (pointer:fine){.pg-back:hover{color:#222}.pg-sound:hover{background:#f0f0f0}}
 @media(max-width:560px){.pg{padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-12)}.pg-header{margin-bottom:var(--ib-space-8)}.pg-controls{grid-template-columns:1fr;padding:var(--ib-space-4)}.pg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.pg-sound{transition:background-color 150ms ease}.pg-sound:active{scale:1}}
+
+/* Presets card: reuses the tweak panel's save field and preset menu; the menu's list positions against .pg. */
+.pg{position:relative}
+.pg-presets{align-items:center}
+.pg-presets .ib-preset-trigger:active:not(:disabled){scale:1}
+.pg-presets .ib-save-preset>input[data-invalid=true]{outline:2px solid #e5484d;outline-offset:var(--ib-space-half)}
+.pg-presets .ib-save-preset>input:focus-visible,.pg-presets .ib-save-preset>button:focus-visible,.pg-presets .ib-preset-trigger:focus-visible{outline:2px solid #222;outline-offset:2px}
+.pg .ib-preset-list{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;font-size:12px;line-height:18px;letter-spacing:-.02em}
+.pg .ib-preset-list:focus-visible{outline:none}
+.pg-presets-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-3);padding-top:var(--ib-space-3);border-top:1px solid var(--ib-line)}
+.pg-live{display:flex;align-items:center;gap:6px;min-width:0;margin:0}
+.pg-live-dot{width:6px;height:6px;flex-shrink:0;border-radius:50%;background:#30a46c}
+.pg-live-dot[data-pending=true]{background:#d6d6d6}
+.pg-live-name{overflow:hidden;color:var(--ib-ink);font-weight:550;text-overflow:ellipsis;white-space:nowrap}
+.pg-apply{flex-shrink:0}
+.pg-apply:not(:disabled){background:#222;color:#fff}
+@media(hover:hover) and (pointer:fine){.pg-apply:not(:disabled):hover{background:#000}}
+.pg-presets-message{grid-column:1/-1;min-height:18px;margin:calc(var(--ib-space-2) * -1) 0 0;color:var(--ib-muted)}
+.pg-presets-message:empty{display:none}

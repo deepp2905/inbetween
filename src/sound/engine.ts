@@ -16,6 +16,8 @@ export type PlayOptions = {
 };
 
 const STORAGE_KEY = 'inbetween-sound';
+/** The character + pitch applied to the whole site from /playground. */
+const SITE_KEY = 'inbetween-sound-character';
 const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;
 
 let ctx: AudioContext | null = null;
@@ -40,7 +42,28 @@ export type Character = {
   length: number;
 };
 export const defaultCharacter: Readonly<Character> = { softness: 1, brightness: 1, bubble: 1, texture: 1, length: 0.5 };
-let character: Readonly<Character> = defaultCharacter;
+/** Every global control in one object: the shape presets and the site setting are stored in. */
+export type SoundValues = Character & { pitch: number };
+export const characterKeys = Object.keys(defaultCharacter) as (keyof Character)[];
+export const defaultValues: Readonly<SoundValues> = { ...defaultCharacter, pitch: defaultPitch };
+/** Range of each control, shared by the playground sliders and by anything read back from storage. */
+export const valueBounds: Record<keyof SoundValues, readonly [number, number, number]> = {
+  softness: [0.2, 5, 0.05], brightness: [0.3, 3, 0.05], bubble: [0, 2.5, 0.05], texture: [0, 4, 0.05], length: [0.4, 2.5, 0.05], pitch: [0.25, 1.5, 0.01],
+};
+/** Clamps every field into range, falling back to the default for anything missing or not a number. */
+export function sanitizeValues(input: unknown): SoundValues {
+  const source = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
+  return Object.fromEntries((Object.keys(valueBounds) as (keyof SoundValues)[]).map(key => {
+    const raw = source[key], [min, max] = valueBounds[key];
+    return [key, typeof raw === 'number' && Number.isFinite(raw) ? Math.min(max, Math.max(min, raw)) : defaultValues[key]];
+  })) as SoundValues;
+}
+export const sameValues = (a: SoundValues, b: SoundValues) => (Object.keys(valueBounds) as (keyof SoundValues)[]).every(key => a[key] === b[key]);
+const splitValues = ({ pitch, ...rest }: SoundValues): [Character, number] => [rest, pitch];
+
+let site: Readonly<SoundValues> = readSite();
+let character: Readonly<Character> = splitValues(site)[0];
+pitch = site.pitch;
 const lastPlayed = new Map<string, number>();
 const listeners = new Set<() => void>();
 let noise: AudioBuffer | null = null;
@@ -66,11 +89,23 @@ if (typeof window !== 'undefined') {
   for (const type of UNLOCK_EVENTS) window.addEventListener(type, unlock, true);
 }
 
+function readSite(): SoundValues {
+  try { const raw = localStorage.getItem(SITE_KEY); return raw ? sanitizeValues(JSON.parse(raw)) : { ...defaultValues }; } catch { return { ...defaultValues }; }
+}
+
 function readEnabled() {
   try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { return true; }
 }
 
 const emit = () => listeners.forEach(fn => fn());
+
+if (typeof window !== 'undefined') {
+  // Applying in /playground updates any other open tab of the site straight away.
+  window.addEventListener('storage', event => {
+    if (event.key === SITE_KEY) { site = readSite(); [character, pitch] = splitValues(site); emit(); }
+    else if (event.key === STORAGE_KEY) { enabled = readEnabled(); emit(); }
+  });
+}
 
 export const soundSettings = {
   isEnabled: () => enabled,
@@ -86,6 +121,16 @@ export const soundSettings = {
   getCharacter: () => character,
   setCharacter(next: Partial<Character>) { character = { ...character, ...next }; emit(); },
   resetCharacter() { character = defaultCharacter; emit(); },
+  /** The values the whole site plays with (persisted). Live edits in /playground don't change this until applied. */
+  getSite: () => site,
+  applyToSite(next: SoundValues) {
+    const clean = sanitizeValues(next);
+    try { localStorage.setItem(SITE_KEY, JSON.stringify(clean)); } catch { return false; }
+    site = clean;
+    [character, pitch] = splitValues(clean);
+    emit();
+    return true;
+  },
   subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; },
 };
 

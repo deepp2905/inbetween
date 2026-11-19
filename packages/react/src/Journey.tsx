@@ -327,7 +327,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     <div className="ib-timeline" style={timelineStyle}>
       <div className="ib-ruler"><div className="ib-ticks" ref={tickTrack}>
         {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}-${bandKey}`} at={i / divisions * Math.max(0, count - 1)} t={i / divisions} stretch={stretch} band={band} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={ruler} shape={shape} />)}
-        {hoveredTick !== null && hoveredVersion !== null && count > 0 && <VersionTooltip key={`${hoveredTick}-${bandKey}`} at={hoveredTick / divisions * Math.max(0, count - 1)} t={hoveredTick / divisions} major={hoveredTick % settings.barsPerRevision === 0} position={ruler} stretch={stretch} band={band} shape={shape} barHeight={settings.maxBarHeight}>{`Version ${hoveredVersion + 1}`}</VersionTooltip>}
+        {/* Hidden mid-drag: it tracks the bar under the cursor, so it would hop and bounce between bars. */}
+        {!scrubbing && !grabbing && hoveredTick !== null && hoveredVersion !== null && count > 0 && <VersionTooltip key={`${hoveredTick}-${bandKey}`} at={hoveredTick / divisions * Math.max(0, count - 1)} t={hoveredTick / divisions} major={hoveredTick % settings.barsPerRevision === 0} position={ruler} stretch={stretch} band={band} shape={shape} barHeight={settings.maxBarHeight}>{`Version ${hoveredVersion + 1}`}</VersionTooltip>}
       </div></div>
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>

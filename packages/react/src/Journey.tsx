@@ -124,11 +124,13 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       const progress = Math.max(0, Math.min(1, (value - direct.from) / (direct.to - direct.from)));
       previewWeights.set(revisions.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
     } else previewWeights.set(weightsAt(value));
-    // While dragging, tick on every bar the playhead snaps onto (it pairs with the per-bar detents).
+    // While dragging, tick on every second bar the playhead snaps onto (every bar was too busy). Counted from each
+    // version's own bar, so the version itself always ticks whatever the bars-per-version setting.
     const bar = Math.round(bound(value, count) / Math.max(1, count - 1) * divisions);
     if (bar !== barRef.current) {
       barRef.current = bar;
-      if (dragging.current && !playing && !hinting.current) cue('tick', { at: bar / divisions });
+      const perVersion = Math.max(1, Math.round(divisions / Math.max(1, count - 1)));
+      if (dragging.current && !playing && !hinting.current && (bar % perVersion) % 2 === 0) cue('tick', { at: bar / divisions });
     }
     const next = Math.round(bound(value, count));
     if (next !== selectedRef.current) {

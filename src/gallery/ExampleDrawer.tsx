@@ -3,7 +3,7 @@ import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useR
 import { IconAdjustmentsHorizontal, IconArrowUpRight, IconX } from '@tabler/icons-react';
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
-import { MOBILE_QUERY, type Example } from './examples';
+import { MOBILE_QUERY, settingsFor, type Example } from './examples';
 import { play, playCue } from '../sound';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
@@ -113,7 +113,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
             animate={{ opacity: 1, x: 0, y: 0 }}
             exit={{ ...(reduced ? { opacity: 0 } : { opacity: 0, ...panelOffset }), transition: { duration: 0.15, ease: PANEL_EASE } }}
             transition={{ duration: reduced ? 0.15 : 0.3, ease: PANEL_EASE }}>
-            <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
+            <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} defaults={settingsFor(example)} />
           </motion.div>}
         </AnimatePresence>
       </div>

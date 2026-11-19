@@ -5,8 +5,8 @@ import { wireframeHistory, type WireframeDesign } from './wireframe-history';
 import { playCue } from '../sound';
 import './wireframe-section.css';
 
-/** The real timeline, kept narrow like a teaser; everything else is the library's defaults for this length and screen. */
-const SETTINGS: Partial<JourneySettings> = { timelineWidth: 540 };
+/** The real timeline, kept narrow like a teaser and without version numbers (a hint sits there instead); the rest is the library's defaults. */
+const SETTINGS: Partial<JourneySettings> = { timelineWidth: 540, showLabels: false };
 
 /** One grey card: an image box, a title bar and a meta line, with an optional round avatar. */
 function WireCard({ x, radius, thumbHeight, metaWidth, avatar }: { x: number; radius: MotionValue<number>; thumbHeight: MotionValue<number>; metaWidth: MotionValue<number>; avatar: MotionValue<number> }) {
@@ -63,6 +63,7 @@ export function WireframeSection() {
       {/* The real timeline: loops on its own, scrubs on hover (desktop), drag or tap to take over; no play controls. */}
       <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={SETTINGS} controls={false} loop hoverScrub onSound={playCue}
         renderRevision={(_, context) => <WireframeScreen position={context.position} />} />
+      <p className="wireframe-hint"><span className="wireframe-hint-hover">Hover or drag</span><span className="wireframe-hint-touch">Drag</span> to watch it take shape</p>
     </div>
   </section>;
 }

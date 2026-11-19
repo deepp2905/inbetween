@@ -9,6 +9,10 @@
 .wireframe-card .ib-visual{height:auto!important;max-height:none;padding:0 32px 44px;background:transparent}
 .wireframe-card .ib-preview-scale{width:min(100%,616px)}
 .wireframe-card .ib-timeline{margin-bottom:0}
+/* Sits where the version numbers would be; says "Hover or drag" with a mouse, "Drag" on touch. */
+.wireframe-hint{margin:14px 0 0;color:#868686;font-size:13px;line-height:18px;text-align:center;user-select:none}
+.wireframe-hint-touch{display:none}
+@media(hover:none),(pointer:coarse){.wireframe-hint-hover{display:none}.wireframe-hint-touch{display:inline}}
 
 @media(max-width:760px){
   .wireframe-section{margin-top:128px}

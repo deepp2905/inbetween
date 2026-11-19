@@ -4,12 +4,14 @@ export interface PlayerDesign {
   radius: number;
   circles: boolean; times: boolean; overlay: boolean; scrim: boolean;
   creator: boolean; actions: boolean; tint: boolean; bezel: boolean; backdrop: boolean;
+  /** The grey padded stage behind the card; absent in the first four iterations. */
+  stage: boolean;
 }
 
 const initial: PlayerDesign = {
   radius: 12,
   circles: false, times: false, overlay: false, scrim: false,
-  creator: false, actions: false, tint: false, bezel: false, backdrop: false,
+  creator: false, actions: false, tint: false, bezel: false, backdrop: false, stage: false,
 };
 
 const steps: Step<PlayerDesign>[] = [
@@ -17,7 +19,7 @@ const steps: Step<PlayerDesign>[] = [
   { label: 'Touchable controls', patch: { circles: true }, title: 'Bare icons are hard to hit.', body: 'Soft circles gave each control a clear target and made play, previous, and next read as a group.', changes: ['Circular control backgrounds'] },
   { label: 'Where am I in the track?', patch: { times: true }, title: 'Elapsed and remaining.', body: 'A progress bar alone hinted at position. Times on either side made it exact.', changes: ['Elapsed and remaining time'] },
   { label: 'Softer corners', patch: { radius: 20 }, title: 'Closer to a widget.', body: 'Rounder corners moved it from a web card toward a home-screen widget.', changes: ['Increased the corner radius'] },
-  { label: 'Let the artwork lead', patch: { overlay: true }, milestone: { label: 'Full bleed', kind: 'turning-point' }, title: 'The photo is the interface.', body: 'The white panel was spending half the space on chrome. Moving the controls onto the artwork let the photograph fill the card.', changes: ['Removed the white panel', 'Controls float over the artwork'], lesson: 'Sometimes the content is the best background.' },
+  { label: 'Let the artwork lead', patch: { overlay: true, stage: true }, milestone: { label: 'Full bleed', kind: 'turning-point' }, title: 'The photo is the interface.', body: 'The white panel was spending half the space on chrome. Moving the controls onto the artwork let the photograph fill the card.', changes: ['Removed the white panel', 'Controls float over the artwork'], lesson: 'Sometimes the content is the best background.' },
   { label: 'Legible over any photo', patch: { scrim: true }, title: 'White text needs a floor.', body: 'Over the lighter parts of the image the times disappeared. A soft bottom gradient made them readable without a visible box.', changes: ['Bottom gradient scrim'] },
   { label: 'Who is this?', patch: { creator: true }, title: 'A face for the name.', body: 'A compact creator pill with an avatar gave the artist back the space the panel used to hold.', changes: ['Creator pill with avatar and handle'] },
   { label: 'Share and like', patch: { actions: true }, title: 'Two quick actions, top right.', body: 'Share and like moved into small translucent circles that match the transport controls.', changes: ['Share and like buttons'] },

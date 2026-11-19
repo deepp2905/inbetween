@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
 import { useField, type NumericKey } from '../demo/interpolate';
 import { wireframeHistory, type WireframeDesign } from './wireframe-history';
+import { play } from '../sound';
 import './wireframe-section.css';
 
 const STEPS = wireframeHistory.length;
@@ -69,8 +70,16 @@ export function WireframeSection() {
   const iconY = useTransform(icon, value => 91 - 5 * value);
   const marker = useTransform(progress, value => `${value * 100}%`);
 
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const step = useRef(0);
   useMotionValueEvent(progress, 'change', value => {
     if (range.current) range.current.value = String(value * 100);
+    // Tick on each version the user scrubs past (hover, touch drag, keys), like the real timeline; autoplay stays quiet.
+    const next = Math.round(value * (STEPS - 1));
+    if (next === step.current) return;
+    step.current = next;
+    if (onRuler.current || touch.current || !playingRef.current) play('tick', { gap: 40, at: next / (STEPS - 1) });
   });
   useEffect(() => {
     const change = () => setVisible(!document.hidden);

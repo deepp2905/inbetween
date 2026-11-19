@@ -11,7 +11,7 @@ import { WireframeSection } from './gallery/WireframeSection';
 import { GetStartedSection, SiteFooter } from './gallery/GetStartedSection';
 import { play } from './sound';
 
-/** Brand mark (not a link): its bars run a short wave on hover (the wave always finishes once started), and a click plays the save sound. */
+/** Brand mark (not a link): a click or tap plays the save sound and runs a short wave through the bars (the wave always finishes once started). */
 function Logo() {
   const [waving, setWaving] = useState(false);
   const timer = useRef<number>(undefined);
@@ -22,7 +22,7 @@ function Logo() {
     timer.current = window.setTimeout(() => setWaving(false), 1800);
   }
   return <div className="brand-group">
-    <span className="brand logo" data-waving={waving} onPointerEnter={wave} onClick={() => play('save')}>
+    <span className="brand logo" data-waving={waving} onClick={() => { play('save'); wave(); }}>
       <span className="logo-mark" aria-hidden="true">{[10, 18, 25, 18, 10].map((h, i) => <span key={i} className="logo-bar" style={{ height: h }} />)}</span>
       <span className="logo-name">inbetween</span>
     </span>

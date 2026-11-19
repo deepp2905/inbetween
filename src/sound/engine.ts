@@ -23,6 +23,8 @@ const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;
 let ctx: AudioContext | null = null;
 let gestured = false;
 let enabled = readEnabled();
+/** Set while /playground is open: it plays even when the site's sound is switched off. Not persisted. */
+let ignoreMute = false;
 let volume = 1;
 /** The set is voiced an octave down by default (tuned by ear in /playground). */
 export const defaultPitch = 0.5;
@@ -109,6 +111,8 @@ if (typeof window !== 'undefined') {
 
 export const soundSettings = {
   isEnabled: () => enabled,
+  /** Lets a page (the playground) stay audible while the site is muted; the mute choice itself is untouched. */
+  setIgnoreMute(next: boolean) { ignoreMute = next; },
   setEnabled(next: boolean) {
     enabled = next;
     try { localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off'); } catch { /* ignore */ }
@@ -144,7 +148,7 @@ export function play(name: SoundName, options: PlayOptions = {}) {
 }
 
 export function playVoice(voice: Voice, options: PlayOptions = {}) {
-  if (!enabled || !gestured) return;
+  if ((!enabled && !ignoreMute) || !gestured) return;
   const audio = context();
   if (!audio || audio.state !== 'running') return;
   const position = options.at === undefined ? 1 : 0.8 + Math.min(1, Math.max(0, options.at)) * 0.55;

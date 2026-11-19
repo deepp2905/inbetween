@@ -102,7 +102,9 @@ export function Playground() {
     document.title = 'Sound playground · inbetween';
     const robots = Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' });
     document.head.append(robots);
-    return () => { document.title = previous; robots.remove(); };
+    // The playground is for auditioning, so it stays audible even when the site's sound is off.
+    soundSettings.setIgnoreMute(true);
+    return () => { document.title = previous; robots.remove(); soundSettings.setIgnoreMute(false); };
   }, []);
 
   function reset() { soundSettings.resetCharacter(); soundSettings.setPitch(defaultPitch); }

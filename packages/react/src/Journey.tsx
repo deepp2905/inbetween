@@ -379,6 +379,9 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     interruptHint();
     // Native range track presses jump immediately; handle taps separately from drags.
     event.preventDefault();
+    // Focus comes from code after preventDefault, so browsers treat it as keyboard focus and would show the ring;
+    // mark it as pointer focus (styles.css hides the ring) until a key is pressed or focus leaves.
+    event.currentTarget.dataset.pointerFocus = '';
     event.currentTarget.focus({ preventScroll: true });
     animation.current?.stop();
     setPlaying(false);
@@ -400,6 +403,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (event.pointerType !== 'mouse') setHoveredTick(null);
   }
   function keyboard(event: KeyboardEvent<HTMLInputElement>) {
+    delete event.currentTarget.dataset.pointerFocus;
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) return;
     event.preventDefault(); setPlaying(false); setLoopStopped(true); interruptHint();
     const key = event.key;
@@ -452,7 +456,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       </div></div>
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>
-        <motion.input id={sliderId} ref={slider} className="ib-scrubber" style={{ x: stretch }} data-grabbing={grabbing || scrubbing || undefined} type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => { setHoveredTick(null); hoverLeave(); }} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={() => { finish(); setHoveredTick(null); hoverLeave(); }} />
+        <motion.input id={sliderId} ref={slider} className="ib-scrubber" style={{ x: stretch }} data-grabbing={grabbing || scrubbing || undefined} type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => { setHoveredTick(null); hoverLeave(); }} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={event => { delete event.currentTarget.dataset.pointerFocus; finish(); setHoveredTick(null); hoverLeave(); }} />
       </div>
       {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <RulerLabel key={`${revision.id}-${bandKey}`} t={i / Math.max(1, count - 1)} current={i === selected} stretch={stretch} band={band}>{pad(i + 1)}</RulerLabel>)}</div>}
       {controls && <div className="ib-transport">

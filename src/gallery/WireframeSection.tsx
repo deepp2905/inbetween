@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { Journey, type JourneySettings } from '@inbetween/react';
 import { useField, type NumericKey } from '../demo/interpolate';
@@ -57,13 +58,17 @@ function WireframeScreen({ position }: { position: MotionValue<number> }) {
 }
 
 export function WireframeSection() {
-  return <section className="wireframe-section" aria-labelledby="wireframe-title">
+  // The loop only runs while the mouse is outside this section; inside, it holds wherever the playhead is.
+  const [pointerInside, setPointerInside] = useState(false);
+  return <section className="wireframe-section" aria-labelledby="wireframe-title"
+    onPointerEnter={event => { if (event.pointerType === 'mouse') setPointerInside(true); }}
+    onPointerLeave={event => { if (event.pointerType === 'mouse') setPointerInside(false); }}>
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
     <div className="wireframe-card">
-      {/* The real timeline: loops on its own, scrubs on hover (desktop), drag or tap to take over; no play controls. */}
-      <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={SETTINGS} controls={false} loop hoverScrub onSound={playCue}
+      {/* The real timeline: loops on its own, drag (or tap) to take over; hovering never moves it, and there are no play controls. */}
+      <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={SETTINGS} controls={false} loop paused={pointerInside} onSound={playCue}
         renderRevision={(_, context) => <WireframeScreen position={context.position} />} />
-      <p className="wireframe-hint"><span className="wireframe-hint-hover">Hover or drag</span><span className="wireframe-hint-touch">Drag</span> to watch it take shape</p>
+      <p className="wireframe-hint">Drag to watch it take shape</p>
     </div>
   </section>;
 }

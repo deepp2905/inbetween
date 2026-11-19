@@ -18,6 +18,9 @@ const SPEEDS = [{ label: '0.5×', rate: 1 }, { label: '1×', rate: 2 }, { label:
 const DEFAULT_RATE = 2;
 // Intro hint: the timeline (not the preview) scrubs forward up to 7 iterations (version 1 to 8), then back, 800ms each way on the shared ease-in-out.
 const HINT_STEPS = 7;
+/** Drag ticks: above this scrub speed (bars/second) click every 3rd bar; back to every bar below the lower one. */
+const TICK_FAST_ABOVE = 14;
+const TICK_SLOW_BELOW = 8;
 const HINT_LEG_MS = 800;
 const HINT_EASE = motionTokens.easeInOut.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
 // Rubber band: dragging past either end stretches the ruler (never the value). Tuned from the tweak panel's Rubber band section.
@@ -101,6 +104,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const dragging = useRef(false);
   const selectedRef = useRef(initial);
   const barRef = useRef(-1);
+  const scrubSpeed = useRef({ at: 0, barsPerSecond: 0, fast: false });
   const targetRef = useRef(initial);
   const externalChange = useRef(onIndexChange);
   const animation = useRef<AnimationPlaybackControls | null>(null);
@@ -124,13 +128,27 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       const progress = Math.max(0, Math.min(1, (value - direct.from) / (direct.to - direct.from)));
       previewWeights.set(revisions.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
     } else previewWeights.set(weightsAt(value));
-    // While dragging, tick on every third bar the playhead snaps onto (every bar was too busy). Counted from each
-    // version's own bar, so the version itself always ticks whatever the bars-per-version setting.
+    // While dragging, the tick follows scrub speed: a slow scrub clicks on every bar, a fast one only on every third bar
+    // (counted from each version's own bar, so versions always click). Speed is smoothed bars/second with hysteresis,
+    // so it doesn't flip between the two around one speed.
     const bar = Math.round(bound(value, count) / Math.max(1, count - 1) * divisions);
-    if (bar !== barRef.current) {
+    const previousBar = barRef.current;
+    if (bar !== previousBar) {
       barRef.current = bar;
-      const perVersion = Math.max(1, Math.round(divisions / Math.max(1, count - 1)));
-      if (dragging.current && !playing && !hinting.current && (bar % perVersion) % 3 === 0) cue('tick', { at: bar / divisions });
+      if (dragging.current && !playing && !hinting.current && previousBar >= 0) {
+        const now = performance.now(), scrub = scrubSpeed.current;
+        const instant = Math.abs(bar - previousBar) / Math.max(1, now - scrub.at) * 1000;
+        scrub.barsPerSecond = now - scrub.at > 250 ? instant * 0.5 : scrub.barsPerSecond * 0.6 + instant * 0.4;
+        scrub.at = now;
+        if (scrub.fast ? scrub.barsPerSecond < TICK_SLOW_BELOW : scrub.barsPerSecond > TICK_FAST_ABOVE) scrub.fast = !scrub.fast;
+        const step = scrub.fast ? 3 : 1;
+        const perVersion = Math.max(1, Math.round(divisions / Math.max(1, count - 1)));
+        // A fast move can skip bars in one update: click if any bar crossed lands on the step.
+        const dir = Math.sign(bar - previousBar);
+        for (let b = bar; b !== previousBar; b -= dir) {
+          if ((b % perVersion) % step === 0) { cue('tick', { at: b / divisions }); break; }
+        }
+      }
     }
     const next = Math.round(bound(value, count));
     if (next !== selectedRef.current) {
@@ -284,6 +302,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     animation.current?.stop();
     setPlaying(false);
     gesture.current = { id: event.pointerId, startX: event.clientX, moved: false };
+    scrubSpeed.current = { at: performance.now(), barsPerSecond: 0, fast: false };
     // Pressed on the playhead (its 24px-wide thumb), not the track around it.
     const rect = tickTrack.current?.getBoundingClientRect();
     if (rect) setGrabbing(Math.abs(event.clientX - (rect.left + bound(ruler.get(), count) / Math.max(1, count - 1) * rect.width + stretch.get())) <= 12);

@@ -11,6 +11,16 @@
 
 /* Hosts the tweak panel's NumericControl, so it borrows the panel's colour variables and type. */
 .pg-controls{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ib-space-4) var(--ib-space-6);margin-bottom:var(--ib-space-6);padding:var(--ib-space-4);border-radius:var(--ib-radius-large);box-shadow:0 0 0 1px var(--ib-line);color:var(--ib-muted);font-size:12px;line-height:18px;letter-spacing:-.02em}
+.pg-card-header{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ib-space-3)}
+.pg-card-header h2{margin:0;color:var(--ib-ink);font-size:13px;font-weight:550;letter-spacing:-.02em}
+.pg-card-header p{margin:0;color:var(--ib-muted)}
+.pg-reset{display:inline-flex;align-items:center;gap:var(--ib-space-1);height:28px;padding:0 10px;border:0;border-radius:var(--ib-radius-pill);background:var(--ib-field);color:var(--ib-ink);font-size:12px;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease,scale 150ms var(--ib-ease-out)}
+.pg-reset:disabled{opacity:.45;cursor:default}
+.pg-reset:active:not(:disabled){scale:.97}
+.pg-reset:focus-visible{outline:2px solid #222;outline-offset:2px}
+.pg-character-control{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pg-character-control>p{margin:0;color:#a3a3a3;font-size:11.5px;line-height:16px}
+@media(hover:hover) and (pointer:fine){.pg-reset:not(:disabled):hover{background:#ebebeb}}
 .pg-controls .ib-value-input input:focus-visible,.pg-controls .ib-slider>input[type=range]:focus-visible{outline:none}
 
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--ib-space-2)}

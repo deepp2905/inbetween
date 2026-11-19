@@ -22,7 +22,24 @@ let ctx: AudioContext | null = null;
 let gestured = false;
 let enabled = readEnabled();
 let volume = 1;
-let pitch = 1;
+/** The set is voiced an octave down by default (tuned by ear in /playground). */
+let pitch = 0.5;
+
+/** Global character controls; every value is a multiplier where 1 leaves the sounds as designed. */
+export type Character = {
+  /** Attack time: low = crisp click, high = cushioned press. */
+  softness: number;
+  /** Filter cutoffs: low = muffled, high = airy. */
+  brightness: number;
+  /** Loudness of the 'bubble' glide layers relative to the tactile body. */
+  bubble: number;
+  /** Loudness of the noise "contact" layers. */
+  texture: number;
+  /** Durations, glides and offsets: low = short and tight, high = long and relaxed. */
+  length: number;
+};
+export const defaultCharacter: Readonly<Character> = { softness: 1, brightness: 1, bubble: 1, texture: 1, length: 1 };
+let character: Readonly<Character> = defaultCharacter;
 const lastPlayed = new Map<string, number>();
 const listeners = new Set<() => void>();
 let noise: AudioBuffer | null = null;
@@ -65,6 +82,9 @@ export const soundSettings = {
   setVolume(next: number) { volume = Math.max(0, next); emit(); },
   getPitch: () => pitch,
   setPitch(next: number) { pitch = Math.max(0.25, next); emit(); },
+  getCharacter: () => character,
+  setCharacter(next: Partial<Character>) { character = { ...character, ...next }; emit(); },
+  resetCharacter() { character = defaultCharacter; emit(); },
   subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; },
 };
 
@@ -87,10 +107,14 @@ export function playVoice(voice: Voice, options: PlayOptions = {}) {
 
 function schedule(audio: AudioContext, voice: Voice, pitchScale: number, gainScale: number) {
   const now = audio.currentTime;
+  const { softness, brightness, bubble, texture, length } = character;
   for (const layer of voice) {
-    const start = now + (layer.at ?? 0) / 1000;
-    const end = start + layer.ms / 1000;
-    const glideEnd = layer.glide ? start + layer.glide / 1000 : end;
+    const roleGain = layer.noise ? texture : layer.role === 'bubble' ? bubble : 1;
+    if (roleGain <= 0) continue;
+    const ms = layer.ms * length;
+    const start = now + (layer.at ?? 0) * length / 1000;
+    const end = start + ms / 1000;
+    const glideEnd = layer.glide ? start + layer.glide * length / 1000 : end;
 
     let source: AudioScheduledSourceNode;
     let tail: AudioNode;
@@ -118,14 +142,14 @@ function schedule(audio: AudioContext, voice: Voice, pitchScale: number, gainSca
     if (layer.cut) {
       const lowpass = audio.createBiquadFilter();
       lowpass.type = 'lowpass';
-      lowpass.frequency.value = layer.cut;
+      lowpass.frequency.value = Math.min(audio.sampleRate / 2 - 1, layer.cut * brightness);
       tail.connect(lowpass);
       tail = lowpass;
     }
 
     const env = audio.createGain();
-    const peak = Math.max(0.0001, layer.gain * gainScale);
-    const attack = Math.min((layer.atk ?? 4) / 1000, (layer.ms / 1000) * 0.6);
+    const peak = Math.max(0.0001, layer.gain * gainScale * roleGain);
+    const attack = Math.min((layer.atk ?? 4) * softness / 1000, (ms / 1000) * 0.6);
     env.gain.setValueAtTime(0.0001, start);
     env.gain.exponentialRampToValueAtTime(peak, start + attack);
     env.gain.exponentialRampToValueAtTime(0.0001, end);

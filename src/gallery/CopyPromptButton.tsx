@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { prompt } from './prompt';
+import { play } from '../sound';
 
 type Status = 'idle' | 'copied' | 'failed';
 const label: Record<Status, string> = { idle: 'Copy prompt', copied: 'Copied', failed: 'Copy failed' };
@@ -12,7 +13,7 @@ export function CopyPromptButton({ variant = 'solid' }: { variant?: 'solid' | 's
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function copy() {
-    try { await navigator.clipboard.writeText(prompt); setStatus('copied'); }
+    try { await navigator.clipboard.writeText(prompt); play('copy'); setStatus('copied'); }
     catch { setStatus('failed'); }
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setStatus('idle'), 1800);

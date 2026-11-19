@@ -5,11 +5,13 @@ import { examples, settingsFor, type Example } from './gallery/examples';
 import { ExampleTile } from './gallery/ExampleTile';
 import { ExampleDrawer } from './gallery/ExampleDrawer';
 import { CopyPromptButton } from './gallery/CopyPromptButton';
+import { SoundToggle } from './gallery/SoundToggle';
 import { HeroTimeline } from './gallery/HeroTimeline';
 import { WireframeSection } from './gallery/WireframeSection';
 import { GetStartedSection, SiteFooter } from './gallery/GetStartedSection';
+import { play } from './sound';
 
-/** Brand mark (not a link: the whole site is one page) whose bars run a short wave on hover; the wave always finishes once started. */
+/** Brand mark linking to the hidden /playground, whose bars run a short wave on hover; the wave always finishes once started. */
 function Logo() {
   const [waving, setWaving] = useState(false);
   const timer = useRef<number>(undefined);
@@ -20,10 +22,10 @@ function Logo() {
     timer.current = window.setTimeout(() => setWaving(false), 1800);
   }
   return <div className="brand-group">
-    <span className="brand logo" data-waving={waving} onPointerEnter={wave}>
+    <a href="/playground" className="brand logo" data-waving={waving} onPointerEnter={wave}>
       <span className="logo-mark" aria-hidden="true">{[10, 18, 25, 18, 10].map((h, i) => <span key={i} className="logo-bar" style={{ height: h }} />)}</span>
       <span className="logo-name">inbetween</span>
-    </span>
+    </a>
     <span className="badge-beta">BETA</span>
   </div>;
 }
@@ -39,14 +41,17 @@ export function App() {
   const [hint, setHint] = useState(false);
   const open = examples.find(e => e.id === openId) ?? null;
 
-  const close = useCallback(() => setOpenId(null), []);
-  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { trigger.current = button; setIndex(0); setSettings(settingsFor(example)); setHint(!hintShown.current); hintShown.current = true; setOpenId(example.id); }, []);
+  const close = useCallback(() => { play('close'); setOpenId(null); }, []);
+  const openExample = useCallback((example: Example, button: HTMLButtonElement) => { play('open'); trigger.current = button; setIndex(0); setSettings(settingsFor(example)); setHint(!hintShown.current); hintShown.current = true; setOpenId(example.id); }, []);
 
   return <MotionConfig reducedMotion="user">
     <main className="home" inert={!!open}>
       <header className="home-header">
         <Logo />
-        <CopyPromptButton variant="soft" />
+        <div className="header-actions">
+          <CopyPromptButton variant="soft" />
+          <SoundToggle />
+        </div>
       </header>
       <div className="hero">
         <h1> <span className="hero-nowrap"> The messy <HeroTimeline /> middle</span><br />of your designs<span className="hero-dot">.</span></h1>

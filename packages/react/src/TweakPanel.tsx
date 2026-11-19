@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { IconCheck, IconChevronDown, IconCopy, IconRotate2, IconTrash, IconX } from '@tabler/icons-react';
 import { defaultSettings, sanitizeSettings, settingBounds } from './settings';
-import type { JourneySettings } from './types';
+import type { JourneySettings, SoundHandler } from './types';
 
 type SettingKey = keyof JourneySettings;
 type NumericKey = keyof typeof settingBounds;
@@ -13,6 +13,8 @@ export interface TweakPanelProps {
   onChange: (settings: JourneySettings) => void;
   onClose: () => void;
   storageKey?: string;
+  /** Called on slider steps, toggles, copies and preset saves/deletes so the host can play sounds. Silent by default. */
+  onSound?: SoundHandler;
 }
 
 function readPresets(key: string): Preset[] {
@@ -251,7 +253,8 @@ function PresetMenu({ presets, selectedId, settings, onApply, onDelete }: { pres
   </div>;
 }
 
-export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1' }: TweakPanelProps) {
+export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1', onSound }: TweakPanelProps) {
+  const cue: SoundHandler = (name, detail) => onSound?.(name, detail);
   const fieldId = useId();
   const reduced = useReducedMotion();
   const [openSection, setOpenSection] = useState<string | null>('Timeline');
@@ -274,7 +277,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   function reset(keys: SettingKey[]) { onChange({ ...settings, ...Object.fromEntries(keys.map(key => [key, defaultSettings[key]])) }); announce('Values reset'); }
   async function copy(value: unknown, say: (text: string) => void = notify) {
     const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-    try { await navigator.clipboard.writeText(text); say('Copied to clipboard'); return true; }
+    try { await navigator.clipboard.writeText(text); cue('copy'); say('Copied to clipboard'); return true; }
     catch { say('Clipboard unavailable in this browser'); return false; }
   }
   function copyGroup(keys: SettingKey[]) { return copy(Object.fromEntries(keys.map(key => [key, settings[key]])), announce); }
@@ -289,7 +292,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     if (!existing && presets.length >= 50) { announce('Delete a preset before saving another'); return; }
     const item = { id: existing?.id ?? crypto.randomUUID(), name: cleanName, settings: { ...settings } };
     const next = existing ? presets.map(p => p.id === existing.id ? item : p) : [...presets, item];
-    if (persist(next)) { setSelectedPreset(item.id); setName(''); announce(existing ? 'Preset updated' : 'Preset saved'); }
+    if (persist(next)) { cue('save'); setSelectedPreset(item.id); setName(''); announce(existing ? 'Preset updated' : 'Preset saved'); }
   }
   const barKeys: SettingKey[] = ['barSpacing', 'barsPerRevision', 'barThickness', 'barRadius', 'maxBarHeight', 'restHeight'];
   const swellKeys: SettingKey[] = ['swellWidth', 'swellStrength'];
@@ -297,7 +300,11 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   const layoutKeys: SettingKey[] = ['previewHeight', 'scale'];
   const stretchKeys: SettingKey[] = ['stretchMax', 'stretchResistance', 'stretchReach', 'stretchFalloff', 'stretchRelease', 'stretchBounce', 'stretchThinning'];
   function control(key: NumericKey, label: string, unit = '') {
-    return <NumericControl name={key} label={label} unit={unit} value={settings[key]} change={value => update(key, value)} />;
+    const [min, max] = settingBounds[key];
+    return <NumericControl name={key} label={label} unit={unit} value={settings[key]} change={value => {
+      if (value !== settings[key]) cue('notch', { at: max > min ? (value - min) / (max - min) : 0 });
+      update(key, value);
+    }} />;
   }
   function color(key: 'barColor' | 'playheadColor', label: string) {
     return <div className="ib-color-row"><label htmlFor={`${fieldId}-${key}`}>{label}</label><div className="ib-color-field"><input id={`${fieldId}-${key}`} type="color" aria-label={label} value={settings[key]} onChange={event => update(key, event.currentTarget.value)} /><HexInput label={label} value={settings[key]} change={value => update(key, value)} /></div></div>;
@@ -308,7 +315,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     <div className="ib-tweak-scroll">
     <Section title="Timeline" {...section('Timeline')} copy={() => copyGroup(timelineKeys)} reset={() => reset(timelineKeys)}>
       {control('timelineWidth', 'Max width', 'px')}
-      <label className="ib-toggle-row">Version labels<input type="checkbox" checked={settings.showLabels} onChange={event => update('showLabels', event.currentTarget.checked)} /></label>
+      <label className="ib-toggle-row">Version labels<input type="checkbox" checked={settings.showLabels} onChange={event => { const on = event.currentTarget.checked; cue(on ? 'toggleOn' : 'toggleOff'); update('showLabels', on); }} /></label>
       {color('barColor', 'Bar color')}{color('playheadColor', 'Playhead color')}
     </Section>
     <Section title="Bars" {...section('Bars')} copy={() => copyGroup(barKeys)} reset={() => reset(barKeys)}>
@@ -324,8 +331,8 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     <Section title="Presets" {...section('Presets')}><div className="ib-preset-fields">
       <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input ref={nameInput} aria-label="Preset name" aria-invalid={nameInvalid || undefined} data-invalid={nameInvalid || undefined} placeholder="Name this preset" maxLength={60} value={name} onChange={event => { setName(event.target.value); setNameInvalid(false); }} onBlur={() => setNameInvalid(false)} /><button type="submit">Save</button></form>
       <PresetMenu presets={presets} selectedId={selectedPreset} settings={settings}
-        onApply={preset => { onChange({ ...preset.settings }); setSelectedPreset(preset.id); announce(`Applied ${preset.name}`); }}
-        onDelete={id => { if (persist(presets.filter(p => p.id !== id))) { if (id === selectedPreset) setSelectedPreset(''); announce('Preset deleted'); } }} />
+        onApply={preset => { cue('release'); onChange({ ...preset.settings }); setSelectedPreset(preset.id); announce(`Applied ${preset.name}`); }}
+        onDelete={id => { if (persist(presets.filter(p => p.id !== id))) { cue('delete'); if (id === selectedPreset) setSelectedPreset(''); announce('Preset deleted'); } }} />
     </div></Section>
     </div>
     {createPortal(<AnimatePresence>{toast && <motion.div key={toast.id} className="ib-toast" role="presentation"

@@ -29,6 +29,10 @@
 @keyframes logo-wave{0%{transform:scaleY(1)}20%{transform:scaleY(1.45)}45%{transform:scaleY(.55)}70%{transform:scaleY(1.25)}100%{transform:scaleY(1)}}
 .copy-prompt{display:inline-flex;align-items:center;justify-content:center;gap:var(--ib-space-2);width:136px;height:40px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:#222;color:#fff;font-size:13px;font-weight:500;cursor:pointer;will-change:transform;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
 .copy-prompt-soft{background:#f4f4f4;color:#222}
+.header-actions{display:flex;align-items:center;gap:var(--ib-space-2)}
+.sound-toggle{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:#f4f4f4;color:#222;cursor:pointer;flex-shrink:0;will-change:transform;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
+.sound-toggle:active{scale:.97}
+.sound-toggle-icon{grid-area:1/1;display:grid;place-items:center}
 .copy-prompt:active{scale:.97}
 .copy-icon{display:grid;place-items:center;width:16px;height:16px}
 .copy-icon>span{display:grid;place-items:center}
@@ -68,7 +72,7 @@
 .tile:has(.tile-open:focus-visible){outline:2px solid #737373;outline-offset:3px}
 .tile:has(.tile-open:active){scale:.995}
 :focus-visible{outline:2px solid #737373;outline-offset:3px}
-@media(hover:hover) and (pointer:fine){.tile{will-change:transform}.tile-scrim{display:flex}.tile:hover .tile-scrim{opacity:1}.copy-prompt:hover{background:#3a3a3a}.copy-prompt-soft:hover{background:#ebebeb}}
+@media(hover:hover) and (pointer:fine){.tile{will-change:transform}.tile-scrim{display:flex}.tile:hover .tile-scrim{opacity:1}.copy-prompt:hover{background:#3a3a3a}.copy-prompt-soft:hover,.sound-toggle:hover{background:#ebebeb}}
 
 /* Drawer */
 .drawer-backdrop{position:fixed;inset:0;z-index:10;background:rgb(0 0 0 / .32)}

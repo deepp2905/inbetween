@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { CopyPromptButton } from './CopyPromptButton';
 import './get-started.css';
+import { play } from '../sound';
 
 const INSTALL_COMMAND = 'npm install inbetween';
 
@@ -15,6 +16,7 @@ export function GetStartedSection() {
     clearTimeout(timeout.current);
     try {
       await navigator.clipboard.writeText(INSTALL_COMMAND);
+      play('copy');
       setCopyStatus('copied');
     } catch {
       setCopyStatus('failed');

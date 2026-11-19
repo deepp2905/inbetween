@@ -4,6 +4,7 @@ import { IconAdjustmentsHorizontal, IconArrowUpRight, IconX } from '@tabler/icon
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
 import type { Example } from './examples';
+import { play, playCue } from '../sound';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 const PANEL_EASE = [0.23, 1, 0.32, 1] as const;
@@ -63,14 +64,15 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (panelOpen) { setPanelOpen(false); toggle.current?.focus(); } else onClose();
+      if (panelOpen) closePanel(); else onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [panelOpen, onClose]);
 
-  const closePanel = () => { setPanelOpen(false); toggle.current?.focus(); };
-  const tweakToggle = <button ref={toggle} type="button" className="tweak-toggle" aria-label={panelOpen ? 'Collapse tweak panel' : 'Open tweak panel'} aria-expanded={panelOpen} onClick={() => panelOpen ? closePanel() : setPanelOpen(true)} title="Tweak"><IconAdjustmentsHorizontal size={18} /></button>;
+  function closePanel() { play('close'); setPanelOpen(false); toggle.current?.focus(); }
+  function openPanel() { play('open'); setPanelOpen(true); }
+  const tweakToggle = <button ref={toggle} type="button" className="tweak-toggle" aria-label={panelOpen ? 'Collapse tweak panel' : 'Open tweak panel'} aria-expanded={panelOpen} onClick={() => panelOpen ? closePanel() : openPanel()} title="Tweak"><IconAdjustmentsHorizontal size={18} /></button>;
 
   return <>
     <motion.div className="drawer-backdrop" aria-hidden="true" onClick={onClose} style={{ backgroundColor: backdropColor }}
@@ -100,7 +102,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
       <div className="drawer-body" style={{ ['--example-width' as string]: `${example.width}px` }}>
         <Journey className="drawer-journey" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
           renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
-          toolbar={tweakToggle} hint={hintActive} onHintEnd={() => setHintDone(true)} />
+          toolbar={tweakToggle} hint={hintActive} onHintEnd={() => setHintDone(true)} onSound={playCue} />
         {/* Floats over the journey, so opening it never reflows the preview. */}
         <AnimatePresence>
           {panelOpen && <motion.div key="panel" className="drawer-panel"
@@ -108,7 +110,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
             animate={{ opacity: 1, x: 0 }}
             exit={{ ...(reduced ? { opacity: 0 } : { opacity: 0, x: 24 }), transition: { duration: 0.15, ease: PANEL_EASE } }}
             transition={{ duration: reduced ? 0.15 : 0.3, ease: PANEL_EASE }}>
-            <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
+            <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} onSound={playCue} />
           </motion.div>}
         </AnimatePresence>
       </div>

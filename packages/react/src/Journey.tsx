@@ -4,7 +4,7 @@ import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettings, sanitizeSettings } from './settings';
 import { motionTokens } from './tokens';
-import type { JourneyProps, RevisionRenderContext } from './types';
+import type { JourneyProps, RevisionRenderContext, SoundHandler } from './types';
 import './styles.css';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -62,7 +62,7 @@ const RulerLabel = memo(function RulerLabel({ t, current, stretch, band, childre
   return <motion.span style={{ left: `${t * 100}%`, x }} data-current={current}>{children}</motion.span>;
 });
 
-export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd }: JourneyProps<T>) {
+export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound }: JourneyProps<T>) {
   const count = revisions.length;
   const settings = useMemo(() => sanitizeSettings({ ...defaultSettings, ...supplied }), [supplied]);
   const initial = Math.round(bound(controlledIndex ?? initialIndex, count));
@@ -96,8 +96,12 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const sliderId = useId();
   const hinting = useRef(false);
   const hintEnd = useRef(onHintEnd);
+  const soundHandler = useRef(onSound);
+  const overshooting = useRef(false);
   externalChange.current = onIndexChange;
   hintEnd.current = onHintEnd;
+  soundHandler.current = onSound;
+  const cue: SoundHandler = (name, detail) => soundHandler.current?.(name, detail);
 
   useMotionValueEvent(ruler, 'change', value => {
     if (!dragging.current && slider.current) slider.current.value = String(bound(value, count));
@@ -112,6 +116,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const next = Math.round(bound(value, count));
     if (next !== selectedRef.current) {
       selectedRef.current = next;
+      // Tick on every version the user moves through (drag, keys, a tap's glide); stay quiet for autoplay and the hint.
+      if (!playing && !hinting.current) cue('tick', { at: next / Math.max(1, count - 1) });
       if (playing) {
         targetRef.current = next;
         externalChange.current?.(next);
@@ -215,8 +221,10 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     // Let go fast: a short spring with no bounce, so the edge never reads as springy.
     setGrabbing(false);
     if (stretch.get() !== 0) animate(stretch, 0, { type: 'spring', duration: settings.stretchRelease / 1000, bounce: settings.stretchBounce });
+    overshooting.current = false;
     if (!dragging.current) return;
     dragging.current = false;
+    cue('release');
     setScrubbing(false);
     seek(Math.round(bound(position.get(), count)));
   }
@@ -246,7 +254,10 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       dragging.current = true;
       setScrubbing(true);
       scrubTo(value);
-      stretch.set(reducedMotion ? 0 : rubberBand(pointerOvershoot(event.clientX), settings.stretchMax, settings.stretchResistance));
+      const pulled = reducedMotion ? 0 : rubberBand(pointerOvershoot(event.clientX), settings.stretchMax, settings.stretchResistance);
+      if (pulled !== 0 && !overshooting.current) cue('overshoot');
+      overshooting.current = pulled !== 0;
+      stretch.set(pulled);
     }
   }
   function pointerDown(event: PointerEvent<HTMLInputElement>) {
@@ -262,6 +273,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const rect = tickTrack.current?.getBoundingClientRect();
     if (rect) setGrabbing(Math.abs(event.clientX - (rect.left + bound(ruler.get(), count) / Math.max(1, count - 1) * rect.width + stretch.get())) <= 12);
     event.currentTarget.setPointerCapture(event.pointerId);
+    cue('grab');
   }
   function pointerUp(event: PointerEvent<HTMLInputElement>) {
     const active = gesture.current;
@@ -269,7 +281,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     gesture.current = null;
     setGrabbing(false);
     if (active.moved) finish();
-    else seek(Math.round(pointerTick(event.clientX) * Math.max(0, count - 1) / divisions), false, true, true);
+    else { cue('release'); seek(Math.round(pointerTick(event.clientX) * Math.max(0, count - 1) / divisions), false, true, true); }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (event.pointerType !== 'mouse') setHoveredTick(null);
   }
@@ -287,6 +299,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const current = SPEEDS.findIndex(option => option.rate === speed);
     const next = (current + step + SPEEDS.length) % SPEEDS.length;
     setSpeed(SPEEDS[next].rate);
+    cue('notch', { at: next / Math.max(1, SPEEDS.length - 1) });
     event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
   }
 
@@ -331,6 +344,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
         <div className="ib-transport-pill">
           <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
             interruptHint();
+            cue(playing ? 'toggleOff' : 'toggleOn');
             if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
             else { if (selected >= count - 1) seek(0, true); setPlaying(true); }
           }}>
@@ -345,7 +359,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
             <span className="ib-speed-indicator" aria-hidden="true" />
             {SPEEDS.map(option => {
               const active = option.rate === speed;
-              return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => setSpeed(option.rate)}>
+              return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => { if (!active) cue('notch', { at: SPEEDS.indexOf(option) / Math.max(1, SPEEDS.length - 1) }); setSpeed(option.rate); }}>
                 <span className="ib-speed-label">{option.label}</span>
               </button>;
             })}

@@ -28,6 +28,8 @@ export type Layer = {
   atk?: number;
   /** Start offset in ms. */
   at?: number;
+  /** 'bubble' marks the rising/falling glide layers the Bubble character control scales. Untagged tones are the tactile body; noise layers are texture. */
+  role?: 'bubble';
 };
 
 export type Voice = readonly Layer[];
@@ -56,7 +58,7 @@ export const sounds = defineSounds({
     use: 'Let go, snap to a version',
     layers: [
       { hz: 180, to: 130, glide: 40, ms: 110, gain: 0.045, wave: 'sine', cut: 800, atk: 3 },
-      { hz: 620, to: 900, glide: 45, ms: 90, gain: 0.022, wave: 'sine', cut: 2400, atk: 4, at: 35 },
+      { hz: 620, to: 900, glide: 45, ms: 90, gain: 0.022, wave: 'sine', cut: 2400, atk: 4, at: 35, role: 'bubble' },
     ],
   },
   overshoot: {
@@ -72,7 +74,7 @@ export const sounds = defineSounds({
     use: 'Play, checkbox on',
     layers: [
       { hz: 240, to: 180, glide: 20, ms: 55, gain: 0.045, wave: 'sine', cut: 1000, atk: 2 },
-      { hz: 700, to: 1050, glide: 30, ms: 70, gain: 0.024, wave: 'sine', cut: 2600, atk: 3, at: 22 },
+      { hz: 700, to: 1050, glide: 30, ms: 70, gain: 0.024, wave: 'sine', cut: 2600, atk: 3, at: 22, role: 'bubble' },
     ],
   },
   toggleOff: {
@@ -80,7 +82,7 @@ export const sounds = defineSounds({
     use: 'Pause, checkbox off',
     layers: [
       { hz: 240, to: 170, glide: 20, ms: 55, gain: 0.045, wave: 'sine', cut: 1000, atk: 2 },
-      { hz: 820, to: 560, glide: 30, ms: 70, gain: 0.02, wave: 'sine', cut: 2000, atk: 3, at: 22 },
+      { hz: 820, to: 560, glide: 30, ms: 70, gain: 0.02, wave: 'sine', cut: 2000, atk: 3, at: 22, role: 'bubble' },
     ],
   },
   open: {
@@ -88,15 +90,15 @@ export const sounds = defineSounds({
     use: 'Drawer or tweak panel opens',
     layers: [
       { hz: 200, ms: 40, gain: 0.025, wave: 'sine', cut: 700, atk: 2 },
-      { hz: 380, to: 760, glide: 90, ms: 150, gain: 0.04, wave: 'sine', cut: 2400, atk: 6 },
-      { hz: 760, to: 1140, glide: 60, ms: 110, gain: 0.012, wave: 'sine', cut: 3000, atk: 8, at: 60 },
+      { hz: 380, to: 760, glide: 90, ms: 150, gain: 0.04, wave: 'sine', cut: 2400, atk: 6, role: 'bubble' },
+      { hz: 760, to: 1140, glide: 60, ms: 110, gain: 0.012, wave: 'sine', cut: 3000, atk: 8, at: 60, role: 'bubble' },
     ],
   },
   close: {
     label: 'Close',
     use: 'Drawer or tweak panel closes',
     layers: [
-      { hz: 700, to: 360, glide: 90, ms: 140, gain: 0.035, wave: 'sine', cut: 2000, atk: 5 },
+      { hz: 700, to: 360, glide: 90, ms: 140, gain: 0.035, wave: 'sine', cut: 2000, atk: 5, role: 'bubble' },
       { hz: 190, to: 150, ms: 60, gain: 0.03, wave: 'sine', cut: 700, atk: 2, at: 70 },
     ],
   },
@@ -104,8 +106,8 @@ export const sounds = defineSounds({
     label: 'Copy',
     use: 'Copy prompt, command or values',
     layers: [
-      { hz: 620, to: 880, glide: 22, ms: 60, gain: 0.03, wave: 'sine', cut: 2600, atk: 2 },
-      { hz: 880, to: 1240, glide: 22, ms: 80, gain: 0.028, wave: 'sine', cut: 3000, atk: 2, at: 75 },
+      { hz: 620, to: 880, glide: 22, ms: 60, gain: 0.03, wave: 'sine', cut: 2600, atk: 2, role: 'bubble' },
+      { hz: 880, to: 1240, glide: 22, ms: 80, gain: 0.028, wave: 'sine', cut: 3000, atk: 2, at: 75, role: 'bubble' },
     ],
   },
   notch: {
@@ -121,9 +123,9 @@ export const sounds = defineSounds({
     use: 'Save a preset',
     layers: [
       { hz: 200, ms: 50, gain: 0.02, wave: 'sine', cut: 700, atk: 2 },
-      { hz: 520, to: 780, glide: 30, ms: 80, gain: 0.03, wave: 'sine', cut: 2400, atk: 2 },
-      { hz: 780, to: 1170, glide: 30, ms: 90, gain: 0.028, wave: 'sine', cut: 2800, atk: 2, at: 70 },
-      { hz: 1170, to: 1560, glide: 40, ms: 220, gain: 0.02, wave: 'sine', cut: 3200, atk: 3, at: 140 },
+      { hz: 520, to: 780, glide: 30, ms: 80, gain: 0.03, wave: 'sine', cut: 2400, atk: 2, role: 'bubble' },
+      { hz: 780, to: 1170, glide: 30, ms: 90, gain: 0.028, wave: 'sine', cut: 2800, atk: 2, at: 70, role: 'bubble' },
+      { hz: 1170, to: 1560, glide: 40, ms: 220, gain: 0.02, wave: 'sine', cut: 3200, atk: 3, at: 140, role: 'bubble' },
     ],
   },
   delete: {

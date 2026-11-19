@@ -18,7 +18,7 @@ const SPEEDS = [{ label: '0.5×', rate: 1 }, { label: '1×', rate: 2 }, { label:
 const DEFAULT_RATE = 2;
 // Intro hint: the timeline (not the preview) scrubs forward up to 7 iterations (version 1 to 8), then back, 800ms each way on the shared ease-in-out.
 const HINT_STEPS = 7;
-/** Drag ticks: above this scrub speed (bars/second) click every 3rd bar; back to every bar below the lower one. */
+/** Drag ticks: above this scrub speed (bars/second) click every 4th bar; back to every bar below the lower one. */
 const TICK_FAST_ABOVE = 14;
 const TICK_SLOW_BELOW = 8;
 const HINT_LEG_MS = 800;
@@ -128,7 +128,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       const progress = Math.max(0, Math.min(1, (value - direct.from) / (direct.to - direct.from)));
       previewWeights.set(revisions.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
     } else previewWeights.set(weightsAt(value));
-    // While dragging, the tick follows scrub speed: a slow scrub clicks on every bar, a fast one only on every third bar
+    // While dragging, the tick follows scrub speed: a slow scrub clicks on every bar, a fast one only on every fourth bar
     // (counted from each version's own bar, so versions always click). Speed is smoothed bars/second with hysteresis,
     // so it doesn't flip between the two around one speed.
     const bar = Math.round(bound(value, count) / Math.max(1, count - 1) * divisions);
@@ -141,7 +141,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
         scrub.barsPerSecond = now - scrub.at > 250 ? instant * 0.5 : scrub.barsPerSecond * 0.6 + instant * 0.4;
         scrub.at = now;
         if (scrub.fast ? scrub.barsPerSecond < TICK_SLOW_BELOW : scrub.barsPerSecond > TICK_FAST_ABOVE) scrub.fast = !scrub.fast;
-        const step = scrub.fast ? 3 : 1;
+        const step = scrub.fast ? 4 : 1;
         const perVersion = Math.max(1, Math.round(divisions / Math.max(1, count - 1)));
         // A fast move can skip bars in one update: click if any bar crossed lands on the step.
         const dir = Math.sign(bar - previousBar);

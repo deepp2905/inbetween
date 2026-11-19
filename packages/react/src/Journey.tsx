@@ -91,7 +91,7 @@ const RulerLabel = memo(function RulerLabel({ t, current, stretch, band, childre
   return <motion.span style={{ left: `${t * 100}%`, x }} data-current={current}>{children}</motion.span>;
 });
 
-export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false }: JourneyProps<T>) {
+export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false }: JourneyProps<T>) {
   const count = revisions.length;
   const phone = usePhone();
   // Starts from defaults that fit this many iterations (and phones); anything the host passes in `settings` wins.
@@ -274,7 +274,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   // Ambient loop: forward across the whole timeline, a quick rewind, repeat. Pauses while hovered, dragged,
   // off screen or in a hidden tab, and resumes from wherever the playhead was left.
   useEffect(() => {
-    if (!loopActive || hovering || scrubbing || grabbing || playing || reducedMotion || !inView || !pageVisible || count < 2) return;
+    if (!loopActive || paused || hovering || scrubbing || grabbing || playing || reducedMotion || !inView || !pageVisible || count < 2) return;
     let stopped = false;
     let pass: AnimationPlaybackControls | undefined;
     looping.current = true;
@@ -289,7 +289,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     };
     next();
     return () => { stopped = true; looping.current = false; pass?.stop(); };
-  }, [loopActive, hovering, scrubbing, grabbing, playing, reducedMotion, inView, pageVisible, count, position]);
+  }, [loopActive, paused, hovering, scrubbing, grabbing, playing, reducedMotion, inView, pageVisible, count, position]);
 
   function scrub(event: ChangeEvent<HTMLInputElement>) {
     scrubTo(Number(event.currentTarget.value));

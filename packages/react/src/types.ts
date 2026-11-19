@@ -41,6 +41,8 @@ export interface JourneyProps<T> {
   loop?: boolean;
   /** Desktop only: the playhead follows the mouse while it is over the timeline, with the drag's detents and ticks. */
   hoverScrub?: boolean;
+  /** Holds the `loop` wherever the playhead is (e.g. while the pointer is over the host's section); it resumes from there when false. */
+  paused?: boolean;
 }
 
 export interface JourneySettings {

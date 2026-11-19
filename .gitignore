@@ -8,3 +8,6 @@ playwright-report/
 .env.*
 !.env.example
 .DS_Store
+
+# Local sound assets (not for distribution)
+/assets/

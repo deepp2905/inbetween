@@ -61,9 +61,12 @@ function Section({ title, children, copy, reset, open, onToggle }: { title: stri
   </section>;
 }
 
-function NumericControl({ name, label, value, change, unit = '', disabled = false }: { name: NumericKey; label: string; value: number; change: (value: number) => void; unit?: string; disabled?: boolean }) {
+const UNIT_NAMES: Record<string, string> = { '%': 'percent', px: 'pixels', ms: 'milliseconds', '×': 'times' };
+
+/** Labelled slider with an editable value pill. Pass a setting `name` for its bounds, or explicit `bounds` ([min, max, step]). */
+export function NumericControl({ name, bounds, label, value, change, unit = '', disabled = false }: { name?: NumericKey; bounds?: readonly [number, number, number]; label: string; value: number; change: (value: number) => void; unit?: string; disabled?: boolean }) {
   const id = useId();
-  const [min, max, step] = settingBounds[name];
+  const [min, max, step] = bounds ?? (name ? settingBounds[name] : [0, 1, 0.01]);
   const multiplier = unit === '%' ? 100 : 1;
   const formatted = String(Number((value * multiplier).toFixed(3)));
   const [editing, setEditing] = useState(false);
@@ -80,7 +83,7 @@ function NumericControl({ name, label, value, change, unit = '', disabled = fals
       style={{ ['--ib-chars' as string]: Math.max(1, (editing ? draft : formatted).length), minWidth: editing ? editWidth : undefined }}
       // Any click on the pill (number, unit or padding) enters edit mode with the whole number selected.
       onPointerDown={event => { if (disabled || document.activeElement === input.current || event.button !== 0) return; event.preventDefault(); input.current?.focus(); }}>
-      <input ref={input} id={`${id}-number`} aria-label={`${label} value`} aria-description={unit ? `Value in ${unit === '%' ? 'percent' : unit === 'px' ? 'pixels' : 'milliseconds'}` : undefined} type="number" min={min * multiplier} max={max * multiplier} step={step * multiplier} value={editing ? draft : formatted} disabled={disabled}
+      <input ref={input} id={`${id}-number`} aria-label={`${label} value`} aria-description={unit ? `Value in ${UNIT_NAMES[unit] ?? unit}` : undefined} type="number" min={min * multiplier} max={max * multiplier} step={step * multiplier} value={editing ? draft : formatted} disabled={disabled}
         onFocus={event => { original.current = value; cancelled.current = false; setEditWidth(field.current?.offsetWidth); setDraft(formatted); setEditing(true); event.currentTarget.select(); }}
         onChange={event => { const text = event.currentTarget.value; setDraft(text); const next = Number(text) / multiplier; if (text !== '' && Number.isFinite(next) && next >= min && next <= max) change(next); }}
         onBlur={() => { if (!cancelled.current && draft.trim() !== '' && Number.isFinite(Number(draft))) change(Math.min(max, Math.max(min, Number(draft) / multiplier))); setEditing(false); }}

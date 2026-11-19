@@ -83,6 +83,7 @@ export function SiteFooter() {
     <p>Created by <a href="https://deeepatel.com" target="_blank" rel="noopener noreferrer">Deep Patel<FooterArrow /></a></p>
     <p className="site-footer-social">
       <FullscreenButton />
+      <a className="site-footer-playground" href="/playground">Playground</a>
       <a href="https://x.com/deepp2905" target="_blank" rel="noopener noreferrer">X</a>
       <a href="https://github.com/deepp2905/" target="_blank" rel="noopener noreferrer">GitHub</a>
     </p>

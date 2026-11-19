@@ -13,8 +13,8 @@ export interface Revision<T = unknown> {
 }
 
 /** Interaction moments a host can attach sound (or haptics) to. */
-export type SoundCue = 'tick' | 'toggleOn' | 'toggleOff';
-/** `at` is the 0–1 position of the version for `tick`. */
+export type SoundCue = 'tick' | 'toggleOn' | 'toggleOff' | 'notch';
+/** `at` is a 0–1 position: the version for `tick`, the speed for `notch`. */
 export type SoundHandler = (cue: SoundCue, detail?: { at?: number }) => void;
 
 export interface JourneyProps<T> {
@@ -33,7 +33,7 @@ export interface JourneyProps<T> {
   hint?: boolean;
   /** Called once the hint finishes, is interrupted, or is skipped (reduced motion). */
   onHintEnd?: () => void;
-  /** Called on scrub ticks and play/pause so the host can play sounds. Silent by default. */
+  /** Called on scrub ticks, play/pause and speed changes so the host can play sounds. Silent by default. */
   onSound?: SoundHandler;
 }
 

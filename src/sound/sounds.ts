@@ -112,7 +112,7 @@ export const sounds = defineSounds({
   },
   notch: {
     label: 'Notch',
-    use: 'Tweak panel slider steps',
+    use: 'Playback speed',
     layers: [
       { hz: 1300, to: 1500, glide: 10, ms: 22, gain: 0.014, wave: 'sine', cut: 3200, atk: 1 },
       { hz: 4000, ms: 6, gain: 0.002, noise: 'bandpass', q: 5, atk: 0.5 },

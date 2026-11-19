@@ -293,6 +293,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const current = SPEEDS.findIndex(option => option.rate === speed);
     const next = (current + step + SPEEDS.length) % SPEEDS.length;
     setSpeed(SPEEDS[next].rate);
+    cue('notch', { at: next / Math.max(1, SPEEDS.length - 1) });
     event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
   }
 
@@ -352,7 +353,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
             <span className="ib-speed-indicator" aria-hidden="true" />
             {SPEEDS.map(option => {
               const active = option.rate === speed;
-              return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => setSpeed(option.rate)}>
+              return <button key={option.rate} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => { if (!active) cue('notch', { at: SPEEDS.indexOf(option) / Math.max(1, SPEEDS.length - 1) }); setSpeed(option.rate); }}>
                 <span className="ib-speed-label">{option.label}</span>
               </button>;
             })}

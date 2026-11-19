@@ -35,6 +35,12 @@ export interface JourneyProps<T> {
   onHintEnd?: () => void;
   /** Called on scrub ticks, play/pause and speed changes so the host can play sounds. Silent by default. */
   onSound?: SoundHandler;
+  /** Show the play button and speed options under the ruler. Default true. */
+  controls?: boolean;
+  /** Ambient autoplay: plays forward, rewinds and repeats while on screen. Hovering pauses it; a touch, drag or key press stops it. */
+  loop?: boolean;
+  /** Desktop only: the playhead follows the mouse while it is over the timeline, with the drag's detents and ticks. */
+  hoverScrub?: boolean;
 }
 
 export interface JourneySettings {

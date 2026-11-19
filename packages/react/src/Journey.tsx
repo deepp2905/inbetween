@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { animate, AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
+import { animate, AnimatePresence, motion, MotionConfig, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettingsFor, PHONE_QUERY, sanitizeSettings } from './settings';
@@ -21,6 +21,11 @@ const HINT_STEPS = 7;
 /** Drag ticks: above this scrub speed (bars/second) click every 4th bar; back to every bar below the lower one. */
 const TICK_FAST_ABOVE = 14;
 const TICK_SLOW_BELOW = 8;
+/** Ambient loop (`loop`): one pass across the whole timeline, then a quick ease-in-out rewind. */
+const LOOP_FORWARD_MS = 4700;
+const LOOP_REWIND_MS = 400;
+/** Hover scrub: arriving on the timeline, the playhead eases to the cursor over this long instead of snapping. */
+const HOVER_CATCH_MS = 200;
 const HINT_LEG_MS = 800;
 const HINT_EASE = motionTokens.easeInOut.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
 // Rubber band: dragging past either end stretches the ruler (never the value). Tuned from the tweak panel's Rubber band section.
@@ -86,7 +91,7 @@ const RulerLabel = memo(function RulerLabel({ t, current, stretch, band, childre
   return <motion.span style={{ left: `${t * 100}%`, x }} data-current={current}>{children}</motion.span>;
 });
 
-export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound }: JourneyProps<T>) {
+export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false }: JourneyProps<T>) {
   const count = revisions.length;
   const phone = usePhone();
   // Starts from defaults that fit this many iterations (and phones); anything the host passes in `settings` wins.
@@ -125,6 +130,16 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const hinting = useRef(false);
   const hintEnd = useRef(onHintEnd);
   const soundHandler = useRef(onSound);
+  // Hover scrub and the ambient loop.
+  const root = useRef<HTMLElement>(null);
+  const inView = useInView(root, { amount: 0.25 });
+  const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
+  const [hovering, setHovering] = useState(false);
+  const hoverRef = useRef(false);
+  const hoverCatchUntil = useRef(0);
+  const looping = useRef(false);
+  const [loopStopped, setLoopStopped] = useState(false);
+  const loopActive = loop && !loopStopped;
   externalChange.current = onIndexChange;
   hintEnd.current = onHintEnd;
   soundHandler.current = onSound;
@@ -147,7 +162,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     const previousBar = barRef.current;
     if (bar !== previousBar) {
       barRef.current = bar;
-      if (dragging.current && !playing && !hinting.current && previousBar >= 0) {
+      if ((dragging.current || hoverRef.current) && !playing && !hinting.current && previousBar >= 0) {
         const now = performance.now(), scrub = scrubSpeed.current;
         const instant = Math.abs(bar - previousBar) / Math.max(1, now - scrub.at) * 1000;
         scrub.barsPerSecond = now - scrub.at > 250 ? instant * 0.5 : scrub.barsPerSecond * 0.6 + instant * 0.4;
@@ -166,7 +181,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     if (next !== selectedRef.current) {
       selectedRef.current = next;
       // Otherwise tick once per version the user moves through (keys, a tap's glide); stay quiet for autoplay and the hint.
-      if (!dragging.current && !playing && !hinting.current) cue('tick', { at: next / Math.max(1, count - 1) });
+      if (!dragging.current && !hoverRef.current && !looping.current && !playing && !hinting.current) cue('tick', { at: next / Math.max(1, count - 1) });
       if (playing) {
         targetRef.current = next;
         externalChange.current?.(next);
@@ -250,6 +265,31 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     animation.current = playback;
     return () => playback.stop();
   }, [playing, count, speed, position, previewWeights, reducedMotion, weightsAt]);
+  useEffect(() => {
+    if (!loop) return;
+    const change = () => setPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', change);
+    return () => document.removeEventListener('visibilitychange', change);
+  }, [loop]);
+  // Ambient loop: forward across the whole timeline, a quick rewind, repeat. Pauses while hovered, dragged,
+  // off screen or in a hidden tab, and resumes from wherever the playhead was left.
+  useEffect(() => {
+    if (!loopActive || hovering || scrubbing || grabbing || playing || reducedMotion || !inView || !pageVisible || count < 2) return;
+    let stopped = false;
+    let pass: AnimationPlaybackControls | undefined;
+    looping.current = true;
+    directPreview.current = null;
+    const last = count - 1;
+    const next = () => {
+      if (stopped) return;
+      const from = position.get();
+      pass = from >= last - 0.001
+        ? animate(position, 0, { duration: Math.max(0.1, from / last) * LOOP_REWIND_MS / 1000, ease: HINT_EASE, onComplete: next })
+        : animate(position, last, { duration: Math.max(0.2, (last - from) / last) * LOOP_FORWARD_MS / 1000, ease: 'linear', onComplete: next });
+    };
+    next();
+    return () => { stopped = true; looping.current = false; pass?.stop(); };
+  }, [loopActive, hovering, scrubbing, grabbing, playing, reducedMotion, inView, pageVisible, count, position]);
 
   function scrub(event: ChangeEvent<HTMLInputElement>) {
     scrubTo(Number(event.currentTarget.value));
@@ -289,11 +329,38 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   function pointerTick(clientX: number) {
     return Math.round(pointerPosition(clientX) / Math.max(1, count - 1) * divisions);
   }
+  /** Hover scrub: the playhead follows the mouse, easing over on arrival so it never snaps across the ruler. */
+  function hoverTo(clientX: number) {
+    const value = pointerPosition(clientX);
+    const target = reducedMotion ? Math.round(value) : detent(value, settings.detentStrength, divisions / Math.max(1, count - 1));
+    const now = performance.now();
+    if (!hoverRef.current) {
+      hoverRef.current = true;
+      setHovering(true);
+      interruptHint();
+      hoverCatchUntil.current = now + HOVER_CATCH_MS;
+      scrubSpeed.current = { at: now, barsPerSecond: 0, fast: false };
+    }
+    const remaining = hoverCatchUntil.current - now;
+    if (remaining > 0 && !reducedMotion) {
+      directPreview.current = null;
+      targetRef.current = Math.round(target);
+      animation.current?.stop();
+      animation.current = animate(position, target, { duration: remaining / 1000, ease: [0.23, 1, 0.32, 1] });
+    } else scrubTo(target);
+  }
+  function hoverLeave() {
+    if (!hoverRef.current) return;
+    hoverRef.current = false;
+    setHovering(false);
+    // With the loop running it takes over from here; otherwise settle on the nearest version.
+    if (!loopActive && !dragging.current) seek(Math.round(bound(position.get(), count)));
+  }
   function pointerMove(event: PointerEvent<HTMLInputElement>) {
     const value = pointerPosition(event.clientX);
-    if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      setHoveredTick(pointerTick(event.clientX));
-    }
+    const fineMouse = event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (fineMouse && !hoverScrub) setHoveredTick(pointerTick(event.clientX));
+    if (fineMouse && hoverScrub && !gesture.current) { hoverTo(event.clientX); return; }
     const active = gesture.current;
     if (!active || active.id !== event.pointerId) return;
     if (Math.abs(event.clientX - active.startX) > 4) active.moved = true;
@@ -307,6 +374,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   }
   function pointerDown(event: PointerEvent<HTMLInputElement>) {
     if (event.button !== 0 || !event.isPrimary || gesture.current || count < 2) return;
+    // A touch or pen takes the timeline over from the ambient loop for good; a mouse just pauses it while hovering.
+    if (event.pointerType !== 'mouse') setLoopStopped(true);
     interruptHint();
     // Native range track presses jump immediately; handle taps separately from drags.
     event.preventDefault();
@@ -332,7 +401,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   }
   function keyboard(event: KeyboardEvent<HTMLInputElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) return;
-    event.preventDefault(); setPlaying(false); interruptHint();
+    event.preventDefault(); setPlaying(false); setLoopStopped(true); interruptHint();
     const key = event.key;
     seek(key === 'Home' ? 0 : key === 'End' ? count - 1 : targetRef.current + (['ArrowRight', 'ArrowUp', 'PageUp'].includes(key) ? 1 : -1) * (key.startsWith('Page') ? 5 : 1), true);
   }
@@ -368,7 +437,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const labelStep = Math.max(1, Math.ceil((count - 1) / 6));
   const labels = revisions.map((revision, i) => ({ revision, i })).filter(({ i }) => i % labelStep === 0 || i === count - 1);
 
-  return <MotionConfig reducedMotion="user"><section className={`ib-journey ${className}`} aria-label={`${title} evolution`}>
+  return <MotionConfig reducedMotion="user"><section ref={root} className={`ib-journey ${className}`} aria-label={`${title} evolution`}>
     <h1 className="ib-sr-only">{title} evolution</h1>
     <div className="ib-visual" style={{ height: settings.previewHeight }}>
       <motion.div className="ib-preview-scale" style={{ scale: settings.scale }}>
@@ -383,10 +452,10 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       </div></div>
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>
-        <motion.input id={sliderId} ref={slider} className="ib-scrubber" style={{ x: stretch }} data-grabbing={grabbing || scrubbing || undefined} type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => setHoveredTick(null)} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={() => { finish(); setHoveredTick(null); }} />
+        <motion.input id={sliderId} ref={slider} className="ib-scrubber" style={{ x: stretch }} data-grabbing={grabbing || scrubbing || undefined} type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => { setHoveredTick(null); hoverLeave(); }} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={() => { finish(); setHoveredTick(null); hoverLeave(); }} />
       </div>
       {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <RulerLabel key={`${revision.id}-${bandKey}`} t={i / Math.max(1, count - 1)} current={i === selected} stretch={stretch} band={band}>{pad(i + 1)}</RulerLabel>)}</div>}
-      <div className="ib-transport">
+      {controls && <div className="ib-transport">
         <div className="ib-transport-pill">
           <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
             interruptHint();
@@ -412,8 +481,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
           </div>
           {toolbar && <div className="ib-view-toolbar">{toolbar}</div>}
         </div>
-      </div>
+      </div>}
     </div>
-    <span className="ib-sr-only" aria-live="polite">{!playing && !scrubbing && current ? `Iteration ${selected + 1}. ${current.label}` : ''}</span>
+    <span className="ib-sr-only" aria-live="polite">{!playing && !scrubbing && !hovering && !loopActive && current ? `Iteration ${selected + 1}. ${current.label}` : ''}</span>
   </section></MotionConfig>;
 }

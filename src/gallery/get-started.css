@@ -17,8 +17,12 @@
 .site-footer p{margin:0}
 .site-footer-arrow{flex-shrink:0}
 .site-footer-social{display:flex;gap:20px}
-.site-footer a{display:inline-flex;align-items:center;gap:4px;color:#222;text-decoration:none;text-underline-offset:3px}
-@media(hover:hover) and (pointer:fine){.get-started-copy:hover{background:#f1f1f1;color:#333}.site-footer a:hover{text-decoration:underline}}
+.site-footer a,.site-footer-button{display:inline-flex;align-items:center;gap:4px;color:#222;text-decoration:none;text-underline-offset:3px}
+.site-footer-button{padding:0;border:0;background:none;font:inherit;line-height:inherit;cursor:pointer;border-radius:var(--ib-radius-small)}
+.site-footer-button:focus-visible{outline:2px solid #222;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.get-started-copy:hover{background:#f1f1f1;color:#333}.site-footer a:hover,.site-footer-button:hover{text-decoration:underline}}
 @media(max-width:760px){.get-started-section{margin-top:128px}.get-started-intro{margin-bottom:24px}.get-started-intro h2{font-size:26px;letter-spacing:-.6px}.get-started-card{min-height:320px;padding:40px 20px;border-radius:var(--ib-radius-round)}.get-started-command{padding-left:12px;gap:0}.get-started-command code{font-size:12px}.get-started-shell{margin-right:8px}.site-footer{margin-top:112px;flex-wrap:nowrap;gap:16px;font-size:14px}.site-footer p{white-space:nowrap}.site-footer-social{gap:16px}}
+/* The footer stays on one line; below 400px there's no room for the full-screen button too. */
+@media(max-width:399px){.site-footer-button{display:none}}
 @media(max-width:520px){.get-started-actions{flex-direction:column}.get-started-command{flex:none;width:100%}.get-started-content .copy-prompt{width:100%}}
 @media(prefers-reduced-motion:reduce){.get-started-copy{transition:none}.get-started-copy:active{scale:1}}

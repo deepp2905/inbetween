@@ -3,7 +3,7 @@ import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useR
 import { IconAdjustmentsHorizontal, IconArrowUpRight, IconX } from '@tabler/icons-react';
 import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
-import type { Example } from './examples';
+import { MOBILE_QUERY, type Example } from './examples';
 import { play, playCue } from '../sound';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
@@ -27,6 +27,9 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
   const dialog = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  // On phones the panel is a bottom card, so it rises in and drops out; on desktop it slides from the right.
+  const [mobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
+  const panelOffset = mobile ? { y: 24 } : { x: 24 };
   const [hintDone, setHintDone] = useState(false);
   const hintActive = hint && !reduced && !hintDone;
   const dragControls = useDragControls();
@@ -106,9 +109,9 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
         {/* Floats over the journey, so opening it never reflows the preview. */}
         <AnimatePresence>
           {panelOpen && <motion.div key="panel" className="drawer-panel"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ ...(reduced ? { opacity: 0 } : { opacity: 0, x: 24 }), transition: { duration: 0.15, ease: PANEL_EASE } }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, ...panelOffset }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            exit={{ ...(reduced ? { opacity: 0 } : { opacity: 0, ...panelOffset }), transition: { duration: 0.15, ease: PANEL_EASE } }}
             transition={{ duration: reduced ? 0.15 : 0.3, ease: PANEL_EASE }}>
             <TweakPanel settings={settings} onChange={onSettingsChange} onClose={closePanel} />
           </motion.div>}

@@ -24,9 +24,17 @@ export interface Example<T = any> {
 
 function example<T>(value: Example<T>): Example { return value as Example; }
 
-/** The settings an example's timeline opens with. */
+/** Phone layout, matching the 760px breakpoint in app.css. */
+export const MOBILE_QUERY = '(max-width: 760px)';
+
+/** The settings an example's timeline opens with; phones get a tighter, shorter ruler. */
 export function settingsFor(example: Example | null | undefined): JourneySettings {
-  return { ...defaultSettings, ...example?.timeline };
+  const settings = { ...defaultSettings, ...example?.timeline };
+  if (typeof window === 'undefined' || !window.matchMedia(MOBILE_QUERY).matches) return settings;
+  return {
+    ...settings, barSpacing: 4, barThickness: 1, maxBarHeight: 84,
+    ...(example && example.revisions.length < 12 ? { barsPerRevision: 3 } : {}),
+  };
 }
 
 export const examples: Example[] = [

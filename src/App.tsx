@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig, motionValue, useReducedMotion } from 'framer-motion';
 import type { JourneySettings } from '@inbetween/react';
 import { examples, settingsFor, type Example } from './gallery/examples';
 import { ExampleTile } from './gallery/ExampleTile';
@@ -11,19 +11,63 @@ import { WireframeSection } from './gallery/WireframeSection';
 import { GetStartedSection, SiteFooter } from './gallery/GetStartedSection';
 import { play } from './sound';
 
-/** Brand mark (not a link): a click or tap plays the save sound and runs a short wave through the bars (the wave always finishes once started). */
+const LOGO_BARS = [10, 18, 25, 18, 10];
+/** Each click kicks every bar's spring (left to right, 50ms apart): it overshoots, dips and settles. */
+const LOGO_KICK = 9;
+/** Fast click spamming keeps it lively but bounded: each kick shrinks with how far the bar is already stretched,
+ *  reaching nothing at 1.5x, and velocity is capped. */
+const LOGO_HEADROOM = 0.5;
+const LOGO_MAX_VELOCITY = 16;
+/** Spring per bar (mass 1): stiffness 400 and damping 8 overshoot, dip and settle in about a second. */
+const LOGO_STIFFNESS = 400;
+const LOGO_DAMPING = 8;
+
+/** Brand mark (not a link): a click or tap plays the save sound and sends a springy wave through the bars.
+ *  Each bar is a live spring; a click just adds velocity, so the wave is interruptible and click spamming stacks smoothly.
+ *  (Integrated here rather than with animate(): Framer skips an animation whose start and target are both 1.) */
 function Logo() {
-  const [waving, setWaving] = useState(false);
-  const timer = useRef<number>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  function wave() {
-    if (waving) return;
-    setWaving(true);
-    timer.current = window.setTimeout(() => setWaving(false), 1000);
+  const reduced = useReducedMotion();
+  const scales = useMemo(() => LOGO_BARS.map(() => motionValue(1)), []);
+  const springs = useRef(LOGO_BARS.map(() => ({ x: 1, v: 0 })));
+  const frame = useRef(0);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => { cancelAnimationFrame(frame.current); timers.current.forEach(window.clearTimeout); }, []);
+  function run() {
+    if (frame.current) return;
+    let previous = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - previous) / 1000);
+      previous = now;
+      let moving = false;
+      springs.current.forEach((s, i) => {
+        // Semi-implicit Euler in small substeps stays stable at this stiffness.
+        for (let t = 0; t < dt; t += 1 / 240) {
+          const h = Math.min(1 / 240, dt - t);
+          s.v += (-LOGO_STIFFNESS * (s.x - 1) - LOGO_DAMPING * s.v) * h;
+          s.x += s.v * h;
+        }
+        if (Math.abs(s.x - 1) < 0.001 && Math.abs(s.v) < 0.01) { s.x = 1; s.v = 0; } else moving = true;
+        scales[i].set(s.x);
+      });
+      frame.current = moving ? requestAnimationFrame(step) : 0;
+    };
+    frame.current = requestAnimationFrame(step);
+  }
+  function kick() {
+    play('save');
+    if (reduced) return;
+    springs.current.forEach((s, i) => {
+      timers.current.push(window.setTimeout(() => {
+        const room = Math.max(0, 1 - Math.max(0, s.x - 1) / LOGO_HEADROOM);
+        s.v = Math.max(-LOGO_MAX_VELOCITY, Math.min(LOGO_MAX_VELOCITY, s.v + LOGO_KICK * room));
+        run();
+      }, i * 50));
+    });
+    if (timers.current.length > 50) timers.current = timers.current.slice(-25);
   }
   return <div className="brand-group">
-    <span className="brand logo" data-waving={waving} onClick={() => { play('save'); wave(); }}>
-      <span className="logo-mark" aria-hidden="true">{[10, 18, 25, 18, 10].map((h, i) => <span key={i} className="logo-bar" style={{ height: h }} />)}</span>
+    <span className="brand logo" onClick={kick}>
+      <span className="logo-mark" aria-hidden="true">{LOGO_BARS.map((h, i) => <motion.span key={i} className="logo-bar" style={{ height: h, scaleY: scales[i] }} />)}</span>
       <span className="logo-name">inbetween</span>
     </span>
     <span className="badge-beta">BETA</span>

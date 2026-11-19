@@ -112,8 +112,8 @@ export const sounds = defineSounds({
   close: {
     label: 'Close',
     use: 'Drawer closes',
-    // The open bubble again, a third higher, 30% quicker and a touch quieter: a light pop rather than a drop.
-    layers: retune(OPEN, 1.25, 0.7, 0.85),
+    // The open bubble again, a third higher, twice as quick and a touch quieter: a light pop rather than a drop.
+    layers: retune(OPEN, 1.25, 0.5, 0.85),
   },
   copy: {
     label: 'Copy',

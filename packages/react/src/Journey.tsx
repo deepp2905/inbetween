@@ -79,8 +79,6 @@ const RulerLabel = memo(function RulerLabel({ t, current, stretch, band, childre
 export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound }: JourneyProps<T>) {
   const count = revisions.length;
   const settings = useMemo(() => sanitizeSettings({ ...defaultSettings, ...supplied }), [supplied]);
-  /** Ruler bars across the whole timeline (capped so long histories stay light); also the detent notches. */
-  const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
   const initial = Math.round(bound(controlledIndex ?? initialIndex, count));
   const position = useMotionValue(initial);
   // What the ruler and playhead show: mirrors `position`, except during the intro hint, when only it moves.
@@ -231,18 +229,15 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       }, 1000 / speed);
       return () => clearInterval(timer);
     }
-    // One linear clock for the entire journey (no per-revision dwell or easing restart), passed through the same per-bar
-    // detents as a drag: the playhead holds on each bar and snaps to the next, and the total duration is unchanged.
-    const perBar = divisions / Math.max(1, count - 1);
-    const playback = animate(position.get(), count - 1, {
+    // One clock for the entire journey: no per-revision dwell or easing restart.
+    const playback = animate(position, count - 1, {
       type: 'tween', ease: 'linear',
       duration: (count - 1 - position.get()) / speed,
-      onUpdate: clock => position.set(detent(clock, settings.detentStrength, perBar)),
       onComplete: () => setPlaying(false),
     });
     animation.current = playback;
     return () => playback.stop();
-  }, [playing, count, speed, position, previewWeights, reducedMotion, weightsAt, divisions, settings.detentStrength]);
+  }, [playing, count, speed, position, previewWeights, reducedMotion, weightsAt]);
 
   function scrub(event: ChangeEvent<HTMLInputElement>) {
     scrubTo(Number(event.currentTarget.value));
@@ -343,6 +338,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
 
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
   const current = revisions[selected] ?? revisions[0];
+  const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
   const band = useMemo<StretchShape>(() => ({ reach: settings.stretchReach, falloff: settings.stretchFalloff, max: settings.stretchMax, thinning: settings.stretchThinning }), [settings.stretchReach, settings.stretchFalloff, settings.stretchMax, settings.stretchThinning]);
   const bandKey = `${band.reach}-${band.falloff}-${band.max}-${band.thinning}`;
   const shape = useMemo<SwellShape>(() => ({ rest: settings.restHeight, spread: settings.swellWidth, strength: settings.swellStrength }), [settings.restHeight, settings.swellWidth, settings.swellStrength]);

@@ -17,7 +17,7 @@ export const settingBounds = {
   swellWidth: [0.5, 12, 0.1], swellStrength: [0, 1, 0.05], timelineWidth: [320, 1400, 10],
   stretchMax: [0, 120, 1], stretchResistance: [0.25, 16, 0.05], stretchReach: [0.05, 1, 0.01], stretchFalloff: [1, 6, 0.5],
   stretchRelease: [80, 800, 10], stretchBounce: [0, 0.6, 0.05], stretchThinning: [0, 1, 0.01],
-  detentStrength: [0, 0.95, 0.05],
+  detentStrength: [0, 1, 0.05],
 } as const;
 
 const hex = /^#[0-9a-f]{6}$/i;

@@ -41,7 +41,7 @@
 .pg-presets .ib-save-preset>input:focus-visible,.pg-presets .ib-save-preset>button:focus-visible,.pg-presets .ib-preset-trigger:focus-visible{outline:2px solid #222;outline-offset:2px}
 .pg .ib-preset-list{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;font-size:12px;line-height:18px;letter-spacing:-.02em}
 .pg .ib-preset-list:focus-visible{outline:none}
-.pg-presets-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-3);padding-top:var(--ib-space-3);border-top:1px solid var(--ib-line)}
+.pg-presets-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-3)}
 .pg-live{display:flex;align-items:center;gap:6px;min-width:0;margin:0}
 .pg-live-dot{width:6px;height:6px;flex-shrink:0;border-radius:50%;background:#30a46c}
 .pg-live-dot[data-pending=true]{background:#d6d6d6}

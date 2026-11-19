@@ -105,7 +105,13 @@
 
 @media(max-width:760px){
   .home{padding:var(--ib-space-4) var(--ib-space-4) var(--ib-space-10)}
-  .home-header{margin-bottom:var(--ib-space-5)}
+  .home-header{margin-bottom:var(--ib-space-5);gap:var(--ib-space-3)}
+  /* Phone nav: tighter brand, and a text-only Copy prompt pill so logo + both buttons fit down to 320px. */
+  .brand-group,.brand{gap:8px}
+  .logo-name{font-size:18px;letter-spacing:-.7px}
+  .badge-beta{margin-left:0;padding:2px 5px;font-size:10px;line-height:13px}
+  .home-header .copy-prompt{width:112px}
+  .home-header .copy-icon{display:none}
   .hero{margin:88px 0 48px}
   .hero h1{margin-bottom:16px;font-size:clamp(26px,8.2vw,32px);letter-spacing:-.03em;line-height:1.2}
   .gallery{grid-template-columns:minmax(0,1fr);gap:var(--ib-space-3)}
@@ -118,5 +124,6 @@
   .drawer .ib-journey{border-radius:0}
 }
 @media(hover:none){.tile-arrow{display:block}.tile:has(.tile-open:active){scale:.98;background:#e8e8e8}}
-@media(pointer:coarse){.tweak-toggle,.drawer-close{width:44px;height:44px}.copy-prompt{height:44px}}
+@media(max-width:360px){.badge-beta{display:none}}
+@media(pointer:coarse){.tweak-toggle,.drawer-close,.sound-toggle{width:44px;height:44px}.copy-prompt{height:44px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.tweak-toggle{transition:color 120ms ease}.drawer-close{transition:background-color 120ms ease,color 120ms ease}.copy-prompt,.tile{transition:background-color 150ms ease}.copy-prompt:active,.drawer-close:active,.tweak-toggle:active,.tile:has(.tile-open:active),.tile:has(.tile-open:active) .tile-scrim-label{scale:1}.logo[data-waving=true] .logo-bar{animation:none}.hero h1,.hero p,.gallery{animation:none}}

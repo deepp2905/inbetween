@@ -1,8 +1,8 @@
-import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { animate, AnimatePresence, motion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { IsolatedPreview } from './IsolatedPreview';
-import { defaultSettings, sanitizeSettings } from './settings';
+import { defaultSettingsFor, PHONE_QUERY, sanitizeSettings } from './settings';
 import { motionTokens } from './tokens';
 import type { JourneyProps, RevisionRenderContext, SoundHandler } from './types';
 import './styles.css';
@@ -48,6 +48,16 @@ const detent = (value: number, strength: number, perUnit: number) => {
   return (n + (a + b > 0 ? a / (a + b) : f)) / perUnit;
 };
 
+/** Live phone-breakpoint match, so the default ruler follows a resize or rotation. */
+function subscribePhone(onChange: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const query = window.matchMedia(PHONE_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+const readPhone = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_QUERY).matches;
+const usePhone = () => useSyncExternalStore(subscribePhone, readPhone, () => false);
+
 interface SwellShape { rest: number; spread: number; strength: number }
 
 /** A bar's height as a fraction of the max: the swell around the playhead, times any rubber-band thinning. */
@@ -78,7 +88,9 @@ const RulerLabel = memo(function RulerLabel({ t, current, stretch, band, childre
 
 export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound }: JourneyProps<T>) {
   const count = revisions.length;
-  const settings = useMemo(() => sanitizeSettings({ ...defaultSettings, ...supplied }), [supplied]);
+  const phone = usePhone();
+  // Starts from defaults that fit this many iterations (and phones); anything the host passes in `settings` wins.
+  const settings = useMemo(() => sanitizeSettings({ ...defaultSettingsFor(count, phone), ...supplied }), [supplied, count, phone]);
   const initial = Math.round(bound(controlledIndex ?? initialIndex, count));
   const position = useMotionValue(initial);
   // What the ruler and playhead show: mirrors `position`, except during the intro hint, when only it moves.

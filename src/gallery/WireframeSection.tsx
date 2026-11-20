@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { Journey, type JourneySettings } from '@inbetween/react';
 import { useField, type NumericKey } from '../demo/interpolate';
@@ -57,16 +57,30 @@ function WireframeScreen({ position }: { position: MotionValue<number> }) {
   </svg>;
 }
 
+/** After the mouse has been in the section (hovering or dragging), the loop waits this long once it leaves before easing back in. */
+const RESUME_DELAY_MS = 4500;
+
 export function WireframeSection() {
-  // The loop only runs while the mouse is outside this section; inside, it holds wherever the playhead is.
+  // The loop only runs while the mouse is outside this section; inside, it holds wherever the playhead is,
+  // and after leaving it holds a few seconds more so what the visitor left on stays put for a moment.
   const [pointerInside, setPointerInside] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const resumeTimer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
+  function enter() { window.clearTimeout(resumeTimer.current); setPointerInside(true); }
+  function leave() {
+    setPointerInside(false);
+    setHolding(true);
+    window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => setHolding(false), RESUME_DELAY_MS);
+  }
   return <section className="wireframe-section" aria-labelledby="wireframe-title"
-    onPointerEnter={event => { if (event.pointerType === 'mouse') setPointerInside(true); }}
-    onPointerLeave={event => { if (event.pointerType === 'mouse') setPointerInside(false); }}>
+    onPointerEnter={event => { if (event.pointerType === 'mouse') enter(); }}
+    onPointerLeave={event => { if (event.pointerType === 'mouse') leave(); }}>
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
     <div className="wireframe-card">
       {/* The real timeline: loops on its own, drag (or tap) to take over; hovering never moves it, and there are no play controls. */}
-      <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={SETTINGS} controls={false} loop paused={pointerInside} onSound={playCue}
+      <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={SETTINGS} controls={false} loop paused={pointerInside || holding} onSound={playCue}
         renderRevision={(_, context) => <WireframeScreen position={context.position} />} />
       <p className="wireframe-hint">Drag to watch it take shape</p>
     </div>

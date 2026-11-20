@@ -1,4 +1,11 @@
-.fb{--fb-ease:cubic-bezier(.23,1,.32,1);max-width:960px;margin-inline:auto;padding:clamp(96px,22vh,220px) var(--ib-space-6,24px) var(--ib-space-12,96px)}
+.fb{--fb-ease:cubic-bezier(.23,1,.32,1);box-sizing:border-box;display:flex;flex-direction:column;min-height:100dvh;max-width:960px;margin-inline:auto;--fb-edge:clamp(96px,22vh,220px);padding:var(--fb-edge) var(--ib-space-6,24px)}
+
+/* QR to X, pushed toward the bottom of the page (at least 64px below the field), kept quiet so the question still leads. */
+.fb-social{width:fit-content;margin-top:auto;padding-top:64px;display:flex;flex-direction:column;align-items:center;gap:var(--ib-space-2,8px)}
+/* The 8px white padding is the code's quiet zone (about 2 modules), so it scans on any background.
+   The border matches the site's line colour (--ib-line). */
+.fb-qr{box-sizing:border-box;display:block;flex:none;width:115px;height:115px;padding:8px;border:1px solid #eaeaea;color:#222;background:#fff;border-radius:16px}
+.fb-social-label{margin:0;color:#8a8a8a;font-size:15px;line-height:20px}
 .fb-question{display:block;margin-bottom:var(--ib-space-4,16px);color:#222;font-size:19px;line-height:28px;transition:color 300ms var(--fb-ease)}
 /* Once typing starts, the question steps back so the answer leads. */
 .fb:has(.fb-input:not(:placeholder-shown)) .fb-question{color:#a3a3a3}

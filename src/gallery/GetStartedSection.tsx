@@ -82,9 +82,9 @@ export function SiteFooter() {
   return <footer className="site-footer">
     <p>Created by <a href="https://x.com/deepp2905" target="_blank" rel="noopener noreferrer">Deep Patel<FooterArrow /></a></p>
     <p className="site-footer-social">
-      <FullscreenButton />
-      <a className="site-footer-feedback" href="/feedback">Write feedback</a>
       <a className="site-footer-playground" href="/playground">Audio settings</a>
+      <a className="site-footer-feedback" href="/feedback">Write feedback</a>
+      <FullscreenButton />
     </p>
   </footer>;
 }

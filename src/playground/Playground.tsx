@@ -65,6 +65,12 @@ function PresetsCard({ values }: { values: SoundValues }) {
   return <section className="pg-controls pg-presets" aria-labelledby="pg-presets-title">
     <header className="pg-card-header">
       <h2 id="pg-presets-title">Presets</h2>
+      <div className="pg-card-actions">
+        <button type="button" className="pg-reset pg-apply" disabled={applied} onClick={applyToSite}>
+          {applied ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconWorldUpload size={14} stroke={1.75} aria-hidden="true" />}
+          {applied ? 'Applied' : 'Apply to site'}
+        </button>
+      </div>
     </header>
     <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); save(); }}>
       <input ref={nameInput} aria-label="Preset name" aria-invalid={nameInvalid || undefined} data-invalid={nameInvalid || undefined} placeholder="Name this preset" maxLength={60} value={name}
@@ -75,12 +81,6 @@ function PresetsCard({ values }: { values: SoundValues }) {
       onApply={preset => { loadValues(preset.settings); setSelectedId(preset.id); }}
       onDelete={id => { const gone = presets.find(p => p.id === id); if (soundPresets.remove(id)) { play('delete'); if (id === selectedId) setSelectedId(''); announce(`Deleted ${gone?.name ?? 'preset'}`); } }} />
     <p className="pg-presets-message" role="status" aria-live="polite">{message}</p>
-    <footer className="pg-card-actions">
-      <button type="button" className="pg-reset pg-apply" disabled={applied} onClick={applyToSite}>
-        {applied ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconWorldUpload size={14} stroke={1.75} aria-hidden="true" />}
-        {applied ? 'Applied' : 'Apply to site'}
-      </button>
-    </footer>
   </section>;
 }
 
@@ -143,16 +143,16 @@ export function Playground() {
     <section className="pg-controls pg-character" aria-labelledby="pg-character-title">
       <header className="pg-card-header">
         <h2 id="pg-character-title">Character</h2>
+        <div className="pg-card-actions">
+          <button type="button" className="pg-reset" disabled={!edited} onClick={reset}><IconRotate2 size={14} stroke={1.75} aria-hidden="true" />Reset</button>
+          <button type="button" className="pg-reset" onClick={copyValues}>
+            {copyState === 'copied' ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconCopy size={14} stroke={1.75} aria-hidden="true" />}
+            <span aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy values'}</span>
+          </button>
+        </div>
       </header>
       {CHARACTER.map(({ key, label, ends, unit, bounds }) => <EndsControl key={key} label={label} unit={unit} bounds={bounds} ends={ends} value={character[key]} change={value => soundSettings.setCharacter({ [key]: value })} />)}
       <EndsControl label="Pitch" unit="×" bounds={PITCH_BOUNDS} ends={['Low', 'High']} value={pitch} change={soundSettings.setPitch} />
-      <footer className="pg-card-actions">
-        <button type="button" className="pg-reset" disabled={!edited} onClick={reset}><IconRotate2 size={14} stroke={1.75} aria-hidden="true" />Reset</button>
-        <button type="button" className="pg-reset" onClick={copyValues}>
-          {copyState === 'copied' ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconCopy size={14} stroke={1.75} aria-hidden="true" />}
-          <span aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy values'}</span>
-        </button>
-      </footer>
     </section>
 
     <PresetsCard values={values} />

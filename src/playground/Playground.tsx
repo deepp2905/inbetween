@@ -46,7 +46,6 @@ function PresetsCard({ values }: { values: SoundValues }) {
   const announce = (text: string) => { setMessage(text); window.clearTimeout(messageTimer.current); messageTimer.current = window.setTimeout(() => setMessage(''), 2500); };
 
   const applied = sameValues(values, site);
-  const livePreset = presets.find(p => sameValues(p.settings, site));
 
   function save() {
     const result = soundPresets.save(name, values);
@@ -66,7 +65,11 @@ function PresetsCard({ values }: { values: SoundValues }) {
 
   return <section className="pg-controls pg-presets" aria-labelledby="pg-presets-title">
     <header className="pg-card-header">
-      <div><h2 id="pg-presets-title">Presets</h2><p>Save a sound, load it back, apply it to the site</p></div>
+      <h2 id="pg-presets-title">Presets</h2>
+      <button type="button" className="pg-reset pg-apply" disabled={applied} onClick={applyToSite}>
+        {applied ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconWorldUpload size={14} stroke={1.75} aria-hidden="true" />}
+        {applied ? 'Applied' : 'Apply to site'}
+      </button>
     </header>
     <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); save(); }}>
       <input ref={nameInput} aria-label="Preset name" aria-invalid={nameInvalid || undefined} data-invalid={nameInvalid || undefined} placeholder="Name this preset" maxLength={60} value={name}
@@ -76,13 +79,6 @@ function PresetsCard({ values }: { values: SoundValues }) {
     <PresetMenu presets={presets} selectedId={selectedId} settings={values} same={sameValues}
       onApply={preset => { loadValues(preset.settings); setSelectedId(preset.id); }}
       onDelete={id => { const gone = presets.find(p => p.id === id); if (soundPresets.remove(id)) { play('delete'); if (id === selectedId) setSelectedId(''); announce(`Deleted ${gone?.name ?? 'preset'}`); } }} />
-    <footer className="pg-presets-footer">
-      <p className="pg-live"><span className="pg-live-dot" data-pending={!applied} aria-hidden="true" />{applied ? 'Live on site:' : 'On site now:'}<span className="pg-live-name">{livePreset ? livePreset.name : 'Custom'}</span></p>
-      <button type="button" className="pg-reset pg-apply" disabled={applied} onClick={applyToSite}>
-        {applied ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconWorldUpload size={14} stroke={1.75} aria-hidden="true" />}
-        {applied ? 'Applied' : 'Apply to site'}
-      </button>
-    </footer>
     <p className="pg-presets-message" role="status" aria-live="polite">{message}</p>
   </section>;
 }
@@ -126,18 +122,27 @@ export function Playground() {
     </header>
 
     <div className="pg-intro">
-      <h1>Audio Settings</h1>
-      <p>Soft, tactile presses with a bubbly lift. Tap to listen.</p>
+      <div>
+        <h1>Audio Settings</h1>
+        <p>Soft, tactile presses with a bubbly lift. Tap to listen.</p>
+      </div>
+      {/* Site-wide switch: off hides the homepage sound button and silences the site; previews here still play. */}
+      <label className="pg-audio" title="Off hides the sound button on the homepage and turns its sounds off. Previews here still play.">
+        <span>Audio on site</span>
+        <button type="button" role="switch" className="pg-switch" aria-checked={available} aria-label="Audio on the website" onClick={() => soundSettings.setAvailable(!available)}><span aria-hidden="true" /></button>
+      </label>
     </div>
 
-    <section className="pg-controls pg-audio" aria-labelledby="pg-audio-title">
-      <div><h2 id="pg-audio-title">Audio on the website</h2><p>Off hides the sound button on the homepage and turns its sounds off. Previews here still play.</p></div>
-      <button type="button" role="switch" className="pg-switch" aria-checked={available} aria-labelledby="pg-audio-title" onClick={() => soundSettings.setAvailable(!available)}><span aria-hidden="true" /></button>
+    <section className="pg-grid" aria-label="Sounds">
+      {soundNames.map(name => <button key={name} type="button" className="pg-sound" onClick={() => play(name)}>
+        <span className="pg-sound-name">{sounds[name].label}</span>
+        <span className="pg-sound-use">{sounds[name].use}</span>
+      </button>)}
     </section>
 
     <section className="pg-controls pg-character" aria-labelledby="pg-character-title">
       <header className="pg-card-header">
-        <div><h2 id="pg-character-title">Character</h2><p>Shapes every sound at once</p></div>
+        <h2 id="pg-character-title">Character</h2>
         <div className="pg-card-actions">
           <button type="button" className="pg-reset" disabled={!edited} onClick={reset}><IconRotate2 size={14} stroke={1.75} aria-hidden="true" />Reset</button>
           <button type="button" className="pg-reset" onClick={copyValues}>
@@ -151,12 +156,5 @@ export function Playground() {
     </section>
 
     <PresetsCard values={values} />
-
-    <section className="pg-grid" aria-label="Sounds">
-      {soundNames.map(name => <button key={name} type="button" className="pg-sound" onClick={() => play(name)}>
-        <span className="pg-sound-name">{sounds[name].label}</span>
-        <span className="pg-sound-use">{sounds[name].use}</span>
-      </button>)}
-    </section>
   </main>;
 }

@@ -2,25 +2,23 @@
 .pg-header{display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-4);min-height:44px;margin-bottom:var(--ib-space-12)}
 .pg-back{display:inline-flex;align-items:center;gap:6px;color:#737373;font-size:14px;text-decoration:none;border-radius:var(--ib-radius-small);transition:color 150ms ease}
 
-.pg-intro{margin-bottom:var(--ib-space-8)}
+/* Title block: page title and subtitle on the left, the site audio switch on the right. */
+.pg-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ib-space-4);margin-bottom:var(--ib-space-8)}
 .pg-intro h1{margin:0 0 var(--ib-space-2);color:#222;font-size:28px;font-weight:600;letter-spacing:-.6px;line-height:1.2}
 .pg-intro p{margin:0;color:#737373;font-size:15px;line-height:1.5;text-wrap:pretty}
 
 /* Hosts the tweak panel's NumericControl, so it borrows the panel's colour variables and type. */
 .pg-controls{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ib-space-4) var(--ib-space-6);margin-bottom:var(--ib-space-6);padding:var(--ib-space-4);border-radius:var(--ib-radius-large);box-shadow:0 0 0 1px var(--ib-line);color:var(--ib-muted);font-size:12px;line-height:18px;letter-spacing:-.02em}
-/* Audio on the website: one row with a pill switch on the right. */
-.pg-audio{display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-4)}
-.pg-audio h2{margin:0;color:var(--ib-ink);font-size:13px;font-weight:550;letter-spacing:-.02em}
-.pg-audio p{margin:0;color:var(--ib-muted);text-wrap:pretty}
+.pg-audio{display:inline-flex;align-items:center;gap:var(--ib-space-2);flex-shrink:0;margin-top:var(--ib-space-1);color:#737373;font-size:13px;white-space:nowrap;cursor:pointer}
 .pg-switch{position:relative;flex-shrink:0;width:36px;height:22px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:#d9d9d9;cursor:pointer;transition:background-color 160ms ease}
 .pg-switch>span{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .18);transition:transform 200ms cubic-bezier(.23,1,.32,1)}
 .pg-switch[aria-checked=true]{background:#222}
 .pg-switch[aria-checked=true]>span{transform:translateX(14px)}
 .pg-switch:focus-visible{outline:2px solid #222;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.pg-switch,.pg-switch>span{transition:none}}
-.pg-card-header{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ib-space-3)}
-.pg-card-header h2{margin:0;color:var(--ib-ink);font-size:13px;font-weight:550;letter-spacing:-.02em}
-.pg-card-header p{margin:0;color:var(--ib-muted)}
+.pg-card-header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-3)}
+/* Same type as the sound cards' names (.pg-sound-name). */
+.pg-card-header h2{margin:0;color:var(--ib-ink);font-size:15px;font-weight:550;letter-spacing:-.2px}
 .pg-reset{display:inline-flex;align-items:center;gap:var(--ib-space-1);height:28px;padding:0 10px;border:0;border-radius:var(--ib-radius-pill);background:var(--ib-field);color:var(--ib-ink);font-size:12px;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease,scale 150ms var(--ib-ease-out)}
 .pg-reset:disabled{opacity:.45;cursor:default}
 .pg-reset:active:not(:disabled){scale:.97}
@@ -31,7 +29,7 @@
 @media(hover:hover) and (pointer:fine){.pg-reset:not(:disabled):hover{background:#ebebeb}}
 .pg-controls .ib-value-input input:focus-visible,.pg-controls .ib-slider>input[type=range]:focus-visible{outline:none}
 
-.pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--ib-space-2)}
+.pg-grid{margin-bottom:var(--ib-space-6);display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--ib-space-2)}
 .pg-sound{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ib-space-1);min-height:84px;padding:var(--ib-space-4);border:0;border-radius:var(--ib-radius-large);background:#f6f6f6;color:#222;text-align:left;cursor:pointer;user-select:none;transition:background-color 150ms ease,scale 150ms var(--ib-ease-out)}
 .pg-sound:active{scale:.97;background:#efefef}
 .pg-sound-name{font-size:15px;font-weight:550;letter-spacing:-.2px}
@@ -51,11 +49,6 @@
 .pg-presets .ib-save-preset>input:focus-visible,.pg-presets .ib-save-preset>button:focus-visible,.pg-presets .ib-preset-trigger:focus-visible{outline:2px solid #222;outline-offset:2px}
 .pg .ib-preset-list{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;font-size:12px;line-height:18px;letter-spacing:-.02em}
 .pg .ib-preset-list:focus-visible{outline:none}
-.pg-presets-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-3)}
-.pg-live{display:flex;align-items:center;gap:6px;min-width:0;margin:0}
-.pg-live-dot{width:6px;height:6px;flex-shrink:0;border-radius:50%;background:#30a46c}
-.pg-live-dot[data-pending=true]{background:#d6d6d6}
-.pg-live-name{overflow:hidden;color:var(--ib-ink);font-weight:550;text-overflow:ellipsis;white-space:nowrap}
 .pg-apply{flex-shrink:0}
 .pg-apply:not(:disabled){background:#222;color:#fff}
 @media(hover:hover) and (pointer:fine){.pg-apply:not(:disabled):hover{background:#000}}

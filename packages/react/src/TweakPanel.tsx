@@ -138,6 +138,9 @@ interface MenuPlacement { top?: number; bottom?: number; left: number; width: nu
  * asks "Delete?" before removing. Positioned against the panel, so the section's
  * scroll container never clips it.
  */
+/** Green dot + "Active", beside the name of the preset in use. */
+const ActiveMark = () => <span className="ib-preset-active"><span aria-hidden="true" />Active</span>;
+
 export interface PresetMenuItem<S> { id: string; name: string; settings: S; builtIn?: boolean }
 export interface PresetMenuProps<S> {
   presets: readonly PresetMenuItem<S>[];
@@ -149,6 +152,8 @@ export interface PresetMenuProps<S> {
   /** Compares two settings objects. Defaults to the timeline settings comparison. */
   same?: (a: S, b: S) => boolean;
   emptyLabel?: string;
+  /** The preset that is currently in use (e.g. live on the site): marked with a green dot and "Active" beside its name. */
+  activeId?: string;
 }
 
 /**
@@ -156,7 +161,7 @@ export interface PresetMenuProps<S> {
  * closest `.ib-tweaks` or `[data-preset-bounds]` ancestor, which must be `position: relative`.
  * Built-in presets (`builtIn: true`) have no delete button.
  */
-export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete, same = samePreset as unknown as (a: S, b: S) => boolean, emptyLabel = 'No saved presets' }: PresetMenuProps<S>) {
+export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete, same = samePreset as unknown as (a: S, b: S) => boolean, emptyLabel = 'No saved presets', activeId }: PresetMenuProps<S>) {
   const reduced = useReducedMotion();
   const listId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -228,7 +233,7 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
     <button ref={trigger} type="button" className="ib-preset-trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-label={`Saved presets${selected ? `: ${selected.name}${edited ? ', edited' : ''}` : ''}`} data-placeholder={!selected} disabled={!presets.length}
       onClick={() => open ? close() : show()}
       onKeyDown={event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); show(); } }}>
-      <span>{selected ? <>{selected.name}{edited && <span className="ib-preset-edited"> · Edited</span>}</> : presets.length ? 'Choose preset' : emptyLabel}</span>
+      <span>{selected ? <>{selected.name}{selected.id === activeId && <ActiveMark />}{edited && <span className="ib-preset-edited"> · Edited</span>}</> : presets.length ? 'Choose preset' : emptyLabel}</span>
       <IconChevronDown size={14} />
     </button>
     <AnimatePresence>
@@ -253,6 +258,7 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
             onPointerMove={() => { if (index !== active) { setActive(index); if (confirmId && !confirming) setConfirmId(null); } }}
             onClick={() => choose(preset)}>
             <span className="ib-preset-name">{preset.name}</span>
+            {preset.id === activeId && <ActiveMark />}
             {preset.id === selectedId && <IconCheck size={14} className="ib-preset-check" aria-hidden="true" />}
             {!preset.builtIn && <button type="button" tabIndex={-1} className="ib-preset-remove" data-confirm={confirming} aria-label={confirming ? `Confirm deleting ${preset.name}` : `Delete ${preset.name}`}
               onClick={event => { event.stopPropagation(); remove(preset); }}>

@@ -46,6 +46,7 @@ function PresetsCard({ values }: { values: SoundValues }) {
   const announce = (text: string) => { setMessage(text); window.clearTimeout(messageTimer.current); messageTimer.current = window.setTimeout(() => setMessage(''), 2500); };
 
   const applied = sameValues(values, site);
+  const activeId = presets.find(p => sameValues(p.settings, site))?.id;
 
   function save() {
     const result = soundPresets.save(name, values);
@@ -59,27 +60,27 @@ function PresetsCard({ values }: { values: SoundValues }) {
     if (applied) return;
     if (!soundSettings.applyToSite(values)) { announce('Browser storage unavailable. Not applied.'); return; }
     play('save');
-    const match = presets.find(p => sameValues(p.settings, values));
-    announce(`${match ? match.name : 'Custom sound'} is now live on the site`);
   }
 
   return <section className="pg-controls pg-presets" aria-labelledby="pg-presets-title">
     <header className="pg-card-header">
       <h2 id="pg-presets-title">Presets</h2>
-      <button type="button" className="pg-reset pg-apply" disabled={applied} onClick={applyToSite}>
-        {applied ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconWorldUpload size={14} stroke={1.75} aria-hidden="true" />}
-        {applied ? 'Applied' : 'Apply to site'}
-      </button>
     </header>
     <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); save(); }}>
       <input ref={nameInput} aria-label="Preset name" aria-invalid={nameInvalid || undefined} data-invalid={nameInvalid || undefined} placeholder="Name this preset" maxLength={60} value={name}
         onChange={event => { setName(event.target.value); setNameInvalid(false); }} onBlur={() => setNameInvalid(false)} />
       <button type="submit">Save</button>
     </form>
-    <PresetMenu presets={presets} selectedId={selectedId} settings={values} same={sameValues}
+    <PresetMenu presets={presets} selectedId={selectedId} activeId={activeId} settings={values} same={sameValues}
       onApply={preset => { loadValues(preset.settings); setSelectedId(preset.id); }}
       onDelete={id => { const gone = presets.find(p => p.id === id); if (soundPresets.remove(id)) { play('delete'); if (id === selectedId) setSelectedId(''); announce(`Deleted ${gone?.name ?? 'preset'}`); } }} />
     <p className="pg-presets-message" role="status" aria-live="polite">{message}</p>
+    <footer className="pg-card-actions">
+      <button type="button" className="pg-reset pg-apply" disabled={applied} onClick={applyToSite}>
+        {applied ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconWorldUpload size={14} stroke={1.75} aria-hidden="true" />}
+        {applied ? 'Applied' : 'Apply to site'}
+      </button>
+    </footer>
   </section>;
 }
 
@@ -127,10 +128,9 @@ export function Playground() {
         <p>Soft, tactile presses with a bubbly lift. Tap to listen.</p>
       </div>
       {/* Site-wide switch: off hides the homepage sound button and silences the site; previews here still play. */}
-      <label className="pg-audio" title="Off hides the sound button on the homepage and turns its sounds off. Previews here still play.">
-        <span>Audio on site</span>
+      <div className="pg-audio" title="Audio on the website. Off hides the sound button on the homepage and turns its sounds off; previews here still play.">
         <button type="button" role="switch" className="pg-switch" aria-checked={available} aria-label="Audio on the website" onClick={() => soundSettings.setAvailable(!available)}><span aria-hidden="true" /></button>
-      </label>
+      </div>
     </div>
 
     <section className="pg-grid" aria-label="Sounds">
@@ -143,16 +143,16 @@ export function Playground() {
     <section className="pg-controls pg-character" aria-labelledby="pg-character-title">
       <header className="pg-card-header">
         <h2 id="pg-character-title">Character</h2>
-        <div className="pg-card-actions">
-          <button type="button" className="pg-reset" disabled={!edited} onClick={reset}><IconRotate2 size={14} stroke={1.75} aria-hidden="true" />Reset</button>
-          <button type="button" className="pg-reset" onClick={copyValues}>
-            {copyState === 'copied' ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconCopy size={14} stroke={1.75} aria-hidden="true" />}
-            <span aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy values'}</span>
-          </button>
-        </div>
       </header>
       {CHARACTER.map(({ key, label, ends, unit, bounds }) => <EndsControl key={key} label={label} unit={unit} bounds={bounds} ends={ends} value={character[key]} change={value => soundSettings.setCharacter({ [key]: value })} />)}
       <EndsControl label="Pitch" unit="×" bounds={PITCH_BOUNDS} ends={['Low', 'High']} value={pitch} change={soundSettings.setPitch} />
+      <footer className="pg-card-actions">
+        <button type="button" className="pg-reset" disabled={!edited} onClick={reset}><IconRotate2 size={14} stroke={1.75} aria-hidden="true" />Reset</button>
+        <button type="button" className="pg-reset" onClick={copyValues}>
+          {copyState === 'copied' ? <IconCheck size={14} stroke={1.75} aria-hidden="true" /> : <IconCopy size={14} stroke={1.75} aria-hidden="true" />}
+          <span aria-live="polite">{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy values'}</span>
+        </button>
+      </footer>
     </section>
 
     <PresetsCard values={values} />

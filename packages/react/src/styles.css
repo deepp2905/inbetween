@@ -136,6 +136,8 @@
 .ib-preset-trigger{display:flex;align-items:center;gap:var(--ib-space-2);width:100%;padding-inline:var(--ib-space-3) var(--ib-space-2);text-align:left}
 .ib-preset-trigger>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ib-preset-trigger[data-placeholder=true]>span,.ib-preset-edited{color:var(--ib-muted)}
+.ib-preset-active{display:inline-flex;align-items:center;gap:var(--ib-space-1);margin-left:var(--ib-space-2);flex-shrink:0;color:var(--ib-muted);white-space:nowrap}
+.ib-preset-active>span{width:6px;height:6px;border-radius:50%;background:#30a46c}
 .ib-preset-trigger svg{color:var(--ib-muted);stroke-width:2;transition:rotate 150ms var(--ib-ease-out)}
 .ib-preset-trigger[aria-expanded=true]{box-shadow:0 0 0 1px #d9d9d9}
 .ib-preset-trigger[aria-expanded=true] svg{rotate:180deg}

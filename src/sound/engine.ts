@@ -16,6 +16,8 @@ export type PlayOptions = {
 };
 
 const STORAGE_KEY = 'inbetween-sound';
+/** Site-wide audio switch from Audio Settings: off hides the homepage's sound button and silences the site. */
+const AUDIO_KEY = 'inbetween-audio';
 /** The character + pitch applied to the whole site from /playground. */
 const SITE_KEY = 'inbetween-sound-character';
 const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;
@@ -23,6 +25,7 @@ const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;
 let ctx: AudioContext | null = null;
 let gestured = false;
 let enabled = readEnabled();
+let available = readAvailable();
 /** Set while /playground is open: it plays even when the site's sound is switched off. Not persisted. */
 let ignoreMute = false;
 let volume = 1;
@@ -95,6 +98,10 @@ function readSite(): SoundValues {
   try { const raw = localStorage.getItem(SITE_KEY); return raw ? sanitizeValues(JSON.parse(raw)) : { ...defaultValues }; } catch { return { ...defaultValues }; }
 }
 
+function readAvailable() {
+  try { return localStorage.getItem(AUDIO_KEY) !== 'off'; } catch { return true; }
+}
+
 function readEnabled() {
   try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { return true; }
 }
@@ -106,11 +113,19 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', event => {
     if (event.key === SITE_KEY) { site = readSite(); [character, pitch] = splitValues(site); emit(); }
     else if (event.key === STORAGE_KEY) { enabled = readEnabled(); emit(); }
+    else if (event.key === AUDIO_KEY) { available = readAvailable(); emit(); }
   });
 }
 
 export const soundSettings = {
   isEnabled: () => enabled,
+  /** Whether the site has audio at all (the Audio Settings switch). Off: no sound button on the homepage and no sounds. */
+  isAvailable: () => available,
+  setAvailable(next: boolean) {
+    available = next;
+    try { localStorage.setItem(AUDIO_KEY, next ? 'on' : 'off'); } catch { /* ignore */ }
+    emit();
+  },
   /** Lets a page (the playground) stay audible while the site is muted; the mute choice itself is untouched. */
   setIgnoreMute(next: boolean) { ignoreMute = next; },
   setEnabled(next: boolean) {
@@ -148,7 +163,8 @@ export function play(name: SoundName, options: PlayOptions = {}) {
 }
 
 export function playVoice(voice: Voice, options: PlayOptions = {}) {
-  if ((!enabled && !ignoreMute) || !gestured) return;
+  // Audio Settings (ignoreMute) always previews; everywhere else needs site audio on and the visitor not muted.
+  if ((!ignoreMute && (!available || !enabled)) || !gestured) return;
   const audio = context();
   if (!audio || audio.state !== 'running') return;
   const position = options.at === undefined ? 1 : 0.8 + Math.min(1, Math.max(0, options.at)) * 0.55;

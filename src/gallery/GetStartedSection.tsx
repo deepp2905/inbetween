@@ -84,7 +84,7 @@ export function SiteFooter() {
     <p className="site-footer-social">
       <FullscreenButton />
       <a className="site-footer-feedback" href="/feedback">Write feedback</a>
-      <a className="site-footer-playground" href="/playground">Playground</a>
+      <a className="site-footer-playground" href="/playground">Audio settings</a>
     </p>
   </footer>;
 }

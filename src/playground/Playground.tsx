@@ -87,11 +87,12 @@ function PresetsCard({ values }: { values: SoundValues }) {
   </section>;
 }
 
-/** Hidden page at /playground for auditioning the sound set. */
+/** Audio Settings (hidden page at /playground): switch site audio on or off, and audition and tune the sound set. */
 export function Playground() {
   const pitch = useSetting(soundSettings.getPitch);
   const character = useSetting(soundSettings.getCharacter);
   const values = useMemo<SoundValues>(() => ({ ...character, pitch }), [character, pitch]);
+  const available = useSetting(soundSettings.isAvailable);
   const edited = pitch !== defaultPitch || CHARACTER.some(({ key }) => character[key] !== defaultCharacter[key]);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const copyTimer = useRef<number>(undefined);
@@ -99,7 +100,7 @@ export function Playground() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = 'Sound playground · inbetween';
+    document.title = 'Audio settings · inbetween';
     const robots = Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' });
     document.head.append(robots);
     // The playground is for auditioning, so it stays audible even when the site's sound is off.
@@ -125,9 +126,14 @@ export function Playground() {
     </header>
 
     <div className="pg-intro">
-      <h1>Sound playground</h1>
+      <h1>Audio Settings</h1>
       <p>Soft, tactile presses with a bubbly lift. Tap to listen.</p>
     </div>
+
+    <section className="pg-controls pg-audio" aria-labelledby="pg-audio-title">
+      <div><h2 id="pg-audio-title">Audio on the website</h2><p>Off hides the sound button on the homepage and turns its sounds off. Previews here still play.</p></div>
+      <button type="button" role="switch" className="pg-switch" aria-checked={available} aria-labelledby="pg-audio-title" onClick={() => soundSettings.setAvailable(!available)}><span aria-hidden="true" /></button>
+    </section>
 
     <section className="pg-controls pg-character" aria-labelledby="pg-character-title">
       <header className="pg-card-header">

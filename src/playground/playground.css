@@ -8,6 +8,16 @@
 
 /* Hosts the tweak panel's NumericControl, so it borrows the panel's colour variables and type. */
 .pg-controls{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ib-space-4) var(--ib-space-6);margin-bottom:var(--ib-space-6);padding:var(--ib-space-4);border-radius:var(--ib-radius-large);box-shadow:0 0 0 1px var(--ib-line);color:var(--ib-muted);font-size:12px;line-height:18px;letter-spacing:-.02em}
+/* Audio on the website: one row with a pill switch on the right. */
+.pg-audio{display:flex;align-items:center;justify-content:space-between;gap:var(--ib-space-4)}
+.pg-audio h2{margin:0;color:var(--ib-ink);font-size:13px;font-weight:550;letter-spacing:-.02em}
+.pg-audio p{margin:0;color:var(--ib-muted);text-wrap:pretty}
+.pg-switch{position:relative;flex-shrink:0;width:36px;height:22px;padding:0;border:0;border-radius:var(--ib-radius-pill);background:#d9d9d9;cursor:pointer;transition:background-color 160ms ease}
+.pg-switch>span{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .18);transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.pg-switch[aria-checked=true]{background:#222}
+.pg-switch[aria-checked=true]>span{transform:translateX(14px)}
+.pg-switch:focus-visible{outline:2px solid #222;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.pg-switch,.pg-switch>span{transition:none}}
 .pg-card-header{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ib-space-3)}
 .pg-card-header h2{margin:0;color:var(--ib-ink);font-size:13px;font-weight:550;letter-spacing:-.02em}
 .pg-card-header p{margin:0;color:var(--ib-muted)}

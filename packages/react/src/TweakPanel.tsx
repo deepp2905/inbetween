@@ -312,12 +312,9 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     const next = existing ? presets.map(p => p.id === existing.id ? item : p) : [...presets, item];
     if (persist(next)) { setSelectedPreset(item.id); setName(''); announce(existing ? 'Preset updated' : 'Preset saved'); }
   }
-  const barKeys: SettingKey[] = ['barSpacing', 'barsPerRevision', 'barThickness', 'barRadius', 'maxBarHeight', 'restHeight'];
-  const swellKeys: SettingKey[] = ['swellWidth', 'swellStrength'];
+  const barKeys: SettingKey[] = ['barSpacing', 'barsPerRevision', 'barThickness', 'barRadius', 'maxBarHeight', 'restHeight', 'swellWidth'];
   const timelineKeys: SettingKey[] = ['timelineWidth', 'showLabels', 'barColor', 'playheadColor'];
-  const layoutKeys: SettingKey[] = ['previewHeight', 'scale'];
   const stretchKeys: SettingKey[] = ['stretchMax', 'stretchResistance', 'stretchReach', 'stretchFalloff', 'stretchRelease', 'stretchBounce', 'stretchThinning'];
-  const detentKeys: SettingKey[] = ['detentStrength'];
   function control(key: NumericKey, label: string, unit = '') {
     return <NumericControl name={key} label={label} unit={unit} value={settings[key]} change={value => update(key, value)} />;
   }
@@ -334,18 +331,11 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
       {color('barColor', 'Bar color')}{color('playheadColor', 'Playhead color')}
     </Section>
     <Section title="Bars" {...section('Bars')} copy={() => copyGroup(barKeys)} reset={() => reset(barKeys)}>
-      {control('barSpacing', 'Spacing', 'px')}{control('barsPerRevision', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}
-    </Section>
-    <Section title="Swell" {...section('Swell')} copy={() => copyGroup(swellKeys)} reset={() => reset(swellKeys)}>
-      {control('swellWidth', 'Width')}{control('swellStrength', 'Strength', '%')}
+      {control('barSpacing', 'Spacing', 'px')}{control('barsPerRevision', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}{control('swellWidth', 'Swell width')}
     </Section>
     <Section title="Rubber band" {...section('Rubber band')} copy={() => copyGroup(stretchKeys)} reset={() => reset(stretchKeys)}>
       {control('stretchMax', 'Max stretch', 'px')}{control('stretchResistance', 'Resistance')}{control('stretchReach', 'Reach', '%')}{control('stretchFalloff', 'Edge bias')}{control('stretchThinning', 'Thinning', '%')}{control('stretchRelease', 'Release', 'ms')}{control('stretchBounce', 'Release bounce', '%')}
     </Section>
-    <Section title="Detents" {...section('Detents')} copy={() => copyGroup(detentKeys)} reset={() => reset(detentKeys)}>
-      {control('detentStrength', 'Strength', '%')}
-    </Section>
-    <Section title="Layout" {...section('Layout')} copy={() => copyGroup(layoutKeys)} reset={() => reset(layoutKeys)}>{control('previewHeight', 'Preview height', 'px')}{control('scale', 'Component scale', '%')}</Section>
     <Section title="Presets" {...section('Presets')}><div className="ib-preset-fields">
       <form className="ib-save-preset" onSubmit={event => { event.preventDefault(); savePreset(); }}><input ref={nameInput} aria-label="Preset name" aria-invalid={nameInvalid || undefined} data-invalid={nameInvalid || undefined} placeholder="Name this preset" maxLength={60} value={name} onChange={event => { setName(event.target.value); setNameInvalid(false); }} onBlur={() => setNameInvalid(false)} /><button type="submit">Save</button></form>
       <PresetMenu presets={presets} selectedId={selectedPreset} settings={settings}

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import { Journey, type JourneySettings } from '@inbetween/react';
+import { isPhone, Journey, PHONE_QUERY, type JourneySettings } from '@inbetween/react';
 import { useField, type NumericKey } from '../demo/interpolate';
 import { wireframeHistory, type WireframeDesign } from './wireframe-history';
 import { playCue } from '../sound';
@@ -8,6 +8,14 @@ import './wireframe-section.css';
 
 /** The real timeline, kept narrow like a teaser and without version numbers (a hint sits there instead); the rest is the library's defaults. */
 const SETTINGS: Partial<JourneySettings> = { timelineWidth: 540, showLabels: false };
+/** Phones: a denser ruler than the library's phone default (3 per version): 6 bars per version, 61 bars across the 11 versions. */
+const PHONE_SETTINGS: Partial<JourneySettings> = { ...SETTINGS, barsPerRevision: 6 };
+
+function subscribePhone(onChange: () => void) {
+  const query = window.matchMedia(PHONE_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
 
 /** One grey card: an image box, a title bar and a meta line, with an optional round avatar. */
 function WireCard({ x, radius, thumbHeight, metaWidth, avatar }: { x: number; radius: MotionValue<number>; thumbHeight: MotionValue<number>; metaWidth: MotionValue<number>; avatar: MotionValue<number> }) {
@@ -64,6 +72,7 @@ export function WireframeSection() {
   // The loop only runs while the mouse is outside this section; inside, it holds wherever the playhead is,
   // and after leaving it holds a few seconds more so what the visitor left on stays put for a moment.
   const [pointerInside, setPointerInside] = useState(false);
+  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
   const [holding, setHolding] = useState(false);
   const resumeTimer = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
@@ -80,7 +89,7 @@ export function WireframeSection() {
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
     <div className="wireframe-card">
       {/* The real timeline: loops on its own, drag (or tap) to take over; hovering never moves it, and there are no play controls. */}
-      <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={SETTINGS} controls={false} loop paused={pointerInside || holding} onSound={playCue}
+      <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={phone ? PHONE_SETTINGS : SETTINGS} controls={false} loop paused={pointerInside || holding} onSound={playCue}
         renderRevision={(_, context) => <WireframeScreen position={context.position} />} />
       <p className="wireframe-hint">Drag to watch it take shape</p>
     </div>

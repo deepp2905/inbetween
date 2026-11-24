@@ -81,7 +81,7 @@ Top to bottom, [src/App.tsx](src/App.tsx):
 4. **Drawer.** A tile opens a full-width bottom sheet with the live component and its timeline. Drag the handle to dismiss: it closes past 25% of its height (capped at 180px) or on a flick over 500px/s, and the exit spring inherits your release velocity. Otherwise it springs back.
 5. **Wireframe section.** A low-fi grey screen evolving on a real, looping `Journey`. It loops only while your pointer is outside the section, and you drag to take over.
 6. **Get started.** `npm install @inbetween/react` and a **Copy prompt** button. The prompt ([src/gallery/prompt.ts](src/gallery/prompt.ts)) tells a coding agent how to add a timeline to your own component: list 8 to 14 iterations, model them as interpolatable numbers, write one persistent renderer.
-7. **Footer.** Full screen (desktop only), Write feedback, Audio Settings.
+7. **Footer.** Audio Settings and Write feedback.
 
 `/playground` (Audio Settings) and `/feedback` are lazy-loaded so the homepage bundle stays small.
 

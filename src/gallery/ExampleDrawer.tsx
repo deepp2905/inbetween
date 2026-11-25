@@ -99,7 +99,7 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
           didDrag.current = false;
           dragControls.start(event);
         }} onClick={event => { if (event.detail === 0 || !didDrag.current) onClose(); }}><span aria-hidden="true" /></button>
-        <div className="drawer-title"><h2 id={titleId}>{example.credit ? <a className="drawer-credit" href={example.credit.url} target="_blank" rel="noopener noreferrer" aria-label={`${example.title}, original design on ${example.credit.label} (opens in a new tab)`}>{example.title}<IconArrowUpRight size={14} stroke={2} aria-hidden="true" /></a> : example.title}</h2><span>{example.revisions.length} iterations</span></div>
+        <div className="drawer-title"><h2 id={titleId}>{example.title}{example.credit && <> <a className="drawer-credit" href={example.credit.url} target="_blank" rel="noopener noreferrer" aria-label={`Original design by ${example.credit.author} on ${example.credit.label} (opens in a new tab)`}>by {example.credit.author}<IconArrowUpRight size={14} stroke={2} aria-hidden="true" /></a></>}</h2></div>
         <button type="button" className="drawer-close" aria-label="Close" onClick={onClose}><IconX size={18} /></button>
       </header>
       <div className="drawer-body" style={{ ['--example-width' as string]: `${example.width}px` }}>

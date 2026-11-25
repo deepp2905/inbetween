@@ -187,8 +187,8 @@ src/
 
 Three of the examples recreate designs I found online and rebuilt as morphing components:
 
-- Train ticket: [Instagram](https://www.instagram.com/p/DF8HR9boBzl/)
-- Context meter: [bencho.dev](https://bencho.dev/?c=context-meter&theme=dark)
-- Music player: [Pinterest](https://in.pinterest.com/pin/578853358388833778/)
+- Train ticket by Oria Studio: [Instagram](https://www.instagram.com/p/DF8HR9boBzl/)
+- Context meter by bencho.dev: [bencho.dev](https://bencho.dev/?c=context-meter&theme=dark)
+- Music player by Aloma Ika: [Pinterest](https://in.pinterest.com/pin/578853358388833778/)
 
 The iteration histories are illustrative. Values between saved revisions are interpolation, not extra historical versions.

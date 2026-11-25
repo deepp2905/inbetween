@@ -19,7 +19,7 @@ export interface Example<T = any> {
   /** Timeline settings that differ from the library defaults for this many iterations. */
   timeline?: Partial<JourneySettings>;
   /** Where the original design this component recreates came from. */
-  credit?: { label: string; url: string };
+  credit?: { author: string; label: string; url: string };
 }
 
 function example<T>(value: Example<T>): Example { return value as Example; }
@@ -35,8 +35,8 @@ export function settingsFor(example: Example | null | undefined): JourneySetting
 }
 
 export const examples: Example[] = [
-  example({ id: 'ticket', title: 'Train ticket', width: 560, credit: { label: 'Instagram', url: 'https://www.instagram.com/p/DF8HR9boBzl/' }, revisions: ticketHistory, render: context => <Ticket context={context} /> }),
-  example({ id: 'context', title: 'Context meter', width: 400, credit: { label: 'bencho.dev', url: 'https://bencho.dev/?c=context-meter&theme=dark' }, revisions: contextHistory, render: context => <ContextMeter context={context} /> }),
-  example({ id: 'player', title: 'Music player', width: 440, credit: { label: 'Pinterest', url: 'https://in.pinterest.com/pin/578853358388833778/' }, revisions: playerHistory, render: context => <Player context={context} /> }),
+  example({ id: 'ticket', title: 'Train ticket', width: 560, credit: { author: 'Oria Studio', label: 'Instagram', url: 'https://www.instagram.com/p/DF8HR9boBzl/' }, revisions: ticketHistory, render: context => <Ticket context={context} /> }),
+  example({ id: 'context', title: 'Context meter', width: 400, credit: { author: 'bencho.dev', label: 'bencho.dev', url: 'https://bencho.dev/?c=context-meter&theme=dark' }, revisions: contextHistory, render: context => <ContextMeter context={context} /> }),
+  example({ id: 'player', title: 'Music player', width: 440, credit: { author: 'Aloma Ika', label: 'Pinterest', url: 'https://in.pinterest.com/pin/578853358388833778/' }, revisions: playerHistory, render: context => <Player context={context} /> }),
   example({ id: 'project-card', title: 'Project card', width: 420, revisions: projectHistory, render: context => <ProjectCard context={context} /> }),
 ];

@@ -4,7 +4,7 @@ import { IconPlayerPause, IconPlayerPlay } from './icons';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettingsFor, PHONE_QUERY, sanitizeSettings } from './settings';
 import { motionTokens } from './tokens';
-import type { JourneyProps, RevisionRenderContext, SoundHandler } from './types';
+import type { TimelineProps, RevisionRenderContext, SoundHandler } from './types';
 import './styles.css';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -120,7 +120,7 @@ function useFitScale(area: RefObject<HTMLElement | null>, box: RefObject<HTMLEle
   return scale;
 }
 
-export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false, layout = 'card', isolate = true }: JourneyProps<T>) {
+export function Timeline<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false, layout = 'card', isolate = true }: TimelineProps<T>) {
   const count = revisions.length;
   const phone = usePhone();
   // Starts from defaults that fit this many iterations (and phones); anything the host passes in `settings` wins.
@@ -287,7 +287,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       }, 1000 / speed);
       return () => clearInterval(timer);
     }
-    // One clock for the entire journey: no per-revision dwell or easing restart.
+    // One clock for the entire timeline: no per-revision dwell or easing restart.
     const playback = animate(position, count - 1, {
       type: 'tween', ease: 'linear',
       duration: (count - 1 - position.get()) / speed,
@@ -494,7 +494,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const labelStep = Math.max(1, Math.ceil((count - 1) / 6));
   const labels = revisions.map((revision, i) => ({ revision, i })).filter(({ i }) => i % labelStep === 0 || i === count - 1);
 
-  return <MotionConfig reducedMotion="user"><section ref={root} className={`ib-journey ${className}`} data-layout={layout} aria-label={`${title} evolution`}>
+  return <MotionConfig reducedMotion="user"><section ref={root} className={`ib-viewer ${className}`} data-layout={layout} aria-label={`${title} evolution`}>
     <div className="ib-visual" ref={visual} style={layout === 'fill' ? undefined : { height: settings.previewHeight }}>
       <motion.div className="ib-preview-scale" ref={previewBox} style={{ scale: fitScale }}>
         {current ? isolate ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <div className="ib-preview-host" data-revision={current.id}>{renderRevision(current, context)}</div> : <p className="ib-empty">No iterations yet.</p>}
@@ -513,7 +513,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
       {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <RulerLabel key={`${revision.id}-${bandKey}`} t={i / Math.max(1, count - 1)} current={i === selected} stretch={stretch} band={band}>{pad(i + 1)}</RulerLabel>)}</div>}
       {controls && <div className="ib-transport">
         <div className="ib-transport-pill">
-          <button type="button" className="ib-play" aria-label={playing ? 'Pause journey' : 'Play journey'} disabled={count < 2} onClick={() => {
+          <button type="button" className="ib-play" aria-label={playing ? 'Pause timeline' : 'Play timeline'} disabled={count < 2} onClick={() => {
             interruptHint();
             cue('notch');
             if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }

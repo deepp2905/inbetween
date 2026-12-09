@@ -1,6 +1,6 @@
-import type { JourneySettings } from './types';
+import type { TimelineSettings } from './types';
 
-export const defaultSettings: Readonly<JourneySettings> = {
+export const defaultSettings: Readonly<TimelineSettings> = {
   previewHeight: 560, scale: 1,
   barSpacing: 16, barsPerRevision: 8, barThickness: 2, barRadius: 4,
   maxBarHeight: 114, restHeight: 0.15, swellWidth: 1.6, swellStrength: 1,
@@ -26,16 +26,16 @@ export const LONG_HISTORY = 16;
 export const PHONE_QUERY = '(max-width: 760px)';
 
 /** The phone ruler: thinner, tighter and shorter bars, with 3 bars per version for short histories. */
-export function phoneSettingsFor(count: number): Partial<JourneySettings> {
+export function phoneSettingsFor(count: number): Partial<TimelineSettings> {
   return { barSpacing: 4, barThickness: 1, maxBarHeight: 84, ...(count < LONG_HISTORY ? { barsPerRevision: 3 } : {}) };
 }
 
 /**
  * Defaults that fit a timeline of `count` iterations: 16 or more get a 960px max width, 4 bars per version and a 6.4 swell,
- * and phones (or `phone: true`) get the tighter phone ruler. Journey starts from these; pass the same to
+ * and phones (or `phone: true`) get the tighter phone ruler. Timeline starts from these; pass the same to
  * TweakPanel's `defaults` so Reset returns to them.
  */
-export function defaultSettingsFor(count: number, phone = isPhone()): JourneySettings {
+export function defaultSettingsFor(count: number, phone = isPhone()): TimelineSettings {
   return {
     ...defaultSettings,
     ...(count >= LONG_HISTORY ? { swellWidth: 6.4, barsPerRevision: 4, timelineWidth: 960 } : {}),
@@ -58,7 +58,7 @@ export function isColor(value: unknown): value is string {
 }
 
 /** Validate untrusted localStorage data, including every nested setting. */
-export function sanitizeSettings(value: unknown): JourneySettings {
+export function sanitizeSettings(value: unknown): TimelineSettings {
   const result = { ...defaultSettings };
   if (!value || typeof value !== 'object') return result;
   const source = value as Record<string, unknown>;

@@ -101,13 +101,13 @@ Mount `<Timelines />` on a catch-all `/timeline/*` route, in development only. [
 
 The route is built on components you can use directly, for example to put a timeline inside a page of your own.
 
-### `Journey`
+### `Timeline`
 
 ```tsx
-import { Journey } from '@inbetween/react';
+import { Timeline } from '@inbetween/react';
 import '@inbetween/react/styles.css';
 
-<Journey title="Card" revisions={revisions} renderRevision={(revision, context) => <Card context={context} />} />
+<Timeline title="Card" revisions={revisions} renderRevision={(revision, context) => <Card context={context} />} />
 ```
 
 | Prop | Notes |
@@ -118,7 +118,7 @@ import '@inbetween/react/styles.css';
 | `isolate` | Render the preview in a Shadow DOM root. Default `true`. |
 | `initialIndex` | Uncontrolled starting revision |
 | `index` + `onIndexChange` | Controlled navigation; pass both |
-| `settings` | `Partial<JourneySettings>`, merged over `defaultSettingsFor(count)` |
+| `settings` | `Partial<TimelineSettings>`, merged over `defaultSettingsFor(count)` |
 | `toolbar` | A slot for your own control, such as a tweak-panel toggle |
 | `controls` | Show play/pause and speed. Default `true`. |
 | `loop`, `paused`, `hoverScrub` | Ambient autoplay, easing it to a stop, and following the mouse |

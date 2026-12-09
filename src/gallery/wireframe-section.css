@@ -5,7 +5,7 @@
 .wireframe-card{background:#f4f4f4;border-radius:32px;padding:56px;overflow:hidden}
 
 /* The real timeline inside the grey card: no white panel or full-height layout, and the preview sizes to the wireframe. */
-.wireframe-card .wireframe-journey{min-height:0;background:transparent;border-radius:0;overflow:visible}
+.wireframe-card .wireframe-timeline{min-height:0;background:transparent;border-radius:0;overflow:visible}
 .wireframe-card .ib-visual{height:auto!important;max-height:none;padding:0 32px 44px;background:transparent}
 .wireframe-card .ib-preview-scale{width:min(100%,616px)}
 .wireframe-card .ib-timeline{margin-bottom:0}

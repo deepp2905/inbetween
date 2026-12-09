@@ -237,6 +237,6 @@ Don't commit unless the user asks you to.
 | `useField(context, key)`, `useFields(context, keys)` | Live motion values for a renderer. |
 | `useCssVariables(context, ref)`, `cssVariablesAt(revisions, position)`, `cssVariableName(key)` | The `--inb-*` variables, in case you need them elsewhere. |
 | `mixColor(a, b, t)` | Blends any two CSS colours. |
-| `Journey`, `TweakPanel` | The lower-level viewer and panel, for embedding a timeline in a page of your own. See the README. |
+| `Timeline`, `TweakPanel` | The lower-level viewer and panel, for embedding a timeline in a page of your own. See the README. |
 
 Timeline look and behaviour (bar density, swell, rubber band, detents, speed steps, keyboard, reduced motion) have built-in defaults that adapt to the history's length and to phones. The tweak panel on the route tunes them live. Only pass `settings` when the user asks for something specific.

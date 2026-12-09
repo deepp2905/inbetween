@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import { isPhone, Journey, PHONE_QUERY, type JourneySettings } from '@inbetween/react';
+import { isPhone, Timeline, PHONE_QUERY, type TimelineSettings } from '@inbetween/react';
 import { useField, type NumericKey } from '../demo/interpolate';
 import { wireframeHistory, type WireframeDesign } from './wireframe-history';
 import { playCue } from '../sound';
 import './wireframe-section.css';
 
 /** The real timeline, kept narrow like a teaser and without version numbers (a hint sits there instead); the rest is the library's defaults. */
-const SETTINGS: Partial<JourneySettings> = { timelineWidth: 540, showLabels: false };
+const SETTINGS: Partial<TimelineSettings> = { timelineWidth: 540, showLabels: false };
 /** Phones: a denser ruler than the library's phone default (3 per version): 6 bars per version, 61 bars across the 11 versions. */
-const PHONE_SETTINGS: Partial<JourneySettings> = { ...SETTINGS, barsPerRevision: 6 };
+const PHONE_SETTINGS: Partial<TimelineSettings> = { ...SETTINGS, barsPerRevision: 6 };
 
 function subscribePhone(onChange: () => void) {
   const query = window.matchMedia(PHONE_QUERY);
@@ -89,7 +89,7 @@ export function WireframeSection() {
     <div className="wireframe-heading"><h2 id="wireframe-title">Works on any component or screen</h2><p>From a rough idea to the details that make it feel right. Give every step a place on the timeline.</p></div>
     <div className="wireframe-card">
       {/* The real timeline: loops on its own, drag (or tap) to take over; hovering never moves it, and there are no play controls. */}
-      <Journey className="wireframe-journey" title="Wireframe" revisions={wireframeHistory} settings={phone ? PHONE_SETTINGS : SETTINGS} controls={false} loop paused={pointerInside || holding} onSound={playCue}
+      <Timeline className="wireframe-timeline" title="Wireframe" revisions={wireframeHistory} settings={phone ? PHONE_SETTINGS : SETTINGS} controls={false} loop paused={pointerInside || holding} onSound={playCue}
         renderRevision={(_, context) => <WireframeScreen position={context.position} />} />
       <p className="wireframe-hint">Drag to watch it take shape</p>
     </div>

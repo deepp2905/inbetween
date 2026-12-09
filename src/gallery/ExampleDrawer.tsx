@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
 import { IconAdjustmentsHorizontal, IconArrowUpRight, IconX } from '@tabler/icons-react';
-import { Journey, TweakPanel, type JourneySettings } from '@inbetween/react';
+import { Timeline, TweakPanel, type TimelineSettings } from '@inbetween/react';
 import { FitPreview } from './FitPreview';
 import { MOBILE_QUERY, settingsFor, type Example } from './examples';
 import { play, playCue } from '../sound';
@@ -14,8 +14,8 @@ interface ExampleDrawerProps {
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
-  settings: JourneySettings;
-  onSettingsChange: (settings: JourneySettings) => void;
+  settings: TimelineSettings;
+  onSettingsChange: (settings: TimelineSettings) => void;
   /** Play the first-open timeline hint, starting as the sheet opens. */
   hint?: boolean;
 }
@@ -103,10 +103,10 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
         <button type="button" className="drawer-close" aria-label="Close" onClick={onClose}><IconX size={18} /></button>
       </header>
       <div className="drawer-body" style={{ ['--example-width' as string]: `${example.width}px` }}>
-        <Journey className="drawer-journey" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
+        <Timeline className="drawer-timeline" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
           renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
           toolbar={tweakToggle} hint={hintActive} onHintEnd={() => setHintDone(true)} onSound={playCue} />
-        {/* Floats over the journey, so opening it never reflows the preview. */}
+        {/* Floats over the timeline, so opening it never reflows the preview. */}
         <AnimatePresence>
           {panelOpen && <motion.div key="panel" className="drawer-panel"
             initial={reduced ? { opacity: 0 } : { opacity: 0, ...panelOffset }}

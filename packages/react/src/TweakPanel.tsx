@@ -3,18 +3,18 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { IconCheck, IconChevronDown, IconCopy, IconRotate2, IconTrash, IconX } from './icons';
 import { defaultSettings, sanitizeSettings, settingBounds } from './settings';
-import type { JourneySettings } from './types';
+import type { TimelineSettings } from './types';
 
-type SettingKey = keyof JourneySettings;
+type SettingKey = keyof TimelineSettings;
 type NumericKey = keyof typeof settingBounds;
-interface Preset { id: string; name: string; settings: JourneySettings }
+interface Preset { id: string; name: string; settings: TimelineSettings }
 export interface TweakPanelProps {
-  settings: JourneySettings;
-  onChange: (settings: JourneySettings) => void;
+  settings: TimelineSettings;
+  onChange: (settings: TimelineSettings) => void;
   onClose: () => void;
   storageKey?: string;
   /** What Reset and Reset all return to. Defaults to the library defaults; pass a host's own starting values to reset to those. */
-  defaults?: JourneySettings;
+  defaults?: TimelineSettings;
   /** Where the copy/reset toast renders. Defaults to document.body; pass an element inside a shadow root to keep its styles. */
   portalContainer?: Element | DocumentFragment | null;
 }
@@ -136,7 +136,7 @@ function HexInput({ label, value, change }: { label: string; value: string; chan
     }} />;
 }
 
-function samePreset(a: JourneySettings, b: JourneySettings) {
+function samePreset(a: TimelineSettings, b: TimelineSettings) {
   return (Object.keys(defaultSettings) as SettingKey[]).every(key => a[key] === b[key]);
 }
 
@@ -310,7 +310,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { clearTimeout(toastTimer.current); }, []);
   const notify = (text: string) => { announce(text); setToast(current => ({ id: (current?.id ?? 0) + 1, text })); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2000); };
-  function update(key: SettingKey, value: JourneySettings[SettingKey]) { onChange(sanitizeSettings({ ...settings, [key]: value, })); }
+  function update(key: SettingKey, value: TimelineSettings[SettingKey]) { onChange(sanitizeSettings({ ...settings, [key]: value, })); }
   function reset(keys: SettingKey[]) { onChange({ ...settings, ...Object.fromEntries(keys.map(key => [key, defaults[key]])) }); announce('Values reset'); }
   async function copy(value: unknown, say: (text: string) => void = notify) {
     const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);

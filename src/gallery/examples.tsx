@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { defaultSettingsFor, isPhone, phoneSettingsFor, PHONE_QUERY, type JourneySettings, type Revision, type RevisionRenderContext } from '@inbetween/react';
+import { defaultSettingsFor, isPhone, phoneSettingsFor, PHONE_QUERY, type TimelineSettings, type Revision, type RevisionRenderContext } from '@inbetween/react';
 import { history as projectHistory } from '../demo/history';
 import { ProjectCard } from '../demo/ProjectCard';
 import { ticketHistory } from '../demo/ticket/history';
@@ -17,7 +17,7 @@ export interface Example<T = any> {
   revisions: readonly Revision<T>[];
   render: (context: RevisionRenderContext<T>) => ReactNode;
   /** Timeline settings that differ from the library defaults for this many iterations. */
-  timeline?: Partial<JourneySettings>;
+  timeline?: Partial<TimelineSettings>;
   /** Where the original design this component recreates came from. */
   credit?: { author: string; label: string; url: string };
 }
@@ -28,7 +28,7 @@ function example<T>(value: Example<T>): Example { return value as Example; }
 export const MOBILE_QUERY = PHONE_QUERY;
 
 /** The settings an example's timeline opens with: the library's defaults for its length, its own overrides, then the phone ruler. */
-export function settingsFor(example: Example | null | undefined): JourneySettings {
+export function settingsFor(example: Example | null | undefined): TimelineSettings {
   const count = example?.revisions.length ?? 0;
   const settings = { ...defaultSettingsFor(count, false), ...example?.timeline };
   return isPhone() ? { ...settings, ...phoneSettingsFor(count) } : settings;

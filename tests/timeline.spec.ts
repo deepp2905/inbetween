@@ -143,13 +143,13 @@ test('timeline controls restyle the bars and copy their values', async ({ page, 
 });
 
 test('playback can be interrupted and stops at the final iteration', async ({ page }) => {
-  await openProject(page, 22); await page.getByRole('button', { name: 'Play journey' }).click();
+  await openProject(page, 22); await page.getByRole('button', { name: 'Play timeline' }).click();
   await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '31', { timeout: 5000 });
-  await expect(page.getByRole('button', { name: 'Play journey' })).toBeVisible();
-  await page.getByRole('button', { name: 'Play journey' }).click();
+  await expect(page.getByRole('button', { name: 'Play timeline' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play timeline' }).click();
   await expect(page.getByRole('slider', { name: 'Scrub iterations' })).toHaveAttribute('aria-valuenow', '1');
   await page.getByRole('slider', { name: 'Scrub iterations' }).press('ArrowRight');
-  await expect(page.getByRole('button', { name: 'Play journey' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play timeline' })).toBeVisible();
 });
 
 test('320px mobile has no overflow and validates stored preset values', async ({ page }) => {
@@ -314,7 +314,7 @@ test('tweak controls show units while idle and keep section actions and footer a
 
 test('autoplay glides at a steady speed across revision boundaries without pauses', async ({ page }) => {
   await openProject(page, 1);
-  await page.getByRole('button', { name: 'Play journey' }).click();
+  await page.getByRole('button', { name: 'Play timeline' }).click();
   const samples = await page.getByRole('slider', { name: 'Scrub iterations' }).evaluate(node => new Promise<{ t: number; value: number }[]>(resolve => {
     const start = performance.now();
     const samples: { t: number; value: number }[] = [];
@@ -333,8 +333,8 @@ test('autoplay glides at a steady speed across revision boundaries without pause
   for (const sample of samples) {
     expect(Math.abs(sample.value - start.value - (sample.t - start.t) * 2 / 1000)).toBeLessThan(0.18);
   }
-  await page.getByRole('button', { name: 'Pause journey' }).click();
-  await expect(page.getByRole('button', { name: 'Play journey' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pause timeline' }).click();
+  await expect(page.getByRole('button', { name: 'Play timeline' })).toBeVisible();
 });
 
 

@@ -33,7 +33,7 @@ One deliberate boundary: **the renderer decides what can interpolate.** The view
 
 ## The timeline, in detail
 
-The ruler ([Journey.tsx](packages/react/src/Journey.tsx)) is where most of the craft lives. It's a row of thin bars, several per version, and every one of them reacts to the playhead.
+The ruler ([Timeline.tsx](packages/react/src/Timeline.tsx)) is where most of the craft lives. It's a row of thin bars, several per version, and every one of them reacts to the playhead.
 
 ### The swell
 
@@ -79,7 +79,7 @@ Top to bottom, [src/App.tsx](src/App.tsx):
    - **Music player**
    - **Project card**: 31 iterations, to show the ruler handling real volume.
 4. **Drawer.** A tile opens a full-width bottom sheet with the live component and its timeline. Drag the handle to dismiss: it closes past 25% of its height (capped at 180px) or on a flick over 500px/s, and the exit spring inherits your release velocity. Otherwise it springs back.
-5. **Wireframe section.** A low-fi grey screen evolving on a real, looping `Journey`. It loops only while your pointer is outside the section, and you drag to take over.
+5. **Wireframe section.** A low-fi grey screen evolving on a real, looping `Timeline`. It loops only while your pointer is outside the section, and you drag to take over.
 6. **Get started.** `npm install @inbetween/react` and a **Copy prompt** button. The prompt ([src/gallery/prompt.ts](src/gallery/prompt.ts)) tells a coding agent how to add a timeline to your own component: list 8 to 14 iterations, model them as interpolatable numbers, write one persistent renderer.
 7. **Footer.** Audio Settings and Write feedback.
 
@@ -117,7 +117,7 @@ I judged most of this by feel, so a lot landed and was undone within minutes. Th
 - **Tick cadence went every bar → every 2nd → every 3rd → speed-adaptive.** Only the adaptive version felt right at both slow and fast scrubs.
 - **Sounds were removed as often as added.** Grab and release sounds were too busy; a tick during the first-open hint was added and reverted.
 - **Hover-to-pause and hover scrub on the wireframe section** were both tried and dropped for drag-only.
-- **Make the fake real.** The wireframe section started as a hand-rolled mock and now runs on the real `Journey`. Length-aware defaults moved from the site into the library.
+- **Make the fake real.** The wireframe section started as a hand-rolled mock and now runs on the real `Timeline`. Length-aware defaults moved from the site into the library.
 - **Credit the source.** Three examples are recreations of designs I found online, and each drawer title links back to the original.
 
 ---
@@ -161,7 +161,7 @@ To try unreleased changes: `npm pack --workspace @inbetween/react`, install the 
 
 ```text
 packages/react/src/
-  Journey.tsx          Timeline, transport, swell, detents, rubber band
+  Timeline.tsx          Timeline, transport, swell, detents, rubber band
   IsolatedPreview.tsx  Shadow DOM preview boundary
   TweakPanel.tsx       Settings UI with copy/reset and browser-local presets
   TimelineRoute.tsx    The /timeline/<name> page: viewer, iframe frame, fit-to-scale

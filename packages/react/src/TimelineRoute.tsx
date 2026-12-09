@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, MotionConfig, useMotionValue, useReducedMotion, type MotionValue } from 'framer-motion';
-import { Journey } from './Journey';
+import { Timeline } from './Timeline';
 import { TweakPanel } from './TweakPanel';
 import { IconAdjustmentsHorizontal } from './icons';
 import { useCssVariables, validateHistory } from './interpolate';
 import { defaultSettingsFor, sanitizeSettings } from './settings';
-import type { JourneySettings, Revision, RevisionRenderContext } from './types';
+import type { TimelineSettings, Revision, RevisionRenderContext } from './types';
 import styles from './styles.css?inline';
 
 /** One timeline: a component or screen, its history, and how to render it. Usually written by an agent from AGENTS.md. */
@@ -33,7 +33,7 @@ export interface TimelineEntry<T = any> { // eslint-disable-line @typescript-esl
    */
   render: (context: RevisionRenderContext<T>) => ReactNode;
   /** Starting timeline settings, merged over the defaults for this history's length. */
-  settings?: Partial<JourneySettings>;
+  settings?: Partial<TimelineSettings>;
 }
 
 /** Identity helper that keeps `render`'s context typed to the history: `defineTimeline({ name, revisions, render })`. */
@@ -126,7 +126,7 @@ function TimelineViewer({ entry, base }: { entry: TimelineEntry; base: string })
   const count = entry.revisions.length;
   const title = entry.title ?? titleCase(entry.name);
   const defaults = useMemo(() => sanitizeSettings({ ...defaultSettingsFor(count), ...entry.settings }), [count, entry.settings]);
-  const [settings, setSettings] = useState<JourneySettings>(defaults);
+  const [settings, setSettings] = useState<TimelineSettings>(defaults);
   const [panelOpen, setPanelOpen] = useState(false);
   const [hint, setHint] = useState(true);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -159,7 +159,7 @@ function TimelineViewer({ entry, base }: { entry: TimelineEntry; base: string })
       {errors.slice(0, 4).map((issue, i) => <p key={i}>{issue.revision ? `${issue.revision}: ` : ''}{issue.message}</p>)}
       {errors.length > 4 && <p>…and {errors.length - 4} more.</p>}
     </div>}
-    <Journey layout="fill" isolate={false} title={title} revisions={entry.revisions} settings={settings} toolbar={tweakToggle} hint={hint} onHintEnd={() => setHint(false)}
+    <Timeline layout="fill" isolate={false} title={title} revisions={entry.revisions} settings={settings} toolbar={tweakToggle} hint={hint} onHintEnd={() => setHint(false)}
       renderRevision={(_revision, context) => <FrameStage entry={entry} context={context} src={`${base}/${entry.name}/frame`} title={title} />} />
     <AnimatePresence>
       {panelOpen && <motion.div key="panel" className="ib-route-panel" initial={{ opacity: 0, x: reduced ? 0 : 16 }} animate={{ opacity: 1, x: 0 }}

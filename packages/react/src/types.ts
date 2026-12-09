@@ -22,7 +22,7 @@ export type SoundCue = 'tick' | 'notch';
 /** `at` is a 0–1 position: the version for `tick`, the speed for `notch`. */
 export type SoundHandler = (cue: SoundCue, detail?: { at?: number }) => void;
 
-export interface JourneyProps<T> {
+export interface TimelineProps<T> {
   title: string;
   description?: string;
   revisions: readonly Revision<T>[];
@@ -32,7 +32,7 @@ export interface JourneyProps<T> {
   index?: number;
   onIndexChange?: (index: number) => void;
   className?: string;
-  settings?: Partial<JourneySettings>;
+  settings?: Partial<TimelineSettings>;
   toolbar?: ReactNode;
   /** When true, play the one-time intro hint: scrub a few iterations forward and back. */
   hint?: boolean;
@@ -57,7 +57,7 @@ export interface JourneyProps<T> {
   paused?: boolean;
 }
 
-export interface JourneySettings {
+export interface TimelineSettings {
   previewHeight: number;
   scale: number;
   /** Gap between neighbouring bars, in px. */

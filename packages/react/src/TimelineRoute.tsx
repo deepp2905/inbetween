@@ -188,6 +188,9 @@ function FrameStage({ entry, context, src, title }: { entry: TimelineEntry; cont
   useLayoutEffect(() => {
     const element = stage.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
+    // Measure now too: ResizeObserver only reports on a rendering update, which a background tab may not get.
+    const rect = element.getBoundingClientRect();
+    setArea({ width: rect.width, height: rect.height });
     const observer = new ResizeObserver(([item]) => setArea({ width: item.contentRect.width, height: item.contentRect.height }));
     observer.observe(element);
     return () => observer.disconnect();
@@ -280,6 +283,8 @@ function TimelineFrame({ entry }: { entry: TimelineEntry }) {
     : { position: 'fixed', inset: 0, zIndex: 2147483646, overflow: 'hidden', background, display: 'flex', alignItems: 'center', justifyContent: 'center' };
   const frame: CSSProperties = screen ? { width: '100%' } : { width: 'fit-content', maxWidth: 'none', flexShrink: 0 };
   return <div style={layer} data-inbetween-frame={entry.name}>
+    {/* Framework dev badges (Next.js) would float over the component inside the frame; the viewer page still shows them. */}
+    <style>{'nextjs-portal{display:none!important}'}</style>
     <div ref={box} style={frame}>{entry.render(context)}</div>
   </div>;
 }

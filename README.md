@@ -124,7 +124,7 @@ I judged most of this by feel, so a lot landed and was undone within minutes. Th
 
 ## Using the library
 
-`@inbetween/react` builds as ESM with type declarations and a stylesheet. **It isn't published to npm yet;** the install command on the site is a preview. See [packages/react/README.md](packages/react/README.md) for the full API.
+`@inbetween/react` is on npm (`npm i -D @inbetween/react`). It builds as ESM with type declarations and a stylesheet. See [packages/react/README.md](packages/react/README.md) for the full API.
 
 The intended path takes almost no effort from the user: paste the **Copy prompt** into a coding agent. The agent installs the package, reads [AGENTS.md](packages/react/AGENTS.md) (which ships inside the package), asks which component or screen if that isn't obvious, then does the rest:
 - collects every iteration from git and the chat
@@ -155,7 +155,7 @@ npm run dev        # http://127.0.0.1:5173
 | `npm run preview` | Serves the production build |
 | `npm test` | Playwright suite in `tests/` (not part of the build; run only when needed) |
 
-To try the package locally: `npm pack --workspace @inbetween/react`, then install the tarball in any React app and follow `AGENTS.md`.
+To try unreleased changes: `npm pack --workspace @inbetween/react`, install the tarball in any React app, and follow `AGENTS.md`. Releasing is covered in [docs/publishing.md](docs/publishing.md).
 
 ### Where things live
 

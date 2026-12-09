@@ -2,8 +2,6 @@
 
 Scrub through how a React component or screen evolved. Your coding agent builds the timeline for you: it reads the history from git and your chat, makes the component morph, and adds a development-only page at `localhost:<port>/timeline/<name>`. The page shows your real component, a timeline you can drag, play and pause, speed controls and a tweak panel.
 
-> Not published to npm yet. To try it locally, build a tarball with `npm pack --workspace @inbetween/react` from the repo root and install that file.
-
 ## Quick start: let your agent do it
 
 Paste this into Claude Code, Cursor, Codex or any coding agent, inside your project:

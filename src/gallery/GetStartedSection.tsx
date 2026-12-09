@@ -31,7 +31,7 @@ export function GetStartedSection() {
   return <section className="get-started-section" aria-labelledby="get-started-title">
     <div className="get-started-intro">
       <h2 id="get-started-title">For designers, developers and technologists</h2>
-      <p>Show the thinking behind the finished thing. Bring a timeline into your project, or give your coding agent a prompt to get started.</p>
+      <p>Show the thinking behind the finished thing. Paste the prompt into your coding agent: it installs the package, gathers every iteration from git and your chat, and hands you a timeline to scrub on localhost.</p>
     </div>
     <div className="get-started-card">
       <div className="get-started-content">

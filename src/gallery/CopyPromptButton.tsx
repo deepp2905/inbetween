@@ -24,7 +24,7 @@ export function CopyPromptButton({ variant = 'solid' }: { variant?: 'solid' | 's
   }
 
   // Label and icon are one unit: the whole old state blurs out as the whole new one blurs in, centred in the same cell.
-  return <button type="button" className={variant === 'soft' ? 'copy-prompt copy-prompt-soft' : 'copy-prompt'} onClick={copy} title="Copy a prompt that adds a timeline to your own component">
+  return <button type="button" className={variant === 'soft' ? 'copy-prompt copy-prompt-soft' : 'copy-prompt'} onClick={copy} title="Copy a prompt that adds a timeline to your own component or screen">
     <span className="copy-swap" aria-live="polite">
       <AnimatePresence initial={false}>
         <motion.span key={status} className="copy-state" initial={{ opacity: 0, filter: 'blur(4px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(4px)' }} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}>

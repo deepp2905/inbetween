@@ -1,4 +1,4 @@
-import { radius, spacing, type Iteration } from '@inbetween/react';
+import { radius, spacing, type Iteration } from '@inbetween-kit/react';
 
 export interface CardDesign {
   radius: number; padding: number; icon: boolean; tags: boolean; progress: boolean;

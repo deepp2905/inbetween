@@ -1,4 +1,4 @@
-import { defineTimeline, TimelineRoute, useField, type TimelineContext } from '@inbetween/react';
+import { defineTimeline, TimelineRoute, useField, type TimelineContext } from '@inbetween-kit/react';
 import { useMotionValueEvent } from 'framer-motion';
 import { useState } from 'react';
 import { CssCard, cssCardHistory, type CssCardDesign } from './CssCard';

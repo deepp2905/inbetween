@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig, motionValue, useReducedMotion } from 'framer-motion';
-import type { TimelineSettings } from '@inbetween/react';
+import type { TimelineSettings } from '@inbetween-kit/react';
 import { examples, settingsFor, type Example } from './gallery/examples';
 import { ExampleTile } from './gallery/ExampleTile';
 import { ExampleDrawer } from './gallery/ExampleDrawer';

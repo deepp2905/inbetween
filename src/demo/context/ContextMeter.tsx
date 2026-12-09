@@ -1,5 +1,5 @@
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import type { TimelineContext } from '@inbetween/react';
+import type { TimelineContext } from '@inbetween-kit/react';
 import { mix, useField, type NumericKey } from '../interpolate';
 import type { ContextDesign } from './history';
 import styles from './context.css?inline';

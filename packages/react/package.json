@@ -1,5 +1,5 @@
 {
-  "name": "@inbetween/react",
+  "name": "@inbetween-kit/react",
   "version": "0.1.0",
   "description": "Scrub through a React component's or screen's design history on a timeline. An agent builds the timeline for you.",
   "keywords": [

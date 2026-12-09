@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTransform, type MotionValue } from 'framer-motion';
-import type { Iteration } from '@inbetween/react';
+import type { Iteration } from '@inbetween-kit/react';
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 

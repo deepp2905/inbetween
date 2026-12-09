@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import { isPhone, Timeline, PHONE_QUERY, type TimelineSettings } from '@inbetween/react';
+import { isPhone, Timeline, PHONE_QUERY, type TimelineSettings } from '@inbetween-kit/react';
 import { useField, type NumericKey } from '../demo/interpolate';
 import { wireframeHistory, type WireframeDesign } from './wireframe-history';
 import { playCue } from '../sound';

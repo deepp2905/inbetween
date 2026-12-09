@@ -1,6 +1,6 @@
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { IconHeartFilled, IconPlayerPlayFilled, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconUpload } from '@tabler/icons-react';
-import type { TimelineContext } from '@inbetween/react';
+import type { TimelineContext } from '@inbetween-kit/react';
 import { mix, useField, type NumericKey } from '../interpolate';
 import type { PlayerDesign } from './history';
 import artwork from '../assets/player-artwork.webp';

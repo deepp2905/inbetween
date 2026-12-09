@@ -1,4 +1,4 @@
-import { buildHistory } from '@inbetween/react';
+import { buildHistory } from '@inbetween-kit/react';
 
 /** Dogfood for AGENTS.md approach A: a plain component whose CSS reads --inb-* variables with its shipped values as fallbacks. */
 export interface CssCardDesign { radius: number; padding: number; badge: boolean; accent: string; cta: string }

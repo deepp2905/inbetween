@@ -1,4 +1,4 @@
-# @inbetween/react
+# @inbetween-kit/react
 
 Scrub through how a React component or screen evolved. Your coding agent builds the timeline for you: it reads the history from git and your chat, makes the component morph, and adds a development-only page at `localhost:<port>/timeline/<name>`. The page shows your real component, a timeline you can drag, play and pause, speed controls and a tweak panel.
 
@@ -9,8 +9,8 @@ Paste this into Claude Code, Cursor, Codex or any coding agent, inside your proj
 ```text
 Add an inbetween timeline to this project, so I can scrub through how one of my components or screens evolved.
 
-1. Install the package as a dev dependency with this project's package manager: npm i -D @inbetween/react (or the pnpm, yarn or bun equivalent). If the install fails, stop and tell me.
-2. Read node_modules/@inbetween/react/AGENTS.md and follow every step in it.
+1. Install the package as a dev dependency with this project's package manager: npm i -D @inbetween-kit/react (or the pnpm, yarn or bun equivalent). If the install fails, stop and tell me.
+2. Read node_modules/@inbetween-kit/react/AGENTS.md and follow every step in it.
 3. If it isn't obvious which component or screen I mean, ask me before you start. Ask about anything else that's ambiguous too.
 
 When you're done, give me the localhost link to the timeline.
@@ -41,7 +41,7 @@ Requirements: React 18.2+ or 19, `framer-motion` 12+, and a dev server (Vite, Ne
 ### 1. Write the history
 
 ```ts
-import { buildHistory } from '@inbetween/react';
+import { buildHistory } from '@inbetween-kit/react';
 
 export const cardHistory = buildHistory('card', { radius: 4, padding: 16, badge: false, accent: '#6b7280' }, [
   { label: 'First pass', patch: {}, source: 'a1b2c3d' },
@@ -74,7 +74,7 @@ The last iteration should equal the shipped component.
 
 ```tsx
 'use client';
-import { defineTimeline, TimelineRoute } from '@inbetween/react';
+import { defineTimeline, TimelineRoute } from '@inbetween-kit/react';
 
 const timelines = [defineTimeline({ name: 'card', iterations: cardHistory, render: () => <Card /> })];
 export default function Timelines() { return <TimelineRoute timelines={timelines} />; }
@@ -104,8 +104,8 @@ The route is built on components you can use directly, for example to put a time
 ### `Timeline`
 
 ```tsx
-import { Timeline } from '@inbetween/react';
-import '@inbetween/react/styles.css';
+import { Timeline } from '@inbetween-kit/react';
+import '@inbetween-kit/react/styles.css';
 
 <Timeline title="Card" iterations={iterations} renderIteration={(iteration, context) => <Card context={context} />} />
 ```

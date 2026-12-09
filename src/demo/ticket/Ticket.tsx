@@ -1,5 +1,5 @@
 import { motion, useTransform } from 'framer-motion';
-import type { TimelineContext } from '@inbetween/react';
+import type { TimelineContext } from '@inbetween-kit/react';
 import { mix, useField, type NumericKey } from '../interpolate';
 import type { TicketDesign } from './history';
 import styles from './ticket.css?inline';

@@ -5,5 +5,5 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig({
   plugins: [react()],
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
-  resolve: { alias: { '@inbetween/react': fileURLToPath(new URL('./packages/react/src/index.ts', import.meta.url)) } },
+  resolve: { alias: { '@inbetween-kit/react': fileURLToPath(new URL('./packages/react/src/index.ts', import.meta.url)) } },
 });

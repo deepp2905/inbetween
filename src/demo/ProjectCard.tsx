@@ -1,6 +1,6 @@
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { IconArrowUpRight, IconDots, IconLayoutGrid } from '@tabler/icons-react';
-import { shadows, sizes, spacing, type TimelineContext } from '@inbetween/react';
+import { shadows, sizes, spacing, type TimelineContext } from '@inbetween-kit/react';
 import { clamp01, mix, useField as useSharedField, usePreviewValue, type NumericKey } from './interpolate';
 import type { CardDesign } from './history';
 import styles from './project-card.css?inline';

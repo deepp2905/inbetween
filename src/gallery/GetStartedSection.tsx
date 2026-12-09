@@ -5,7 +5,7 @@ import { CopyPromptButton } from './CopyPromptButton';
 import './get-started.css';
 import { play } from '../sound';
 
-const INSTALL_COMMAND = 'npm i -D @inbetween/react';
+const INSTALL_COMMAND = 'npm i -D @inbetween-kit/react';
 
 export function GetStartedSection() {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -38,7 +38,7 @@ export function GetStartedSection() {
         <span className="get-started-eyebrow">Install</span>
         <div className="get-started-actions">
           <div className="get-started-command">
-          <code><span className="get-started-shell" aria-hidden="true">$</span><span className="tok-bin">npm</span> <span className="tok-cmd">i -D</span> <span className="tok-pkg">@inbetween/react</span></code>
+          <code><span className="get-started-shell" aria-hidden="true">$</span><span className="tok-bin">npm</span> <span className="tok-cmd">i -D</span> <span className="tok-pkg">@inbetween-kit/react</span></code>
           <button type="button" className="get-started-copy" onClick={copyCommand} aria-label={copyStatus === 'copied' ? 'Install command copied' : 'Copy install command'} title="Copy install command">
             <span className="copy-icon" style={{ width: 18, height: 18 }} aria-hidden="true">
               <AnimatePresence initial={false} mode="popLayout">

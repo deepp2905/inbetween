@@ -12,10 +12,10 @@ Work through the steps in order. Ask the user whenever something is genuinely am
 
 1. **Phase 1 supports React only** (React 18.2+ or 19, with a dev server: Vite, Next.js, React Router, Remix, CRA or similar). If the project isn't React, stop and tell the user that inbetween doesn't support their framework yet.
 2. Install as dev dependencies with the project's own package manager. Pick it from the lockfile: `package-lock.json` means npm, `pnpm-lock.yaml` pnpm, `yarn.lock` yarn, `bun.lockb` or `bun.lock` bun. In a monorepo, install into the app that owns the component.
-   - npm: `npm i -D @inbetween/react framer-motion`
-   - pnpm: `pnpm add -D @inbetween/react framer-motion`
-   - yarn: `yarn add -D @inbetween/react framer-motion`
-   - bun: `bun add -d @inbetween/react framer-motion`
+   - npm: `npm i -D @inbetween-kit/react framer-motion`
+   - pnpm: `pnpm add -D @inbetween-kit/react framer-motion`
+   - yarn: `yarn add -D @inbetween-kit/react framer-motion`
+   - bun: `bun add -d @inbetween-kit/react framer-motion`
 
    Skip `framer-motion` if it's already a dependency. The package has no other runtime dependencies.
 3. Find the dev command and port: the `dev` script, plus any `--port` or `server.port` in config. The usual defaults are Vite 5173, Next 3000 and CRA 3000. If a dev server is already running, reuse it.
@@ -69,7 +69,7 @@ The **last iteration must equal the current shipped values exactly.**
 Write `inbetween/<name>.history.ts`, using `src/inbetween/` if the project has a `src` folder. Use patches, so each step lists only what changed:
 
 ```ts
-import { buildHistory } from '@inbetween/react';
+import { buildHistory } from '@inbetween-kit/react';
 
 export interface PricingCardDesign {
   radius: number; padding: number; gap: number;
@@ -123,7 +123,7 @@ Use this approach for copy, icons and variant switches, for values you need in J
 
 ```tsx
 import { motion, useTransform } from 'framer-motion';
-import { useField, useFields, mixColor, type TimelineContext } from '@inbetween/react';
+import { useField, useFields, mixColor, type TimelineContext } from '@inbetween-kit/react';
 import type { PricingCardDesign } from './pricing-card.history';
 
 export function PricingCardTimeline({ context }: { context: TimelineContext<PricingCardDesign> }) {
@@ -150,7 +150,7 @@ Create `inbetween/timelines.tsx`, next to the history:
 
 ```tsx
 'use client';
-import { defineTimeline, TimelineRoute } from '@inbetween/react';
+import { defineTimeline, TimelineRoute } from '@inbetween-kit/react';
 import { PricingCard } from '../components/PricingCard';
 import { pricingCardHistory } from './pricing-card.history';
 

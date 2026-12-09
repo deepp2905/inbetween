@@ -1,4 +1,4 @@
-import type { SoundHandler } from '@inbetween/react';
+import type { SoundHandler } from '@inbetween-kit/react';
 import { play } from './engine';
 
 /** Per-cue repeat limits, so dense drags and slider sweeps don't machine-gun. */

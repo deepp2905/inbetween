@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
 import { IconAdjustmentsHorizontal, IconArrowUpRight, IconX } from '@tabler/icons-react';
-import { Timeline, TweakPanel, type TimelineSettings } from '@inbetween/react';
+import { Timeline, TweakPanel, type TimelineSettings } from '@inbetween-kit/react';
 import { FitPreview } from './FitPreview';
 import { MOBILE_QUERY, settingsFor, type Example } from './examples';
 import { play, playCue } from '../sound';

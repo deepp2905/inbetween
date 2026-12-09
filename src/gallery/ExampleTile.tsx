@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { useMotionValue } from 'framer-motion';
 import { IconArrowUpRight, IconMaximize } from '@tabler/icons-react';
-import { IsolatedPreview } from '@inbetween/react';
+import { IsolatedPreview } from '@inbetween-kit/react';
 import { FitPreview } from './FitPreview';
 import type { Example } from './examples';
 

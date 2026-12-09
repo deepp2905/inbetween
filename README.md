@@ -6,7 +6,7 @@ Finished designs hide the work. A Figma file or a shipped component shows you th
 
 It is two things in one repo:
 
-- **`@inbetween/react`** (`packages/react`): a small, component-agnostic timeline viewer. It knows nothing about the thing it's showing.
+- **`@inbetween-kit/react`** (`packages/react`): a small, component-agnostic timeline viewer. It knows nothing about the thing it's showing.
 - **The microsite** (`src/`): the homepage gallery, four example components, a synthesized sound set, Audio Settings and a feedback page. It's the library's first real consumer.
 
 React 19 · TypeScript · Vite · Framer Motion · Tabler Icons · DM Sans + IBM Plex Mono.
@@ -80,7 +80,7 @@ Top to bottom, [src/App.tsx](src/App.tsx):
    - **Project card**: 31 iterations, to show the ruler handling real volume.
 4. **Drawer.** A tile opens a full-width bottom sheet with the live component and its timeline. Drag the handle to dismiss: it closes past 25% of its height (capped at 180px) or on a flick over 500px/s, and the exit spring inherits your release velocity. Otherwise it springs back.
 5. **Wireframe section.** A low-fi grey screen evolving on a real, looping `Timeline`. It loops only while your pointer is outside the section, and you drag to take over.
-6. **Get started.** `npm install @inbetween/react` and a **Copy prompt** button. The prompt ([src/gallery/prompt.ts](src/gallery/prompt.ts)) tells a coding agent how to add a timeline to your own component: list 8 to 14 iterations, model them as interpolatable numbers, write one persistent renderer.
+6. **Get started.** `npm install @inbetween-kit/react` and a **Copy prompt** button. The prompt ([src/gallery/prompt.ts](src/gallery/prompt.ts)) tells a coding agent how to add a timeline to your own component: list 8 to 14 iterations, model them as interpolatable numbers, write one persistent renderer.
 7. **Footer.** Audio Settings and Write feedback.
 
 `/playground` (Audio Settings) and `/feedback` are lazy-loaded so the homepage bundle stays small.
@@ -124,7 +124,7 @@ I judged most of this by feel, so a lot landed and was undone within minutes. Th
 
 ## Using the library
 
-`@inbetween/react` is on npm (`npm i -D @inbetween/react`). It builds as ESM with type declarations and a stylesheet. See [packages/react/README.md](packages/react/README.md) for the full API.
+`@inbetween-kit/react` is on npm (`npm i -D @inbetween-kit/react`). It builds as ESM with type declarations and a stylesheet. See [packages/react/README.md](packages/react/README.md) for the full API.
 
 The intended path takes almost no effort from the user: paste the **Copy prompt** into a coding agent. The agent installs the package, reads [AGENTS.md](packages/react/AGENTS.md) (which ships inside the package), asks which component or screen if that isn't obvious, then does the rest:
 - collects every iteration from git and the chat
@@ -155,7 +155,7 @@ npm run dev        # http://127.0.0.1:5173
 | `npm run preview` | Serves the production build |
 | `npm test` | Playwright suite in `tests/` (not part of the build; run only when needed) |
 
-To try unreleased changes: `npm pack --workspace @inbetween/react`, install the tarball in any React app, and follow `AGENTS.md`. Releasing is covered in [docs/publishing.md](docs/publishing.md).
+To try unreleased changes: `npm pack --workspace @inbetween-kit/react`, install the tarball in any React app, and follow `AGENTS.md`. Releasing is covered in [docs/publishing.md](docs/publishing.md).
 
 ### Where things live
 

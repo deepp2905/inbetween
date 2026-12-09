@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { defaultSettingsFor, isPhone, phoneSettingsFor, PHONE_QUERY, type TimelineSettings, type Iteration, type TimelineContext } from '@inbetween/react';
+import { defaultSettingsFor, isPhone, phoneSettingsFor, PHONE_QUERY, type TimelineSettings, type Iteration, type TimelineContext } from '@inbetween-kit/react';
 import { history as projectHistory } from '../demo/history';
 import { ProjectCard } from '../demo/ProjectCard';
 import { ticketHistory } from '../demo/ticket/history';

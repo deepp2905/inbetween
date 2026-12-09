@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { animate, AnimatePresence, cubicBezier, motion, MotionConfig, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
-import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
+import { IconPlayerPause, IconPlayerPlay } from './icons';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettingsFor, PHONE_QUERY, sanitizeSettings } from './settings';
 import { motionTokens } from './tokens';

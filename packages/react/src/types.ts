@@ -51,6 +51,8 @@ export interface JourneyProps<T> {
    * `fill`: fills its parent (give the parent a height); the preview takes the space left above the timeline.
    */
   layout?: 'card' | 'fill';
+  /** Render the preview inside a Shadow DOM root (default) so its CSS and the viewer's can't leak into each other. Turn off when the renderer isolates itself, e.g. with an iframe. */
+  isolate?: boolean;
   /** Holds the `loop` wherever the playhead is (e.g. while the pointer is over the host's section); it resumes from there when false. */
   paused?: boolean;
 }

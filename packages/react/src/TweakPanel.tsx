@@ -15,6 +15,8 @@ export interface TweakPanelProps {
   storageKey?: string;
   /** What Reset and Reset all return to. Defaults to the library defaults; pass a host's own starting values to reset to those. */
   defaults?: JourneySettings;
+  /** Where the copy/reset toast renders. Defaults to document.body; pass an element inside a shadow root to keep its styles. */
+  portalContainer?: Element | DocumentFragment | null;
 }
 
 function readPresets(key: string): Preset[] {
@@ -285,7 +287,7 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
   </div>;
 }
 
-export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1', defaults = defaultSettings }: TweakPanelProps) {
+export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1', defaults = defaultSettings, portalContainer }: TweakPanelProps) {
   const fieldId = useId();
   const reduced = useReducedMotion();
   const [openSection, setOpenSection] = useState<string | null>('Timeline');
@@ -357,7 +359,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     </div></Section>
     </div>
     {createPortal(<AnimatePresence>{toast && <motion.div key={toast.id} className="ib-toast" role="presentation"
-      style={{ x: '-50%' }} initial={{ opacity: 0, y: reduced ? 0 : -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -6, transition: { duration: 0.15 } }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>{toast.text}</motion.div>}</AnimatePresence>, document.body)}
+      style={{ x: '-50%' }} initial={{ opacity: 0, y: reduced ? 0 : -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -6, transition: { duration: 0.15 } }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>{toast.text}</motion.div>}</AnimatePresence>, portalContainer ?? document.body)}
     <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaults }); notify('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>
   </aside>;
 }

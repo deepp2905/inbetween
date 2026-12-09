@@ -22,3 +22,4 @@ export const IconCopy = icon(['M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.6
 export const IconRotate2 = icon(['M15 4.55a8 8 0 0 0 -6 14.9m0 -4.45v5h-5', 'M18.37 7.16l0 .01', 'M13 19.94l0 .01', 'M16.84 18.37l0 .01', 'M19.37 15.1l0 .01', 'M19.94 11l0 .01']);
 export const IconTrash = icon(['M4 7l16 0', 'M10 11l0 6', 'M14 11l0 6', 'M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12', 'M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3']);
 export const IconX = icon(['M18 6l-12 12', 'M6 6l12 12']);
+export const IconAdjustmentsHorizontal = icon(['M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0', 'M4 6l8 0', 'M16 6l4 0', 'M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0', 'M4 12l2 0', 'M10 12l10 0', 'M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0', 'M4 18l11 0', 'M19 18l1 0']);

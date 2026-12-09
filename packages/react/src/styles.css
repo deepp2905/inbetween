@@ -203,6 +203,36 @@
 
 /* layout="fill": the viewer fills its parent and the preview takes whatever height the timeline leaves. */
 .ib-journey[data-layout=fill]{height:100%;min-height:0;border-radius:0}
-.ib-journey[data-layout=fill] .ib-visual{flex:1 1 auto;min-height:0;max-height:none;padding:var(--ib-space-8) var(--ib-space-8) var(--ib-space-4)}
+.ib-journey[data-layout=fill] .ib-visual{flex:1 1 auto;min-height:0;max-height:none;padding:var(--ib-space-16) var(--ib-space-8) var(--ib-space-4)}
 .ib-journey[data-layout=fill] .ib-preview-scale{width:100%;height:100%}
 .ib-journey[data-layout=fill] .ib-preview-host{height:100%}
+
+/* TimelineRoute: a full-screen white page, the component above and the timeline below. */
+.ib-route{position:fixed;inset:0;display:flex;flex-direction:column;background:#fff;color:#383838;font-family:var(--ib-font,'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.ib-route *,.ib-route *::before,.ib-route *::after{box-sizing:border-box}
+.ib-route-viewer{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.ib-route-viewer>.ib-journey{flex:1;min-height:0}
+.ib-route-header{position:absolute;z-index:1;top:var(--ib-space-5);left:var(--ib-space-6);display:flex;align-items:baseline;gap:var(--ib-space-2);pointer-events:none}
+.ib-route-title{pointer-events:auto;color:#383838;font-weight:500;text-decoration:none}
+.ib-route-header>span{color:#9a9a9a;font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;font-size:11px;font-variant-numeric:tabular-nums}
+.ib-route-issues{position:absolute;z-index:3;top:var(--ib-space-12);left:var(--ib-space-6);max-width:min(480px,calc(100% - 48px));padding:var(--ib-space-3) var(--ib-space-4);border-radius:var(--ib-radius-medium);background:#fff4f2;color:#a3261a;box-shadow:0 0 0 1px #f6d4cf}
+.ib-route-issues p{margin:0}
+.ib-route-stage{position:relative;width:100%;height:100%;min-height:0;overflow:hidden}
+.ib-route-frame{position:absolute;left:50%;top:50%;border:0;transform-origin:center;background:transparent;transition:opacity 150ms ease}
+.ib-tweak-toggle{position:relative;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:var(--ib-radius-medium);background:transparent;color:var(--ib-muted,#747474);cursor:pointer;transition:color 120ms ease,scale 150ms var(--ib-ease-out)}
+.ib-tweak-toggle::before{content:"";position:absolute;inset:2px;border-radius:10px;background:transparent;transition:background-color 120ms ease}
+.ib-tweak-toggle>svg{position:relative}
+.ib-tweak-toggle[aria-expanded=true]{color:#383838}
+@media(hover:hover) and (pointer:fine){.ib-tweak-toggle:hover{color:#383838}.ib-tweak-toggle:hover::before{background:#f4f4f4}}
+@media(pointer:coarse){.ib-tweak-toggle{width:44px;height:44px}}
+.ib-route-panel{position:absolute;z-index:2;top:var(--ib-space-4);right:var(--ib-space-4);bottom:var(--ib-space-4);width:300px;min-height:0;border-radius:var(--ib-radius-large);box-shadow:0 0 0 1px #eaeaea,0 8px 32px rgb(0 0 0 / .06)}
+.ib-route-panel .ib-tweaks{height:100%;min-height:0}
+@media(max-width:760px){.ib-route-panel{top:auto;left:var(--ib-space-3);right:var(--ib-space-3);bottom:var(--ib-space-3);width:auto;height:min(75%,600px)}.ib-route-header{top:var(--ib-space-4);left:var(--ib-space-5)}}
+.ib-route-index{max-width:560px;margin:0 auto;padding:var(--ib-space-16) var(--ib-space-6);overflow:auto}
+.ib-route-index h1{margin:0 0 var(--ib-space-6);font-size:20px;font-weight:500;color:#202020}
+.ib-route-index ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--ib-space-1)}
+.ib-route-index li{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ib-space-4);padding:var(--ib-space-3) 0;border-bottom:1px solid #eeeeee}
+.ib-route-index a{color:#202020;font-weight:500;text-decoration:none}
+@media(hover:hover){.ib-route-index a:hover{text-decoration:underline}}
+.ib-route-index li>span{color:#9a9a9a;font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;font-size:11px}
+.ib-route-note{color:#747474}

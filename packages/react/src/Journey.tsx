@@ -120,7 +120,7 @@ function useFitScale(area: RefObject<HTMLElement | null>, box: RefObject<HTMLEle
   return scale;
 }
 
-export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false, layout = 'card' }: JourneyProps<T>) {
+export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false, layout = 'card', isolate = true }: JourneyProps<T>) {
   const count = revisions.length;
   const phone = usePhone();
   // Starts from defaults that fit this many iterations (and phones); anything the host passes in `settings` wins.
@@ -497,7 +497,7 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   return <MotionConfig reducedMotion="user"><section ref={root} className={`ib-journey ${className}`} data-layout={layout} aria-label={`${title} evolution`}>
     <div className="ib-visual" ref={visual} style={layout === 'fill' ? undefined : { height: settings.previewHeight }}>
       <motion.div className="ib-preview-scale" ref={previewBox} style={{ scale: fitScale }}>
-        {current ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <p className="ib-empty">No iterations yet.</p>}
+        {current ? isolate ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <div className="ib-preview-host" data-revision={current.id}>{renderRevision(current, context)}</div> : <p className="ib-empty">No iterations yet.</p>}
       </motion.div>
     </div>
     <div className="ib-timeline" style={timelineStyle}>

@@ -519,7 +519,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
             if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
             else { if (selected >= count - 1) seek(0, true); setPlaying(true); }
           }}>
-            <AnimatePresence initial={false} mode="popLayout">
+            {/* Both glyphs share one grid cell (styles.css), so the swap never reflows, even inside a shadow root where popLayout can't reach. */}
+            <AnimatePresence initial={false}>
               <motion.span key={playing ? 'pause' : 'play'} className="ib-play-glyph" data-icon={playing ? 'pause' : 'play'} initial={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} transition={{ type: 'spring', duration: 0.3, bounce: 0 }}>
                 {playing ? <IconPlayerPause size={14} fill="currentColor" /> : <IconPlayerPlay size={14} fill="currentColor" />}
               </motion.span>

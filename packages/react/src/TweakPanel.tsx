@@ -50,7 +50,7 @@ function ActionButton({ kind, label, children, action, className }: { kind: 'cop
   return <button type="button" className={className} aria-label={label} title={label} onClick={event => { void run(event.detail > 0); }}>
     {children}<span className="ib-action-icon" aria-hidden="true">
       {kind === 'reset' ? <motion.span className="ib-action-glyph" animate={{ rotate: turns * 360 }} transition={{ duration: animate ? 0.3 : 0, ease: [0.645, 0.045, 0.355, 1] }}><IconRotate2 size={14} /></motion.span> :
-        <AnimatePresence initial={false} mode="popLayout"><motion.span key={String(copied)} className="ib-action-glyph" initial={{ opacity: 0, scale: animate ? 0.25 : 1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: animate ? 0.25 : 1 }} transition={{ type: 'spring', duration: animate ? 0.3 : 0, bounce: 0 }}>{copied ? <IconCheck size={14} /> : <IconCopy size={14} />}</motion.span></AnimatePresence>}
+        <AnimatePresence initial={false}><motion.span key={String(copied)} className="ib-action-glyph" initial={{ opacity: 0, scale: animate ? 0.25 : 1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: animate ? 0.25 : 1 }} transition={{ type: 'spring', duration: animate ? 0.3 : 0, bounce: 0 }}>{copied ? <IconCheck size={14} /> : <IconCopy size={14} />}</motion.span></AnimatePresence>}
     </span>
   </button>;
 }
@@ -180,6 +180,9 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [place, setPlace] = useState<MenuPlacement>();
   const selected = presets.find(p => p.id === selectedId);
+  // The list only opens after the trigger has mounted, so its root node is known by then.
+  const rootNode = trigger.current?.getRootNode();
+  const shadowRoot = typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot ? rootNode : undefined;
   const edited = !!selected && !same(selected.settings, settings);
   const activePreset = presets[Math.min(active, presets.length - 1)];
 
@@ -271,8 +274,9 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
             {preset.id === selectedId && <IconCheck size={14} className="ib-preset-check" aria-hidden="true" />}
             {!preset.builtIn && <button type="button" tabIndex={-1} className="ib-preset-remove" data-confirm={confirming} aria-label={confirming ? `Confirm deleting ${preset.name}` : `Delete ${preset.name}`}
               onClick={event => { event.stopPropagation(); remove(preset); }}>
-              {/* popLayout lifts the outgoing glyph out of flow, so the button takes the new width at once while the two cross-fade. */}
-              <AnimatePresence initial={false} mode="popLayout">
+              {/* popLayout lifts the outgoing glyph out of flow, so the button takes the new width at once while the two cross-fade.
+                  Its positioning styles go into document.head unless `root` names the shadow root the panel lives in. */}
+              <AnimatePresence initial={false} mode="popLayout" root={shadowRoot}>
                 <motion.span key={String(confirming)} className="ib-preset-remove-glyph"
                   initial={{ opacity: 0, scale: reduced ? 1 : 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduced ? 1 : 0.9 }}
                   transition={{ type: 'spring', duration: 0.2, bounce: 0 }}>

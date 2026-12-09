@@ -58,7 +58,7 @@ test('real dragging follows continuously and settles to a saved iteration', asyn
   const during = await slider.inputValue(); expect(Number(during) % 1).not.toBe(0);
   await page.mouse.up();
   await expect.poll(async () => Math.abs(Number(await slider.inputValue()) - Math.round(Number(during)))).toBeLessThan(0.002);
-  await expect(page.locator('.drawer .ib-preview-host')).toHaveAttribute('data-revision', `demo-${String(Math.round(Number(during)) + 1).padStart(2, '0')}`);
+  await expect(page.locator('.drawer .ib-preview-host')).toHaveAttribute('data-iteration', `demo-${String(Math.round(Number(during)) + 1).padStart(2, '0')}`);
 });
 
 test('keyboard, reduced motion, and a fixed homepage URL remain usable', async ({ page }) => {
@@ -135,7 +135,7 @@ test('timeline controls restyle the bars and copy their values', async ({ page, 
   await page.getByRole('button', { name: 'Copy bars values', exact: true }).click();
   await expect.poll(async () => JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).maxBarHeight).toBe(100);
   await page.getByRole('button', { name: 'Timeline', exact: true }).click();
-  await page.getByRole('checkbox', { name: 'Version labels' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Iteration labels' }).uncheck();
   await expect(page.locator('.ib-ruler-labels')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset all', exact: true }).click();
   await expect(page.locator('.ib-ruler-tick')).toHaveCount(185);
@@ -214,16 +214,16 @@ test('dense ruler bars show and navigate to their nearest saved version', async 
   const box = (await track.boundingBox())!;
   for (let i = 0; i < 116; i++) {
     await page.mouse.move(box.x + box.width * i / 115, box.y + 40);
-    await expect(page.getByRole('tooltip')).toHaveText(`Version ${Math.round(i / 5) + 1}`);
+    await expect(page.getByRole('tooltip')).toHaveText(`Iteration ${Math.round(i / 5) + 1}`);
   }
   await page.mouse.down();
   expect(Number(await slider.inputValue())).toBe(0);
   await page.mouse.up();
   await expect.poll(async () => Number(await slider.inputValue())).toBe(23);
   await expect(page).toHaveURL(/\/$/);
-  // The 77th decorative bar sits between versions and maps to the nearest, iteration 16, not a fractional revision.
+  // The 77th decorative bar sits between versions and maps to the nearest, iteration 16, not a fractional iteration.
   await page.mouse.move(box.x + box.width * 76 / 115, box.y + 40);
-  await expect(page.getByRole('tooltip')).toHaveText('Version 16');
+  await expect(page.getByRole('tooltip')).toHaveText('Iteration 16');
   await page.mouse.click(box.x + box.width * 76 / 115, box.y + 40);
   await expect.poll(async () => Number(await slider.inputValue())).toBe(15);
   await expect(page).toHaveURL(/\/$/);
@@ -312,7 +312,7 @@ test('tweak controls show units while idle and keep section actions and footer a
 });
 
 
-test('autoplay glides at a steady speed across revision boundaries without pauses', async ({ page }) => {
+test('autoplay glides at a steady speed across iteration boundaries without pauses', async ({ page }) => {
   await openProject(page, 1);
   await page.getByRole('button', { name: 'Play timeline' }).click();
   const samples = await page.getByRole('slider', { name: 'Scrub iterations' }).evaluate(node => new Promise<{ t: number; value: number }[]>(resolve => {
@@ -327,9 +327,9 @@ test('autoplay glides at a steady speed across revision boundaries without pause
     requestAnimationFrame(frame);
   }));
   const start = samples[0];
-  // Default 1× plays two revisions per second.
+  // Default 1× plays two iterations per second.
   expect(samples.at(-1)!.value - start.value).toBeGreaterThan(4.2);
-  // A single linear sweep stays on the same line, including across integer revisions.
+  // A single linear sweep stays on the same line, including across integer iterations.
   for (const sample of samples) {
     expect(Math.abs(sample.value - start.value - (sample.t - start.t) * 2 / 1000)).toBeLessThan(0.18);
   }
@@ -353,10 +353,10 @@ test('first open per page load hints the timeline forward and back without movin
   await page.goto('/');
   await page.getByRole('button', { name: /^Project card/ }).click();
   const slider = page.getByRole('slider', { name: 'Scrub iterations' });
-  const samples = await slider.evaluate(node => new Promise<{ value: number; revision: string | null }[]>(resolve => {
-    const values: { value: number; revision: string | null }[] = []; const start = performance.now();
+  const samples = await slider.evaluate(node => new Promise<{ value: number; iteration: string | null }[]>(resolve => {
+    const values: { value: number; iteration: string | null }[] = []; const start = performance.now();
     (function frame() {
-      values.push({ value: Number((node as HTMLInputElement).value), revision: document.querySelector('.drawer .ib-preview-host')?.getAttribute('data-revision') ?? null });
+      values.push({ value: Number((node as HTMLInputElement).value), iteration: document.querySelector('.drawer .ib-preview-host')?.getAttribute('data-iteration') ?? null });
       if (performance.now() - start > 2400) resolve(values); else requestAnimationFrame(frame);
     })();
   }));
@@ -364,7 +364,7 @@ test('first open per page load hints the timeline forward and back without movin
   expect(samples.filter(sample => sample.value > 0.05).length).toBeGreaterThan(0);
   expect(samples.findIndex(sample => sample.value > 0.05)).toBeLessThan(30);
   // Only the timeline moves: the preview stays on the first iteration throughout.
-  expect(new Set(samples.map(sample => sample.revision))).toEqual(new Set(['demo-01']));
+  expect(new Set(samples.map(sample => sample.iteration))).toEqual(new Set(['demo-01']));
   // Scrubs to version 8 (7 iterations forward) and comes back to version 1.
   expect(Math.max(...samples.map(sample => sample.value))).toBeCloseTo(7, 1);
   expect(samples.at(-1)!.value).toBe(0);

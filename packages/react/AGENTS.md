@@ -51,11 +51,11 @@ Get **as many real iterations as the evidence supports**. Don't pick a "best of"
 Then:
 - Order the iterations chronologically. Merge neighbours whose design values come out identical.
 - Long histories are fine; the viewer is built for them. If there are more than about 150, tell the user and ask whether to keep them all.
-- If you find fewer than two real iterations, tell the user, and **ask** whether to reconstruct plausible earlier steps from the current code. Mark every reconstructed revision `reconstructed: true`; the viewer shows the count. Never present reconstructed steps as history.
+- If you find fewer than two real iterations, tell the user, and **ask** whether to reconstruct plausible earlier steps from the current code. Mark every reconstructed iteration `reconstructed: true`; the viewer shows the count. Never present reconstructed steps as history.
 
 ## 3. Write the history (never ask the user to write it)
 
-Pick the values that **change across iterations** and put them in one `data` object with the **same keys in every revision**:
+Pick the values that **change across iterations** and put them in one `data` object with the **same keys in every iteration**:
 
 | Value | Type in `data` | Example |
 |---|---|---|
@@ -64,7 +64,7 @@ Pick the values that **change across iterations** and put them in one `data` obj
 | colours | string (hex or rgb() blend exactly; any other CSS colour uses color-mix()) | `accent: '#0b3cf0'` |
 | copy, icon names, variants, layout modes | string (switches halfway between iterations) | `cta: 'Book now'` |
 
-The **last revision must equal the current shipped values exactly.**
+The **last iteration must equal the current shipped values exactly.**
 
 Write `inbetween/<name>.history.ts`, using `src/inbetween/` if the project has a `src` folder. Use patches, so each step lists only what changed:
 
@@ -96,7 +96,7 @@ export const pricingCardHistory = buildHistory<PricingCardDesign>('pricing-card'
 
 ## 4. Make the component morph
 
-The viewer drives one continuous `position` (for example `6.4`, meaning 40% of the way from iteration 7 to 8). Render **one persistent component** whose values follow it. **Never swap whole components per revision.** Choose an approach per value:
+The viewer drives one continuous `position` (for example `6.4`, meaning 40% of the way from iteration 7 to 8). Render **one persistent component** whose values follow it. **Never swap whole components per iteration.** Choose an approach per value:
 
 ### A. CSS variables (preferred): a tiny, production-safe edit to the real component
 
@@ -115,7 +115,7 @@ Replace each hard-coded value that changed with the variable, **using the shippe
 - **Tailwind:** use arbitrary values, such as `rounded-[calc(var(--inb-radius,12)*1px)]`, `p-[calc(var(--inb-padding,24)*1px)]`, `opacity-[var(--inb-badge,1)]` and `bg-[var(--inb-accent,#0b3cf0)]`.
 - **Inline styles in JSX:** `style={{ borderRadius: 'calc(var(--inb-radius, 12) * 1px)' }}`.
 - An element that didn't exist in early iterations stays rendered, and is hidden by its presence variable (opacity plus collapse) when the value is 0.
-- Check that **every fallback equals the shipped value.** The final revision and production must look identical.
+- Check that **every fallback equals the shipped value.** The final iteration and production must look identical.
 
 ### B. A render function with `useField` (for strings, or when CSS isn't enough)
 
@@ -123,10 +123,10 @@ Use this approach for copy, icons and variant switches, for values you need in J
 
 ```tsx
 import { motion, useTransform } from 'framer-motion';
-import { useField, useFields, mixColor, type RevisionRenderContext } from '@inbetween/react';
+import { useField, useFields, mixColor, type TimelineContext } from '@inbetween/react';
 import type { PricingCardDesign } from './pricing-card.history';
 
-export function PricingCardTimeline({ context }: { context: RevisionRenderContext<PricingCardDesign> }) {
+export function PricingCardTimeline({ context }: { context: TimelineContext<PricingCardDesign> }) {
   // Hooks: same keys, same order, every render.
   const { radius, padding, badge } = useFields(context, ['radius', 'padding', 'badge']);
   const cta = useField(context, 'cta');                       // MotionValue<string>, switches halfway
@@ -159,7 +159,7 @@ const timelines = [
     name: 'pricing-card',
     title: 'Pricing card',
     kind: 'component',          // or 'screen' (laid out at 1440×900 by default; set width/height to change)
-    revisions: pricingCardHistory,
+    iterations: pricingCardHistory,
     render: () => <PricingCard plan={fixturePlan} />,   // approach A
     // render: context => <PricingCardTimeline context={context} />,  // approach B
   }),
@@ -231,11 +231,11 @@ Don't commit unless the user asks you to.
 | Export | What it is |
 |---|---|
 | `TimelineRoute` | The whole route. Props: `timelines`, `basePath` (default `/timeline`), `pathname` (optional override). |
-| `defineTimeline(entry)` | Typed timeline entry: `name`, `title`, `kind` (`'component'` or `'screen'`), `width`, `height`, `background`, `revisions`, `render(context)`, `settings`. |
-| `buildHistory(prefix, initial, steps)` | Folds patches into revisions. Each step has `label`, `patch`, and optionally `story`, `milestone`, `date`, `source`, `reconstructed`. |
-| `validateHistory(revisions)` | The issues the viewer shows: missing or mismatched fields, duplicate ids, non-finite numbers. |
+| `defineTimeline(entry)` | Typed timeline entry: `name`, `title`, `kind` (`'component'` or `'screen'`), `width`, `height`, `background`, `iterations`, `render(context)`, `settings`. |
+| `buildHistory(prefix, initial, steps)` | Folds patches into iterations. Each step has `label`, `patch`, and optionally `story`, `milestone`, `date`, `source`, `reconstructed`. |
+| `validateHistory(iterations)` | The issues the viewer shows: missing or mismatched fields, duplicate ids, non-finite numbers. |
 | `useField(context, key)`, `useFields(context, keys)` | Live motion values for a renderer. |
-| `useCssVariables(context, ref)`, `cssVariablesAt(revisions, position)`, `cssVariableName(key)` | The `--inb-*` variables, in case you need them elsewhere. |
+| `useCssVariables(context, ref)`, `cssVariablesAt(iterations, position)`, `cssVariableName(key)` | The `--inb-*` variables, in case you need them elsewhere. |
 | `mixColor(a, b, t)` | Blends any two CSS colours. |
 | `Timeline`, `TweakPanel` | The lower-level viewer and panel, for embedding a timeline in a page of your own. See the README. |
 

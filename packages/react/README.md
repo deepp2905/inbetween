@@ -56,7 +56,7 @@ export const cardHistory = buildHistory('card', { radius: 4, padding: 16, badge:
 - colours blend (exactly for hex and rgb(); `color-mix()` for the rest)
 - other strings switch halfway between iterations
 
-The last revision should equal the shipped component.
+The last iteration should equal the shipped component.
 
 ### 2. Make the component morph
 
@@ -76,7 +76,7 @@ The last revision should equal the shipped component.
 'use client';
 import { defineTimeline, TimelineRoute } from '@inbetween/react';
 
-const timelines = [defineTimeline({ name: 'card', revisions: cardHistory, render: () => <Card /> })];
+const timelines = [defineTimeline({ name: 'card', iterations: cardHistory, render: () => <Card /> })];
 export default function Timelines() { return <TimelineRoute timelines={timelines} />; }
 ```
 
@@ -91,7 +91,7 @@ Mount `<Timelines />` on a catch-all `/timeline/*` route, in development only. [
 | `kind` | `'component'` (default) or `'screen'` |
 | `width`, `height` | Layout size. Screens default to 1440×900. |
 | `background` | White for components; the page's own background for screens |
-| `revisions` | The history |
+| `iterations` | The history |
 | `render(context)` | Renders the one persistent component |
 | `settings` | Starting timeline settings |
 
@@ -107,16 +107,16 @@ The route is built on components you can use directly, for example to put a time
 import { Timeline } from '@inbetween/react';
 import '@inbetween/react/styles.css';
 
-<Timeline title="Card" revisions={revisions} renderRevision={(revision, context) => <Card context={context} />} />
+<Timeline title="Card" iterations={iterations} renderIteration={(iteration, context) => <Card context={context} />} />
 ```
 
 | Prop | Notes |
 | --- | --- |
 | `title`, `description` | Accessible name and description |
-| `revisions`, `renderRevision` | Required |
+| `iterations`, `renderIteration` | Required |
 | `layout` | `'card'` (default): a self-sized panel whose preview scales down to fit `previewHeight`. `'fill'`: fills its parent. |
 | `isolate` | Render the preview in a Shadow DOM root. Default `true`. |
-| `initialIndex` | Uncontrolled starting revision |
+| `initialIndex` | Uncontrolled starting iteration |
 | `index` + `onIndexChange` | Controlled navigation; pass both |
 | `settings` | `Partial<TimelineSettings>`, merged over `defaultSettingsFor(count)` |
 | `toolbar` | A slot for your own control, such as a tweak-panel toggle |
@@ -125,13 +125,13 @@ import '@inbetween/react/styles.css';
 | `hint`, `onHintEnd` | A one-time intro that scrubs the timeline forward and back |
 | `onSound` | `(cue: 'tick' \| 'notch', detail?: { at })` for scrub ticks and speed changes. Silent by default. |
 
-`renderRevision` receives a context:
+`renderIteration` receives a context:
 - `position`: a continuous `MotionValue<number>`
-- `revisions`
+- `iterations`
 - `reducedMotion`
 - `previewWeights`: blend weights during a direct jump
 
-Keyboard: the arrow keys step one revision, Page Up/Down step five, and Home/End jump to the ends. Under reduced motion, the viewer lands only on whole revisions.
+Keyboard: the arrow keys step one iteration, Page Up/Down step five, and Home/End jump to the ends. Under reduced motion, the viewer lands only on whole iterations.
 
 ### `TweakPanel`
 
@@ -146,8 +146,8 @@ It has Timeline, Bars, Rubber band and Presets sections, with copy and reset on 
 - `defaultSettingsFor(count, phone?)`: defaults sized to the history, with a 960px ruler and a wider swell from 16 iterations, and a tighter ruler on phones
 - `sanitizeSettings(value)`: validates untrusted input
 - `isColor(value)`: checks for any CSS colour
-- `validateHistory(revisions)`: lists problems in a history
-- `cssVariablesAt(revisions, position)` and `useCssVariables(context, ref)`: the `--inb-*` values
+- `validateHistory(iterations)`: lists problems in a history
+- `cssVariablesAt(iterations, position)` and `useCssVariables(context, ref)`: the `--inb-*` values
 - `spacing`, `radius`, `sizes`, `shadows`: design tokens as numbers
 
 ## License

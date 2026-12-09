@@ -19,11 +19,11 @@ Most version-history UIs put screenshots side by side, or crossfade between them
 
 How that works:
 
-1. **History is data.** Each example has a `history.ts`: an ordered list of revisions, each with a label, a short story (title, body, what changed, an optional lesson) and a `data` object of plain numbers and booleans: `radius`, `padding`, `notch: true`, `blue: true`.
+1. **History is data.** Each example has a `history.ts`: an ordered list of iterations, each with a label, a short story (title, body, what changed, an optional lesson) and a `data` object of plain numbers and booleans: `radius`, `padding`, `notch: true`, `blue: true`.
 2. **Patches, not snapshots.** `buildHistory()` in [src/demo/interpolate.ts](src/demo/interpolate.ts) folds small patches like `{ notch: true }` into cumulative designs, so a history reads like a changelog instead of thirty copies of the same object.
 3. **Position is a float.** The timeline exposes `position` as a Framer Motion `MotionValue<number>`, not React state.
-4. **The renderer interpolates.** `useField(position, revisions, 'radius')` linearly blends a numeric field between neighbouring revisions. Booleans become 0→1 *presence*, so an element grows, fades or colour-mixes in instead of popping. `mix()` blends hex colours, alpha included.
-5. **Isolation.** Every preview renders inside an open Shadow DOM root ([IsolatedPreview.tsx](packages/react/src/IsolatedPreview.tsx)), so the component's CSS and the viewer's CSS can't leak into each other. An error boundary catches a broken revision.
+4. **The renderer interpolates.** `useField(position, iterations, 'radius')` linearly blends a numeric field between neighbouring iterations. Booleans become 0→1 *presence*, so an element grows, fades or colour-mixes in instead of popping. `mix()` blends hex colours, alpha included.
+5. **Isolation.** Every preview renders inside an open Shadow DOM root ([IsolatedPreview.tsx](packages/react/src/IsolatedPreview.tsx)), so the component's CSS and the viewer's CSS can't leak into each other. An error boundary catches a broken iteration.
 
 Because all of this runs on motion values, scrubbing doesn't re-render React per frame. It only writes styles.
 
@@ -37,7 +37,7 @@ The ruler ([Timeline.tsx](packages/react/src/Timeline.tsx)) is where most of the
 
 ### The swell
 
-Bars near the playhead rise on a **Gaussian curve**, `exp(-((p - at) / spread)²)`, so "now" reads as a soft hill rather than a hard marker. Major bars (one per version) rise to full height; the decorative bars between them peak at 80%. Opacity follows a slightly narrower curve (`spread × 0.95`), so the hill is brightest at the crest. Bars are memoised, because a long jump crosses many revisions and only the hovered state actually changes.
+Bars near the playhead rise on a **Gaussian curve**, `exp(-((p - at) / spread)²)`, so "now" reads as a soft hill rather than a hard marker. Major bars (one per version) rise to full height; the decorative bars between them peak at 80%. Opacity follows a slightly narrower curve (`spread × 0.95`), so the hill is brightest at the crest. Bars are memoised, because a long jump crosses many iterations and only the hovered state actually changes.
 
 ### Direct manipulation
 
@@ -190,4 +190,4 @@ Three of the examples recreate designs I found online and rebuilt as morphing co
 - Context meter by bencho.dev: [bencho.dev](https://bencho.dev/?c=context-meter&theme=dark)
 - Music player by Aloma Ika: [Pinterest](https://in.pinterest.com/pin/578853358388833778/)
 
-The iteration histories are illustrative. Values between saved revisions are interpolation, not extra historical versions.
+The iteration histories are illustrative. Values between saved iterations are interpolation, not extra historical versions.

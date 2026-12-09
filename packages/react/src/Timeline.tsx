@@ -4,7 +4,7 @@ import { IconPlayerPause, IconPlayerPlay } from './icons';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettingsFor, PHONE_QUERY, sanitizeSettings } from './settings';
 import { motionTokens } from './tokens';
-import type { TimelineProps, RevisionRenderContext, SoundHandler } from './types';
+import type { TimelineProps, TimelineContext, SoundHandler } from './types';
 import './styles.css';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -13,7 +13,7 @@ const bound = (value: number, count: number) => Math.max(0, Math.min(Math.max(0,
 // Fixed playback transition: one calm ease-out, slightly longer for longer jumps.
 const PLAYBACK_MS = 280;
 const PLAYBACK_EASE: [number, number, number, number] = [0.19, 1, 0.22, 1];
-// Labels are relative to the default pace; `rate` is revisions per second.
+// Labels are relative to the default pace; `rate` is iterations per second.
 const SPEEDS = [{ label: '0.5×', rate: 1 }, { label: '1×', rate: 2 }, { label: '2×', rate: 4 }] as const;
 const DEFAULT_RATE = 2;
 // Intro hint: the timeline (not the preview) scrubs forward up to 7 iterations (version 1 to 8), then back, 800ms each way on the shared ease-in-out.
@@ -72,8 +72,8 @@ interface SwellShape { rest: number; spread: number; strength: number }
 const tickScale = (p: number, s: number, at: number, t: number, major: boolean, { rest, spread, strength }: SwellShape, band: StretchShape) =>
   (rest + Math.exp(-Math.pow((p - at) / spread, 2)) * (major ? 1 : 0.8) * (1 - rest) * strength) * thinningAt(s, t, band);
 
-/** Memoized: the playhead crosses revisions many times per jump, and only `hovered` changes then. */
-const RulerTick = memo(function RulerTick({ at, t, major, hovered, position, stretch, band, shape }: { at: number; t: number; major: boolean; hovered: boolean; position: RevisionRenderContext<unknown>['position']; stretch: MotionValue<number>; band: StretchShape; shape: SwellShape }) {
+/** Memoized: the playhead crosses iterations many times per jump, and only `hovered` changes then. */
+const RulerTick = memo(function RulerTick({ at, t, major, hovered, position, stretch, band, shape }: { at: number; t: number; major: boolean; hovered: boolean; position: TimelineContext<unknown>['position']; stretch: MotionValue<number>; band: StretchShape; shape: SwellShape }) {
   const { spread, strength } = shape;
   const scale = useTransform([position, stretch], ([p, s]: number[]) => tickScale(p, s, at, t, major, shape, band));
   const opacity = useTransform(position, p => 0.25 + Math.exp(-Math.pow((p - at) / (spread * 0.95), 2)) * 0.4 * strength);
@@ -120,8 +120,8 @@ function useFitScale(area: RefObject<HTMLElement | null>, box: RefObject<HTMLEle
   return scale;
 }
 
-export function Timeline<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false, layout = 'card', isolate = true }: TimelineProps<T>) {
-  const count = revisions.length;
+export function Timeline<T>({ title, iterations, renderIteration, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false, layout = 'card', isolate = true }: TimelineProps<T>) {
+  const count = iterations.length;
   const phone = usePhone();
   // Starts from defaults that fit this many iterations (and phones); anything the host passes in `settings` wins.
   const settings = useMemo(() => sanitizeSettings({ ...defaultSettingsFor(count, phone), ...supplied }), [supplied, count, phone]);
@@ -133,8 +133,8 @@ export function Timeline<T>({ title, revisions, renderRevision, initialIndex = 0
   const stretch = useMotionValue(0);
   const weightsAt = useCallback((value: number): number[] => {
     const p = bound(value, count);
-    return revisions.map((_, i) => Math.max(0, 1 - Math.abs(i - p)));
-  }, [count, revisions]);
+    return iterations.map((_, i) => Math.max(0, 1 - Math.abs(i - p)));
+  }, [count, iterations]);
   const previewWeights = useMotionValue<readonly number[]>(weightsAt(initial));
   const directPreview = useRef<{ from: number; to: number; weights: readonly number[] } | null>(null);
   const [selected, setSelected] = useState(initial);
@@ -184,7 +184,7 @@ export function Timeline<T>({ title, revisions, renderRevision, initialIndex = 0
     const direct = directPreview.current;
     if (direct && direct.to !== direct.from) {
       const progress = Math.max(0, Math.min(1, (value - direct.from) / (direct.to - direct.from)));
-      previewWeights.set(revisions.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
+      previewWeights.set(iterations.map((_, i) => (direct.weights[i] ?? 0) * (1 - progress) + (i === direct.to ? progress : 0)));
     } else previewWeights.set(weightsAt(value));
     // While dragging, the tick follows scrub speed: a slow scrub clicks on every bar, a fast one only on every fourth bar
     // (counted from each version's own bar, so versions always click). Speed is smoothed bars/second with hysteresis,
@@ -287,7 +287,7 @@ export function Timeline<T>({ title, revisions, renderRevision, initialIndex = 0
       }, 1000 / speed);
       return () => clearInterval(timer);
     }
-    // One clock for the entire timeline: no per-revision dwell or easing restart.
+    // One clock for the entire timeline: no per-iteration dwell or easing restart.
     const playback = animate(position, count - 1, {
       type: 'tween', ease: 'linear',
       duration: (count - 1 - position.get()) / speed,
@@ -474,9 +474,9 @@ export function Timeline<T>({ title, revisions, renderRevision, initialIndex = 0
 
   // Never clip the preview: scale it down (never up) until its natural size fits the preview area. `fill` previews size themselves.
   const fitScale = useFitScale(visual, previewBox, settings.scale, layout === 'card');
-  const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
-  const current = revisions[selected] ?? revisions[0];
-  const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
+  const context: TimelineContext<T> = { position, iterations, reducedMotion, previewWeights };
+  const current = iterations[selected] ?? iterations[0];
+  const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerIteration));
   const band = useMemo<StretchShape>(() => ({ reach: settings.stretchReach, falloff: settings.stretchFalloff, max: settings.stretchMax, thinning: settings.stretchThinning }), [settings.stretchReach, settings.stretchFalloff, settings.stretchMax, settings.stretchThinning]);
   const bandKey = `${band.reach}-${band.falloff}-${band.max}-${band.thinning}`;
   const shape = useMemo<SwellShape>(() => ({ rest: settings.restHeight, spread: settings.swellWidth, strength: settings.swellStrength }), [settings.restHeight, settings.swellWidth, settings.swellStrength]);
@@ -492,25 +492,25 @@ export function Timeline<T>({ title, revisions, renderRevision, initialIndex = 0
   } as CSSProperties;
   const hoveredVersion = hoveredTick === null ? null : Math.round(hoveredTick * Math.max(0, count - 1) / divisions);
   const labelStep = Math.max(1, Math.ceil((count - 1) / 6));
-  const labels = revisions.map((revision, i) => ({ revision, i })).filter(({ i }) => i % labelStep === 0 || i === count - 1);
+  const labels = iterations.map((iteration, i) => ({ iteration, i })).filter(({ i }) => i % labelStep === 0 || i === count - 1);
 
   return <MotionConfig reducedMotion="user"><section ref={root} className={`ib-viewer ${className}`} data-layout={layout} aria-label={`${title} evolution`}>
     <div className="ib-visual" ref={visual} style={layout === 'fill' ? undefined : { height: settings.previewHeight }}>
       <motion.div className="ib-preview-scale" ref={previewBox} style={{ scale: fitScale }}>
-        {current ? isolate ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <div className="ib-preview-host" data-revision={current.id}>{renderRevision(current, context)}</div> : <p className="ib-empty">No iterations yet.</p>}
+        {current ? isolate ? <IsolatedPreview iterationId={current.id} render={() => renderIteration(current, context)} /> : <div className="ib-preview-host" data-iteration={current.id}>{renderIteration(current, context)}</div> : <p className="ib-empty">No iterations yet.</p>}
       </motion.div>
     </div>
     <div className="ib-timeline" style={timelineStyle}>
       <div className="ib-ruler"><div className="ib-ticks" ref={tickTrack}>
-        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}-${bandKey}`} at={i / divisions * Math.max(0, count - 1)} t={i / divisions} stretch={stretch} band={band} major={i % settings.barsPerRevision === 0} hovered={hoveredTick === i} position={ruler} shape={shape} />)}
+        {Array.from({ length: divisions + 1 }, (_, i) => <RulerTick key={`${i}-${shape.rest}-${shape.spread}-${shape.strength}-${bandKey}`} at={i / divisions * Math.max(0, count - 1)} t={i / divisions} stretch={stretch} band={band} major={i % settings.barsPerIteration === 0} hovered={hoveredTick === i} position={ruler} shape={shape} />)}
         {/* Hidden mid-drag: it tracks the bar under the cursor, so it would hop and bounce between bars. */}
-        {!scrubbing && !grabbing && hoveredTick !== null && hoveredVersion !== null && count > 0 && <VersionTooltip key={`${hoveredTick}-${bandKey}`} at={hoveredTick / divisions * Math.max(0, count - 1)} t={hoveredTick / divisions} major={hoveredTick % settings.barsPerRevision === 0} position={ruler} stretch={stretch} band={band} shape={shape} barHeight={settings.maxBarHeight}>{`Version ${hoveredVersion + 1}`}</VersionTooltip>}
+        {!scrubbing && !grabbing && hoveredTick !== null && hoveredVersion !== null && count > 0 && <VersionTooltip key={`${hoveredTick}-${bandKey}`} at={hoveredTick / divisions * Math.max(0, count - 1)} t={hoveredTick / divisions} major={hoveredTick % settings.barsPerIteration === 0} position={ruler} stretch={stretch} band={band} shape={shape} barHeight={settings.maxBarHeight}>{`Iteration ${hoveredVersion + 1}`}</VersionTooltip>}
       </div></div>
       <div className="ib-slider-hit-area">
         <label className="ib-sr-only" htmlFor={sliderId}>Scrub iterations</label>
         <motion.input id={sliderId} ref={slider} className="ib-scrubber" style={{ x: stretch }} data-grabbing={grabbing || scrubbing || undefined} type="range" min="0" max={Math.max(1, count - 1)} step="0.001" defaultValue={initial} disabled={count < 2} aria-valuenow={selected + 1} aria-valuemin={1} aria-valuemax={Math.max(1, count)} aria-valuetext={current ? `Iteration ${selected + 1} of ${count}: ${current.label}` : 'No iterations'} onChange={scrub} onKeyDown={keyboard} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerLeave={() => { setHoveredTick(null); hoverLeave(); }} onPointerCancel={finish} onLostPointerCapture={finish} onBlur={event => { delete event.currentTarget.dataset.pointerFocus; finish(); setHoveredTick(null); hoverLeave(); }} />
       </div>
-      {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ revision, i }) => <RulerLabel key={`${revision.id}-${bandKey}`} t={i / Math.max(1, count - 1)} current={i === selected} stretch={stretch} band={band}>{pad(i + 1)}</RulerLabel>)}</div>}
+      {settings.showLabels && <div className="ib-ruler-labels" aria-hidden="true">{labels.map(({ iteration, i }) => <RulerLabel key={`${iteration.id}-${bandKey}`} t={i / Math.max(1, count - 1)} current={i === selected} stretch={stretch} band={band}>{pad(i + 1)}</RulerLabel>)}</div>}
       {controls && <div className="ib-transport">
         <div className="ib-transport-pill">
           <button type="button" className="ib-play" aria-label={playing ? 'Pause timeline' : 'Play timeline'} disabled={count < 2} onClick={() => {

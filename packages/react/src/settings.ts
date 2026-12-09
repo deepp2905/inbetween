@@ -2,7 +2,7 @@ import type { TimelineSettings } from './types';
 
 export const defaultSettings: Readonly<TimelineSettings> = {
   previewHeight: 560, scale: 1,
-  barSpacing: 16, barsPerRevision: 8, barThickness: 2, barRadius: 4,
+  barSpacing: 16, barsPerIteration: 8, barThickness: 2, barRadius: 4,
   maxBarHeight: 114, restHeight: 0.15, swellWidth: 1.6, swellStrength: 1,
   timelineWidth: 720, showLabels: true,
   barColor: '#858585', playheadColor: '#333333',
@@ -12,7 +12,7 @@ export const defaultSettings: Readonly<TimelineSettings> = {
 
 export const settingBounds = {
   previewHeight: [240, 900, 10], scale: [0.5, 1.6, 0.05],
-  barSpacing: [1, 24, 0.5], barsPerRevision: [1, 8, 1], barThickness: [1, 8, 0.5], barRadius: [0, 4, 0.5],
+  barSpacing: [1, 24, 0.5], barsPerIteration: [1, 8, 1], barThickness: [1, 8, 0.5], barRadius: [0, 4, 0.5],
   maxBarHeight: [24, 160, 2], restHeight: [0.05, 0.8, 0.01],
   swellWidth: [0.5, 12, 0.1], swellStrength: [0, 1, 0.05], timelineWidth: [320, 1400, 10],
   stretchMax: [0, 120, 1], stretchResistance: [0.25, 16, 0.05], stretchReach: [0.05, 1, 0.01], stretchFalloff: [1, 6, 0.5],
@@ -27,7 +27,7 @@ export const PHONE_QUERY = '(max-width: 760px)';
 
 /** The phone ruler: thinner, tighter and shorter bars, with 3 bars per version for short histories. */
 export function phoneSettingsFor(count: number): Partial<TimelineSettings> {
-  return { barSpacing: 4, barThickness: 1, maxBarHeight: 84, ...(count < LONG_HISTORY ? { barsPerRevision: 3 } : {}) };
+  return { barSpacing: 4, barThickness: 1, maxBarHeight: 84, ...(count < LONG_HISTORY ? { barsPerIteration: 3 } : {}) };
 }
 
 /**
@@ -38,7 +38,7 @@ export function phoneSettingsFor(count: number): Partial<TimelineSettings> {
 export function defaultSettingsFor(count: number, phone = isPhone()): TimelineSettings {
   return {
     ...defaultSettings,
-    ...(count >= LONG_HISTORY ? { swellWidth: 6.4, barsPerRevision: 4, timelineWidth: 960 } : {}),
+    ...(count >= LONG_HISTORY ? { swellWidth: 6.4, barsPerIteration: 4, timelineWidth: 960 } : {}),
     ...(phone ? phoneSettingsFor(count) : {}),
   };
 }
@@ -61,7 +61,9 @@ export function isColor(value: unknown): value is string {
 export function sanitizeSettings(value: unknown): TimelineSettings {
   const result = { ...defaultSettings };
   if (!value || typeof value !== 'object') return result;
-  const source = value as Record<string, unknown>;
+  const source = { ...(value as Record<string, unknown>) };
+  // Presets saved before the rename stored this setting as barsPerRevision.
+  if (source.barsPerIteration === undefined && typeof source.barsPerRevision === 'number') source.barsPerIteration = source.barsPerRevision;
   for (const key of Object.keys(settingBounds) as (keyof typeof settingBounds)[]) {
     const n = source[key];
     if (typeof n === 'number' && Number.isFinite(n)) result[key] = Math.max(settingBounds[key][0], Math.min(settingBounds[key][1], n));

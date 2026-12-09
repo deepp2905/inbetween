@@ -331,7 +331,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     const next = existing ? presets.map(p => p.id === existing.id ? item : p) : [...presets, item];
     if (persist(next)) { setSelectedPreset(item.id); setName(''); announce(existing ? 'Preset updated' : 'Preset saved'); }
   }
-  const barKeys: SettingKey[] = ['barSpacing', 'barsPerRevision', 'barThickness', 'barRadius', 'maxBarHeight', 'restHeight', 'swellWidth'];
+  const barKeys: SettingKey[] = ['barSpacing', 'barsPerIteration', 'barThickness', 'barRadius', 'maxBarHeight', 'restHeight', 'swellWidth'];
   const timelineKeys: SettingKey[] = ['timelineWidth', 'showLabels', 'barColor', 'playheadColor'];
   const stretchKeys: SettingKey[] = ['stretchMax', 'stretchResistance', 'stretchReach', 'stretchFalloff', 'stretchRelease', 'stretchBounce', 'stretchThinning'];
   function control(key: NumericKey, label: string, unit = '') {
@@ -346,11 +346,11 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     <div className="ib-tweak-scroll">
     <Section title="Timeline" {...section('Timeline')} copy={() => copyGroup(timelineKeys)} reset={() => reset(timelineKeys)}>
       {control('timelineWidth', 'Max width', 'px')}
-      <label className="ib-toggle-row">Version labels<input type="checkbox" checked={settings.showLabels} onChange={event => update('showLabels', event.currentTarget.checked)} /></label>
+      <label className="ib-toggle-row">Iteration labels<input type="checkbox" checked={settings.showLabels} onChange={event => update('showLabels', event.currentTarget.checked)} /></label>
       {color('barColor', 'Bar color')}{color('playheadColor', 'Playhead color')}
     </Section>
     <Section title="Bars" {...section('Bars')} copy={() => copyGroup(barKeys)} reset={() => reset(barKeys)}>
-      {control('barSpacing', 'Spacing', 'px')}{control('barsPerRevision', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}{control('swellWidth', 'Swell width')}
+      {control('barSpacing', 'Spacing', 'px')}{control('barsPerIteration', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}{control('swellWidth', 'Swell width')}
     </Section>
     <Section title="Rubber band" {...section('Rubber band')} copy={() => copyGroup(stretchKeys)} reset={() => reset(stretchKeys)}>
       {control('stretchMax', 'Max stretch', 'px')}{control('stretchResistance', 'Resistance')}{control('stretchReach', 'Reach', '%')}{control('stretchFalloff', 'Edge bias')}{control('stretchThinning', 'Thinning', '%')}{control('stretchRelease', 'Release', 'ms')}{control('stretchBounce', 'Release bounce', '%')}

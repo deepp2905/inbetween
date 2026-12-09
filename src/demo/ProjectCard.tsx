@@ -1,6 +1,6 @@
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { IconArrowUpRight, IconDots, IconLayoutGrid } from '@tabler/icons-react';
-import { shadows, sizes, spacing, type RevisionRenderContext } from '@inbetween/react';
+import { shadows, sizes, spacing, type TimelineContext } from '@inbetween/react';
 import { clamp01, mix, useField as useSharedField, usePreviewValue, type NumericKey } from './interpolate';
 import type { CardDesign } from './history';
 import styles from './project-card.css?inline';
@@ -40,9 +40,9 @@ function FileThumb({ file, index, accent, rainbow }: { file: typeof files[number
 }
 
 /** Persistent renderer: clicks blend endpoints; dragging explores adjacent saved designs. */
-export function ProjectCard({ context: { position, revisions, previewWeights } }: { context: RevisionRenderContext<CardDesign> }) {
+export function ProjectCard({ context: { position, iterations, previewWeights } }: { context: TimelineContext<CardDesign> }) {
   // Called unconditionally and in a fixed order, so the hook rules hold.
-  const f = (key: NumericKey<CardDesign>) => useSharedField(position, revisions, key, previewWeights);
+  const f = (key: NumericKey<CardDesign>) => useSharedField(position, iterations, key, previewWeights);
   const radius = f('radius'), padding = f('padding'), titleSize = f('titleSize'), footerGap = f('footerGap');
   const icon = f('icon'), tags = f('tags'), progress = f('progress'), cover = f('cover'), loud = f('loud');
   const shadow = f('shadow'), filled = f('filledAction'), label = f('label'), usefulMeta = f('usefulMeta'), compactStatus = f('compactStatus');

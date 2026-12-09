@@ -1,4 +1,4 @@
-import { radius, spacing, type Revision } from '@inbetween/react';
+import { radius, spacing, type Iteration } from '@inbetween/react';
 
 export interface CardDesign {
   radius: number; padding: number; icon: boolean; tags: boolean; progress: boolean;
@@ -6,7 +6,7 @@ export interface CardDesign {
   label: boolean; usefulMeta: boolean; compactStatus: boolean; footerGap: number; description: string;
   readable: boolean; accent: boolean; people: boolean; files: boolean; rainbow: boolean; stage: boolean;
 }
-type Step = { label: string; patch: Partial<CardDesign>; milestone?: Revision<CardDesign>['milestone']; title: string; body: string; changes: string[]; lesson?: string };
+type Step = { label: string; patch: Partial<CardDesign>; milestone?: Iteration<CardDesign>['milestone']; title: string; body: string; changes: string[]; lesson?: string };
 const steps: Step[] = [
   { label:'The first generated pass',patch:{},milestone:{label:'First pass',kind:'start'},title:'A starting point. Not a point of view.',body:'The first pass had everything a project card was supposed to have. But nothing told you what mattered. This was where the real work started.',changes:['A title, tags, and project status','A button to get back to the work'],lesson:'A usable starting point is an invitation to make decisions.' },
   { label:'A little breathing room',patch:{padding:spacing[6]},title:'Space made the difference visible.',body:'I gave the content a little more room. The same information immediately felt easier to take in.',changes:['Increased the internal spacing','Kept the same content and hierarchy'] },
@@ -42,7 +42,7 @@ const steps: Step[] = [
 ];
 
 let design: CardDesign = {radius:radius.tight,padding:spacing[5],icon:false,tags:true,progress:true,cover:false,loud:false,shadow:0,filledAction:true,titleSize:21,label:true,usefulMeta:false,compactStatus:false,footerGap:spacing[5],description:'A place to collect your ideas.',readable:false,accent:false,people:false,files:false,rainbow:false,stage:false};
-export const history: Revision<CardDesign>[] = steps.map((step,index) => {
+export const history: Iteration<CardDesign>[] = steps.map((step,index) => {
   design = {...design,...step.patch};
   return {id:`demo-${String(index+1).padStart(2,'0')}`,label:step.label,date:index<12?'Nov 02':index<24?'Nov 03':'Nov 06',milestone:step.milestone,story:{title:step.title,body:step.body,changes:step.changes,lesson:step.lesson},data:{...design}};
 });

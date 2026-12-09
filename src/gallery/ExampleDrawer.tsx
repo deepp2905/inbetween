@@ -103,8 +103,8 @@ export function ExampleDrawer({ example, index, onIndexChange, onClose, settings
         <button type="button" className="drawer-close" aria-label="Close" onClick={onClose}><IconX size={18} /></button>
       </header>
       <div className="drawer-body" style={{ ['--example-width' as string]: `${example.width}px` }}>
-        <Timeline className="drawer-timeline" title={example.title} revisions={example.revisions} settings={settings} index={index} onIndexChange={onIndexChange}
-          renderRevision={(_revision, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
+        <Timeline className="drawer-timeline" title={example.title} iterations={example.iterations} settings={settings} index={index} onIndexChange={onIndexChange}
+          renderIteration={(_iteration, context) => <FitPreview width={example.width}>{example.render(context)}</FitPreview>}
           toolbar={tweakToggle} hint={hintActive} onHintEnd={() => setHintDone(true)} onSound={playCue} />
         {/* Floats over the timeline, so opening it never reflows the preview. */}
         <AnimatePresence>

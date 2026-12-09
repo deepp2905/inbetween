@@ -126,20 +126,15 @@ I judged most of this by feel, so a lot landed and was undone within minutes. Th
 
 `@inbetween/react` builds as ESM with type declarations and a stylesheet. **It isn't published to npm yet;** the install command on the site is a preview. See [packages/react/README.md](packages/react/README.md) for the full API.
 
-```tsx
-import { Journey } from '@inbetween/react';
-import '@inbetween/react/styles.css';
+The intended path takes almost no effort from the user: paste the **Copy prompt** into a coding agent. The agent installs the package, reads [AGENTS.md](packages/react/AGENTS.md) (which ships inside the package), asks which component or screen if that isn't obvious, then does the rest:
+- collects every iteration from git and the chat
+- writes the history
+- makes the component morph through `--inb-*` CSS variables (with the shipped values as fallbacks) or `useField`
+- adds a development-only `/timeline/<name>` route
 
-<Journey
-  title="Your component"
-  revisions={revisions}
-  renderRevision={(revision, { position, revisions, reducedMotion }) => (
-    <YourMorphingComponent position={position} revisions={revisions} reducedMotion={reducedMotion} />
-  )}
-/>
-```
+That route (`TimelineRoute`) shows the user's real component in an iframe of their own app, scaled to fit and never clipped, above the timeline, the transport and the tweak panel.
 
-The fastest way in is the **Copy prompt** button on the site: hand it to a coding agent along with your component.
+This site dogfoods it: in development, `/timeline` lists every example, plus a CSS-variables card and a full-screen wireframe.
 
 ---
 
@@ -160,7 +155,7 @@ npm run dev        # http://127.0.0.1:5173
 | `npm run preview` | Serves the production build |
 | `npm test` | Playwright suite in `tests/` (not part of the build; run only when needed) |
 
-To try the package locally: `npm pack --workspace @inbetween/react`.
+To try the package locally: `npm pack --workspace @inbetween/react`, then install the tarball in any React app and follow `AGENTS.md`.
 
 ### Where things live
 
@@ -169,6 +164,9 @@ packages/react/src/
   Journey.tsx          Timeline, transport, swell, detents, rubber band
   IsolatedPreview.tsx  Shadow DOM preview boundary
   TweakPanel.tsx       Settings UI with copy/reset and browser-local presets
+  TimelineRoute.tsx    The /timeline/<name> page: viewer, iframe frame, fit-to-scale
+  interpolate.ts       useField, useFields, mixColor, buildHistory, --inb-* variables
+  AGENTS.md            Instructions an agent follows to build a timeline end to end
   settings.ts          Defaults, bounds, length/phone-aware defaults, validation
   types.ts             Public contracts
   tokens.json          Spacing, radii, sizes, shadows, easing
@@ -179,6 +177,7 @@ src/
   sound/               Synthesized sound set and engine
   playground/          Audio Settings (/playground)
   feedback/            Feedback page (/feedback)
+  timeline/            Dogfood registry for /timeline (development only)
 ```
 
 ---

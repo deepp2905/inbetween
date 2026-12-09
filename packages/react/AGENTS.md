@@ -189,12 +189,13 @@ const Timelines = dynamic(() => import('../../inbetween/timelines'), { ssr: fals
 export const getServerSideProps = () => process.env.NODE_ENV === 'development' ? { props: {} } : { notFound: true };
 export default function TimelinePage() { return <Timelines />; }
 ```
-**React Router (any version) or Remix:** add a splat route for `timeline/*` with a lazy `<Timelines />` element, registered only when `import.meta.env.DEV` is true. In file-based routing, that's `routes/timeline.$.tsx`.
+**React Router (any version) or Remix:** add a splat route for `timeline/*` with a lazy `<Timelines />` element, registered only when `import.meta.env.DEV` is true. Put the `import()` behind that check too, so production builds drop the code. In file-based routing, that's `routes/timeline.$.tsx`.
 
 **Vite, or CRA without a router:** branch in the entry file before rendering the app:
 ```tsx
-const Timelines = lazy(() => import('./inbetween/timelines'));
-const isTimeline = import.meta.env.DEV && /^\/timeline(\/|$)/.test(location.pathname); // CRA: process.env.NODE_ENV === 'development'
+// The DEV check around the import lets the production build drop the timeline code entirely.
+const Timelines = import.meta.env.DEV ? lazy(() => import('./inbetween/timelines')) : null; // CRA: process.env.NODE_ENV === 'development'
+const isTimeline = Timelines && /^\/timeline(\/|$)/.test(location.pathname);
 root.render(isTimeline ? <Suspense fallback={null}><Timelines /></Suspense> : <App />);
 ```
 

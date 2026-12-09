@@ -47,7 +47,15 @@ export function isPhone() {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_QUERY).matches;
 }
 
-const hex = /^#[0-9a-f]{6}$/i;
+const colorPattern = /^(#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|var)\(.{1,90}\)|[a-z]{3,20})$/i;
+
+/** Any CSS colour: hex, rgb(), hsl(), oklch(), a named colour or a custom property. Uses the browser's own parser when it can. */
+export function isColor(value: unknown): value is string {
+  if (typeof value !== 'string' || !value.trim() || value.length > 100) return false;
+  const text = value.trim();
+  if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') return CSS.supports('color', text) || /^var\(--[\w-]+(,.{1,80})?\)$/.test(text);
+  return colorPattern.test(text);
+}
 
 /** Validate untrusted localStorage data, including every nested setting. */
 export function sanitizeSettings(value: unknown): JourneySettings {
@@ -59,7 +67,7 @@ export function sanitizeSettings(value: unknown): JourneySettings {
     if (typeof n === 'number' && Number.isFinite(n)) result[key] = Math.max(settingBounds[key][0], Math.min(settingBounds[key][1], n));
   }
   if (typeof source.showLabels === 'boolean') result.showLabels = source.showLabels;
-  if (typeof source.barColor === 'string' && hex.test(source.barColor)) result.barColor = source.barColor;
-  if (typeof source.playheadColor === 'string' && hex.test(source.playheadColor)) result.playheadColor = source.playheadColor;
+  if (isColor(source.barColor)) result.barColor = source.barColor.trim();
+  if (isColor(source.playheadColor)) result.playheadColor = source.playheadColor.trim();
   return result;
 }

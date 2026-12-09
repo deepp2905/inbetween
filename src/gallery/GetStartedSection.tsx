@@ -5,7 +5,7 @@ import { CopyPromptButton } from './CopyPromptButton';
 import './get-started.css';
 import { play } from '../sound';
 
-const INSTALL_COMMAND = 'npm install @inbetween/react';
+const INSTALL_COMMAND = 'npm i -D @inbetween/react';
 
 export function GetStartedSection() {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { IconCheck, IconChevronDown, IconCopy, IconRotate2, IconTrash, IconX } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconCopy, IconRotate2, IconTrash, IconX } from './icons';
 import { defaultSettings, sanitizeSettings, settingBounds } from './settings';
 import type { JourneySettings } from './types';
 
@@ -15,6 +15,8 @@ export interface TweakPanelProps {
   storageKey?: string;
   /** What Reset and Reset all return to. Defaults to the library defaults; pass a host's own starting values to reset to those. */
   defaults?: JourneySettings;
+  /** Where the copy/reset toast renders. Defaults to document.body; pass an element inside a shadow root to keep its styles. */
+  portalContainer?: Element | DocumentFragment | null;
 }
 
 function readPresets(key: string): Preset[] {
@@ -48,7 +50,7 @@ function ActionButton({ kind, label, children, action, className }: { kind: 'cop
   return <button type="button" className={className} aria-label={label} title={label} onClick={event => { void run(event.detail > 0); }}>
     {children}<span className="ib-action-icon" aria-hidden="true">
       {kind === 'reset' ? <motion.span className="ib-action-glyph" animate={{ rotate: turns * 360 }} transition={{ duration: animate ? 0.3 : 0, ease: [0.645, 0.045, 0.355, 1] }}><IconRotate2 size={14} /></motion.span> :
-        <AnimatePresence initial={false} mode="popLayout"><motion.span key={String(copied)} className="ib-action-glyph" initial={{ opacity: 0, scale: animate ? 0.25 : 1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: animate ? 0.25 : 1 }} transition={{ type: 'spring', duration: animate ? 0.3 : 0, bounce: 0 }}>{copied ? <IconCheck size={14} /> : <IconCopy size={14} />}</motion.span></AnimatePresence>}
+        <AnimatePresence initial={false}><motion.span key={String(copied)} className="ib-action-glyph" initial={{ opacity: 0, scale: animate ? 0.25 : 1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: animate ? 0.25 : 1 }} transition={{ type: 'spring', duration: animate ? 0.3 : 0, bounce: 0 }}>{copied ? <IconCheck size={14} /> : <IconCopy size={14} />}</motion.span></AnimatePresence>}
     </span>
   </button>;
 }
@@ -108,6 +110,13 @@ function parseHex(text: string) {
   if (/^[0-9a-f]{3}$/i.test(raw)) return `#${raw.split('').map(c => c + c).join('')}`.toLowerCase();
   if (/^[0-9a-f]{6}$/i.test(raw)) return `#${raw}`.toLowerCase();
   return null;
+}
+
+/** The swatch and hex field edit #rrggbb. Settings can hold any CSS colour, so expand short hex and fall back for the rest. */
+function asHex(value: string) {
+  if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value);
+  return short ? `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}` : '#858585';
 }
 
 /** The hex beside a swatch, edited in place: select-all on focus, live while valid, Escape reverts. */
@@ -171,6 +180,9 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [place, setPlace] = useState<MenuPlacement>();
   const selected = presets.find(p => p.id === selectedId);
+  // The list only opens after the trigger has mounted, so its root node is known by then.
+  const rootNode = trigger.current?.getRootNode();
+  const shadowRoot = typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot ? rootNode : undefined;
   const edited = !!selected && !same(selected.settings, settings);
   const activePreset = presets[Math.min(active, presets.length - 1)];
 
@@ -262,8 +274,9 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
             {preset.id === selectedId && <IconCheck size={14} className="ib-preset-check" aria-hidden="true" />}
             {!preset.builtIn && <button type="button" tabIndex={-1} className="ib-preset-remove" data-confirm={confirming} aria-label={confirming ? `Confirm deleting ${preset.name}` : `Delete ${preset.name}`}
               onClick={event => { event.stopPropagation(); remove(preset); }}>
-              {/* popLayout lifts the outgoing glyph out of flow, so the button takes the new width at once while the two cross-fade. */}
-              <AnimatePresence initial={false} mode="popLayout">
+              {/* popLayout lifts the outgoing glyph out of flow, so the button takes the new width at once while the two cross-fade.
+                  Its positioning styles go into document.head unless `root` names the shadow root the panel lives in. */}
+              <AnimatePresence initial={false} mode="popLayout" root={shadowRoot}>
                 <motion.span key={String(confirming)} className="ib-preset-remove-glyph"
                   initial={{ opacity: 0, scale: reduced ? 1 : 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduced ? 1 : 0.9 }}
                   transition={{ type: 'spring', duration: 0.2, bounce: 0 }}>
@@ -278,7 +291,7 @@ export function PresetMenu<S>({ presets, selectedId, settings, onApply, onDelete
   </div>;
 }
 
-export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1', defaults = defaultSettings }: TweakPanelProps) {
+export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetween.presets.v1', defaults = defaultSettings, portalContainer }: TweakPanelProps) {
   const fieldId = useId();
   const reduced = useReducedMotion();
   const [openSection, setOpenSection] = useState<string | null>('Timeline');
@@ -325,7 +338,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     return <NumericControl name={key} label={label} unit={unit} value={settings[key]} change={value => update(key, value)} />;
   }
   function color(key: 'barColor' | 'playheadColor', label: string) {
-    return <div className="ib-color-row"><label htmlFor={`${fieldId}-${key}`}>{label}</label><div className="ib-color-field"><input id={`${fieldId}-${key}`} type="color" aria-label={label} value={settings[key]} onChange={event => update(key, event.currentTarget.value)} /><HexInput label={label} value={settings[key]} change={value => update(key, value)} /></div></div>;
+    return <div className="ib-color-row"><label htmlFor={`${fieldId}-${key}`}>{label}</label><div className="ib-color-field"><input id={`${fieldId}-${key}`} type="color" aria-label={label} value={asHex(settings[key])} onChange={event => update(key, event.currentTarget.value)} /><HexInput label={label} value={asHex(settings[key])} change={value => update(key, value)} /></div></div>;
   }
 
   return <aside className="ib-tweaks" aria-label="Tweak panel">
@@ -350,7 +363,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     </div></Section>
     </div>
     {createPortal(<AnimatePresence>{toast && <motion.div key={toast.id} className="ib-toast" role="presentation"
-      style={{ x: '-50%' }} initial={{ opacity: 0, y: reduced ? 0 : -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -6, transition: { duration: 0.15 } }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>{toast.text}</motion.div>}</AnimatePresence>, document.body)}
+      style={{ x: '-50%' }} initial={{ opacity: 0, y: reduced ? 0 : -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -6, transition: { duration: 0.15 } }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>{toast.text}</motion.div>}</AnimatePresence>, portalContainer ?? document.body)}
     <footer className="ib-tweak-footer"><div className="ib-sr-only" role="status" aria-live="polite">{message}</div><div className="ib-global-actions"><ActionButton kind="reset" label="Reset all" action={() => { onChange({ ...defaults }); notify('All values reset'); }}>Reset all</ActionButton><ActionButton kind="copy" label="Copy values" action={() => copy(settings)}>Copy values</ActionButton></div></footer>
   </aside>;
 }

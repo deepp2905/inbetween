@@ -36,7 +36,7 @@ function WireCard({ x, radius, thumbHeight, metaWidth, avatar }: { x: number; ra
 }
 
 /** The wireframe screen, morphing continuously with the timeline's playhead (`position` counts versions). */
-function WireframeScreen({ position }: { position: MotionValue<number> }) {
+export function WireframeScreen({ position }: { position: MotionValue<number> }) {
   const f = (key: NumericKey<WireframeDesign>) => useField(position, wireframeHistory, key);
   const radius = f('radius'), cardRadius = f('cardRadius');
   const headlineWidth = f('headlineWidth'), headlineHeight = f('headlineHeight'), twoLines = f('twoLines');

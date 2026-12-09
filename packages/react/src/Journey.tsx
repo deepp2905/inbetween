@@ -1,6 +1,6 @@
-import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { animate, AnimatePresence, cubicBezier, motion, MotionConfig, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
-import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
+import { IconPlayerPause, IconPlayerPlay } from './icons';
 import { IsolatedPreview } from './IsolatedPreview';
 import { defaultSettingsFor, PHONE_QUERY, sanitizeSettings } from './settings';
 import { motionTokens } from './tokens';
@@ -94,7 +94,33 @@ const RulerLabel = memo(function RulerLabel({ t, current, stretch, band, childre
   return <motion.span style={{ left: `${t * 100}%`, x }} data-current={current}>{children}</motion.span>;
 });
 
-export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false }: JourneyProps<T>) {
+/** `base` × the largest scale (≤ 1) at which the box's natural size fits inside the area's content box. */
+function useFitScale(area: RefObject<HTMLElement | null>, box: RefObject<HTMLElement | null>, base: number, enabled: boolean) {
+  const scale = useMotionValue(base);
+  useEffect(() => {
+    const outer = area.current, inner = box.current;
+    if (!enabled || !outer || !inner || typeof ResizeObserver === 'undefined') { scale.set(base); return; }
+    const measure = () => {
+      const style = getComputedStyle(outer);
+      const width = outer.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height = outer.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const naturalWidth = Math.max(inner.offsetWidth, inner.scrollWidth), naturalHeight = Math.max(inner.offsetHeight, inner.scrollHeight);
+      if (!naturalWidth || !naturalHeight || width <= 0 || height <= 0) { scale.set(base); return; }
+      scale.set(base * Math.min(1, width / (naturalWidth * base), height / (naturalHeight * base)));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(outer);
+    observer.observe(inner);
+    // The preview renders into a shadow root after mount; watch its host too.
+    const host = inner.querySelector('.ib-preview-host');
+    if (host) observer.observe(host);
+    measure();
+    return () => observer.disconnect();
+  }, [area, box, base, enabled, scale]);
+  return scale;
+}
+
+export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0, index: controlledIndex, onIndexChange, className = '', settings: supplied, toolbar, hint = false, onHintEnd, onSound, controls = true, loop = false, hoverScrub = false, paused = false, layout = 'card', isolate = true }: JourneyProps<T>) {
   const count = revisions.length;
   const phone = usePhone();
   // Starts from defaults that fit this many iterations (and phones); anything the host passes in `settings` wins.
@@ -135,6 +161,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const soundHandler = useRef(onSound);
   // Hover scrub and the ambient loop.
   const root = useRef<HTMLElement>(null);
+  const visual = useRef<HTMLDivElement>(null);
+  const previewBox = useRef<HTMLDivElement>(null);
   const inView = useInView(root, { amount: 0.25 });
   const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
   const [hovering, setHovering] = useState(false);
@@ -444,6 +472,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
     event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
   }
 
+  // Never clip the preview: scale it down (never up) until its natural size fits the preview area. `fill` previews size themselves.
+  const fitScale = useFitScale(visual, previewBox, settings.scale, layout === 'card');
   const context: RevisionRenderContext<T> = { position, revisions, reducedMotion, previewWeights };
   const current = revisions[selected] ?? revisions[0];
   const divisions = Math.max(1, Math.min(240, (count - 1) * settings.barsPerRevision));
@@ -464,11 +494,10 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
   const labelStep = Math.max(1, Math.ceil((count - 1) / 6));
   const labels = revisions.map((revision, i) => ({ revision, i })).filter(({ i }) => i % labelStep === 0 || i === count - 1);
 
-  return <MotionConfig reducedMotion="user"><section ref={root} className={`ib-journey ${className}`} aria-label={`${title} evolution`}>
-    <h1 className="ib-sr-only">{title} evolution</h1>
-    <div className="ib-visual" style={{ height: settings.previewHeight }}>
-      <motion.div className="ib-preview-scale" style={{ scale: settings.scale }}>
-        {current ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <p className="ib-empty">No iterations yet.</p>}
+  return <MotionConfig reducedMotion="user"><section ref={root} className={`ib-journey ${className}`} data-layout={layout} aria-label={`${title} evolution`}>
+    <div className="ib-visual" ref={visual} style={layout === 'fill' ? undefined : { height: settings.previewHeight }}>
+      <motion.div className="ib-preview-scale" ref={previewBox} style={{ scale: fitScale }}>
+        {current ? isolate ? <IsolatedPreview revisionId={current.id} render={() => renderRevision(current, context)} /> : <div className="ib-preview-host" data-revision={current.id}>{renderRevision(current, context)}</div> : <p className="ib-empty">No iterations yet.</p>}
       </motion.div>
     </div>
     <div className="ib-timeline" style={timelineStyle}>
@@ -490,7 +519,8 @@ export function Journey<T>({ title, revisions, renderRevision, initialIndex = 0,
             if (playing) { animation.current?.stop(); seek(Math.round(position.get())); setPlaying(false); }
             else { if (selected >= count - 1) seek(0, true); setPlaying(true); }
           }}>
-            <AnimatePresence initial={false} mode="popLayout">
+            {/* Both glyphs share one grid cell (styles.css), so the swap never reflows, even inside a shadow root where popLayout can't reach. */}
+            <AnimatePresence initial={false}>
               <motion.span key={playing ? 'pause' : 'play'} className="ib-play-glyph" data-icon={playing ? 'pause' : 'play'} initial={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.5, filter: 'blur(3px)' }} transition={{ type: 'spring', duration: 0.3, bounce: 0 }}>
                 {playing ? <IconPlayerPause size={14} fill="currentColor" /> : <IconPlayerPlay size={14} fill="currentColor" />}
               </motion.span>

@@ -1,6 +1,6 @@
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { IconHeartFilled, IconPlayerPlayFilled, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconUpload } from '@tabler/icons-react';
-import type { RevisionRenderContext } from '@inbetween/react';
+import type { TimelineContext } from '@inbetween-kit/react';
 import { mix, useField, type NumericKey } from '../interpolate';
 import type { PlayerDesign } from './history';
 import artwork from '../assets/player-artwork.webp';
@@ -15,9 +15,9 @@ function Controls({ background, playShadow, tone }: { background: MotionValue<st
   </div>;
 }
 
-export function Player({ context: { position, revisions } }: { context: RevisionRenderContext<PlayerDesign> }) {
+export function Player({ context: { position, iterations } }: { context: TimelineContext<PlayerDesign> }) {
   // Called unconditionally and in a fixed order, so the hook rules hold.
-  const f = (key: NumericKey<PlayerDesign>) => useField(position, revisions, key);
+  const f = (key: NumericKey<PlayerDesign>) => useField(position, iterations, key);
   const radius = f('radius'), circles = f('circles'), times = f('times'), overlay = f('overlay'), scrim = f('scrim');
   const creator = f('creator'), actions = f('actions'), tint = f('tint'), bezel = f('bezel'), backdrop = f('backdrop'), stage = f('stage');
 

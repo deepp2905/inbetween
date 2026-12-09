@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTransform, type MotionValue } from 'framer-motion';
-import type { Revision } from '@inbetween/react';
+import type { Iteration } from '@inbetween-kit/react';
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -15,9 +15,9 @@ export function usePreviewValue(position: MotionValue<number>, weights: MotionVa
   });
 }
 
-/** Continuous value of one design field, linearly interpolated between saved revisions. */
-export function useField<T>(position: MotionValue<number>, revisions: readonly Revision<T>[], key: NumericKey<T>, weights?: MotionValue<readonly number[]>) {
-  const values = useMemo(() => revisions.map(r => Number(r.data[key])), [revisions, key]);
+/** Continuous value of one design field, linearly interpolated between saved iterations. */
+export function useField<T>(position: MotionValue<number>, iterations: readonly Iteration<T>[], key: NumericKey<T>, weights?: MotionValue<readonly number[]>) {
+  const values = useMemo(() => iterations.map(r => Number(r.data[key])), [iterations, key]);
   return usePreviewValue(position, weights, index => {
     const p = Math.max(0, Math.min(values.length - 1, index));
     const lower = Math.floor(p);
@@ -37,15 +37,15 @@ export function mix(a: string, b: string, t: number, alphaA = 1, alphaB = 1) {
 export type Step<T> = {
   label: string;
   patch: Partial<T>;
-  milestone?: Revision<T>['milestone'];
+  milestone?: Iteration<T>['milestone'];
   title: string;
   body: string;
   changes: string[];
   lesson?: string;
 };
 
-/** Fold cumulative patches into an ordered revision history. */
-export function buildHistory<T>(prefix: string, initial: T, steps: Step<T>[], dates: [string, string] = ['Nov 04', 'Nov 05']): Revision<T>[] {
+/** Fold cumulative patches into an ordered iteration history. */
+export function buildHistory<T>(prefix: string, initial: T, steps: Step<T>[], dates: [string, string] = ['Nov 04', 'Nov 05']): Iteration<T>[] {
   let design = initial;
   const split = Math.ceil(steps.length / 2);
   return steps.map((step, index) => {

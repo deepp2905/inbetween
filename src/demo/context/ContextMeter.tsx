@@ -1,5 +1,5 @@
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import type { RevisionRenderContext } from '@inbetween/react';
+import type { TimelineContext } from '@inbetween-kit/react';
 import { mix, useField, type NumericKey } from '../interpolate';
 import type { ContextDesign } from './history';
 import styles from './context.css?inline';
@@ -22,9 +22,9 @@ function Segment({ grow, color, segmented, dark, free }: { grow: number; color: 
   return <motion.span style={{ flexGrow: grow, background, borderRadius: radius, marginRight: gap }} />;
 }
 
-export function ContextMeter({ context: { position, revisions } }: { context: RevisionRenderContext<ContextDesign> }) {
+export function ContextMeter({ context: { position, iterations } }: { context: TimelineContext<ContextDesign> }) {
   // Called unconditionally and in a fixed order, so the hook rules hold.
-  const f = (key: NumericKey<ContextDesign>) => useField(position, revisions, key);
+  const f = (key: NumericKey<ContextDesign>) => useField(position, iterations, key);
   const radius = f('radius'), barHeight = f('barHeight'), barRadius = f('barRadius');
   const bigNumber = f('bigNumber'), segmented = f('segmented'), legend = f('legend'), chips = f('chips');
   const dark = f('dark'), glow = f('glow'), compact = f('compact');

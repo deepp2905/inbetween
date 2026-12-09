@@ -1,5 +1,5 @@
 import { motion, useTransform } from 'framer-motion';
-import type { RevisionRenderContext } from '@inbetween/react';
+import type { TimelineContext } from '@inbetween-kit/react';
 import { mix, useField, type NumericKey } from '../interpolate';
 import type { TicketDesign } from './history';
 import styles from './ticket.css?inline';
@@ -15,9 +15,9 @@ function TrainGlyph() {
   </svg>;
 }
 
-export function Ticket({ context: { position, revisions } }: { context: RevisionRenderContext<TicketDesign> }) {
+export function Ticket({ context: { position, iterations } }: { context: TimelineContext<TicketDesign> }) {
   // Called unconditionally and in a fixed order, so the hook rules hold.
-  const f = (key: NumericKey<TicketDesign>) => useField(position, revisions, key);
+  const f = (key: NumericKey<TicketDesign>) => useField(position, iterations, key);
   const radius = f('radius'), padding = f('padding'), gap = f('gap');
   const stations = f('stations'), connector = f('connector'), icon = f('icon');
   const perforation = f('perforation'), notch = f('notch'), blue = f('blue');

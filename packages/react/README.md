@@ -1,8 +1,6 @@
-# @inbetween/react
+# @inbetween-kit/react
 
 Scrub through how a React component or screen evolved. Your coding agent builds the timeline for you: it reads the history from git and your chat, makes the component morph, and adds a development-only page at `localhost:<port>/timeline/<name>`. The page shows your real component, a timeline you can drag, play and pause, speed controls and a tweak panel.
-
-> Not published to npm yet. To try it locally, build a tarball with `npm pack --workspace @inbetween/react` from the repo root and install that file.
 
 ## Quick start: let your agent do it
 
@@ -11,8 +9,8 @@ Paste this into Claude Code, Cursor, Codex or any coding agent, inside your proj
 ```text
 Add an inbetween timeline to this project, so I can scrub through how one of my components or screens evolved.
 
-1. Install the package as a dev dependency with this project's package manager: npm i -D @inbetween/react (or the pnpm, yarn or bun equivalent). If the install fails, stop and tell me.
-2. Read node_modules/@inbetween/react/AGENTS.md and follow every step in it.
+1. Install the package as a dev dependency with this project's package manager: npm i -D @inbetween-kit/react (or the pnpm, yarn or bun equivalent). If the install fails, stop and tell me.
+2. Read node_modules/@inbetween-kit/react/AGENTS.md and follow every step in it.
 3. If it isn't obvious which component or screen I mean, ask me before you start. Ask about anything else that's ambiguous too.
 
 When you're done, give me the localhost link to the timeline.
@@ -43,7 +41,7 @@ Requirements: React 18.2+ or 19, `framer-motion` 12+, and a dev server (Vite, Ne
 ### 1. Write the history
 
 ```ts
-import { buildHistory } from '@inbetween/react';
+import { buildHistory } from '@inbetween-kit/react';
 
 export const cardHistory = buildHistory('card', { radius: 4, padding: 16, badge: false, accent: '#6b7280' }, [
   { label: 'First pass', patch: {}, source: 'a1b2c3d' },
@@ -58,7 +56,7 @@ export const cardHistory = buildHistory('card', { radius: 4, padding: 16, badge:
 - colours blend (exactly for hex and rgb(); `color-mix()` for the rest)
 - other strings switch halfway between iterations
 
-The last revision should equal the shipped component.
+The last iteration should equal the shipped component.
 
 ### 2. Make the component morph
 
@@ -76,9 +74,9 @@ The last revision should equal the shipped component.
 
 ```tsx
 'use client';
-import { defineTimeline, TimelineRoute } from '@inbetween/react';
+import { defineTimeline, TimelineRoute } from '@inbetween-kit/react';
 
-const timelines = [defineTimeline({ name: 'card', revisions: cardHistory, render: () => <Card /> })];
+const timelines = [defineTimeline({ name: 'card', iterations: cardHistory, render: () => <Card /> })];
 export default function Timelines() { return <TimelineRoute timelines={timelines} />; }
 ```
 
@@ -93,7 +91,7 @@ Mount `<Timelines />` on a catch-all `/timeline/*` route, in development only. [
 | `kind` | `'component'` (default) or `'screen'` |
 | `width`, `height` | Layout size. Screens default to 1440×900. |
 | `background` | White for components; the page's own background for screens |
-| `revisions` | The history |
+| `iterations` | The history |
 | `render(context)` | Renders the one persistent component |
 | `settings` | Starting timeline settings |
 
@@ -103,37 +101,37 @@ Mount `<Timelines />` on a catch-all `/timeline/*` route, in development only. [
 
 The route is built on components you can use directly, for example to put a timeline inside a page of your own.
 
-### `Journey`
+### `Timeline`
 
 ```tsx
-import { Journey } from '@inbetween/react';
-import '@inbetween/react/styles.css';
+import { Timeline } from '@inbetween-kit/react';
+import '@inbetween-kit/react/styles.css';
 
-<Journey title="Card" revisions={revisions} renderRevision={(revision, context) => <Card context={context} />} />
+<Timeline title="Card" iterations={iterations} renderIteration={(iteration, context) => <Card context={context} />} />
 ```
 
 | Prop | Notes |
 | --- | --- |
 | `title`, `description` | Accessible name and description |
-| `revisions`, `renderRevision` | Required |
+| `iterations`, `renderIteration` | Required |
 | `layout` | `'card'` (default): a self-sized panel whose preview scales down to fit `previewHeight`. `'fill'`: fills its parent. |
 | `isolate` | Render the preview in a Shadow DOM root. Default `true`. |
-| `initialIndex` | Uncontrolled starting revision |
+| `initialIndex` | Uncontrolled starting iteration |
 | `index` + `onIndexChange` | Controlled navigation; pass both |
-| `settings` | `Partial<JourneySettings>`, merged over `defaultSettingsFor(count)` |
+| `settings` | `Partial<TimelineSettings>`, merged over `defaultSettingsFor(count)` |
 | `toolbar` | A slot for your own control, such as a tweak-panel toggle |
 | `controls` | Show play/pause and speed. Default `true`. |
 | `loop`, `paused`, `hoverScrub` | Ambient autoplay, easing it to a stop, and following the mouse |
 | `hint`, `onHintEnd` | A one-time intro that scrubs the timeline forward and back |
 | `onSound` | `(cue: 'tick' \| 'notch', detail?: { at })` for scrub ticks and speed changes. Silent by default. |
 
-`renderRevision` receives a context:
+`renderIteration` receives a context:
 - `position`: a continuous `MotionValue<number>`
-- `revisions`
+- `iterations`
 - `reducedMotion`
 - `previewWeights`: blend weights during a direct jump
 
-Keyboard: the arrow keys step one revision, Page Up/Down step five, and Home/End jump to the ends. Under reduced motion, the viewer lands only on whole revisions.
+Keyboard: the arrow keys step one iteration, Page Up/Down step five, and Home/End jump to the ends. Under reduced motion, the viewer lands only on whole iterations.
 
 ### `TweakPanel`
 
@@ -148,8 +146,8 @@ It has Timeline, Bars, Rubber band and Presets sections, with copy and reset on 
 - `defaultSettingsFor(count, phone?)`: defaults sized to the history, with a 960px ruler and a wider swell from 16 iterations, and a tighter ruler on phones
 - `sanitizeSettings(value)`: validates untrusted input
 - `isColor(value)`: checks for any CSS colour
-- `validateHistory(revisions)`: lists problems in a history
-- `cssVariablesAt(revisions, position)` and `useCssVariables(context, ref)`: the `--inb-*` values
+- `validateHistory(iterations)`: lists problems in a history
+- `cssVariablesAt(iterations, position)` and `useCssVariables(context, ref)`: the `--inb-*` values
 - `spacing`, `radius`, `sizes`, `shadows`: design tokens as numbers
 
 ## License

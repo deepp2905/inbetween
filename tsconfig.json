@@ -5,7 +5,7 @@
     "strict": true, "skipLibCheck": true, "esModuleInterop": true,
     "resolveJsonModule": true, "isolatedModules": true, "noEmit": true,
     "types": ["vite/client", "node"],
-    "paths": {"@inbetween/react": ["./packages/react/src/index.ts"]}
+    "paths": {"@inbetween-kit/react": ["./packages/react/src/index.ts"]}
   },
   "include": ["src", "packages/react/src", "vite.config.ts", "playwright.config.ts", "tests"]
 }

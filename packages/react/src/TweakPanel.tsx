@@ -3,18 +3,18 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { IconCheck, IconChevronDown, IconCopy, IconRotate2, IconTrash, IconX } from './icons';
 import { defaultSettings, sanitizeSettings, settingBounds } from './settings';
-import type { JourneySettings } from './types';
+import type { TimelineSettings } from './types';
 
-type SettingKey = keyof JourneySettings;
+type SettingKey = keyof TimelineSettings;
 type NumericKey = keyof typeof settingBounds;
-interface Preset { id: string; name: string; settings: JourneySettings }
+interface Preset { id: string; name: string; settings: TimelineSettings }
 export interface TweakPanelProps {
-  settings: JourneySettings;
-  onChange: (settings: JourneySettings) => void;
+  settings: TimelineSettings;
+  onChange: (settings: TimelineSettings) => void;
   onClose: () => void;
   storageKey?: string;
   /** What Reset and Reset all return to. Defaults to the library defaults; pass a host's own starting values to reset to those. */
-  defaults?: JourneySettings;
+  defaults?: TimelineSettings;
   /** Where the copy/reset toast renders. Defaults to document.body; pass an element inside a shadow root to keep its styles. */
   portalContainer?: Element | DocumentFragment | null;
 }
@@ -136,7 +136,7 @@ function HexInput({ label, value, change }: { label: string; value: string; chan
     }} />;
 }
 
-function samePreset(a: JourneySettings, b: JourneySettings) {
+function samePreset(a: TimelineSettings, b: TimelineSettings) {
   return (Object.keys(defaultSettings) as SettingKey[]).every(key => a[key] === b[key]);
 }
 
@@ -310,7 +310,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { clearTimeout(toastTimer.current); }, []);
   const notify = (text: string) => { announce(text); setToast(current => ({ id: (current?.id ?? 0) + 1, text })); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2000); };
-  function update(key: SettingKey, value: JourneySettings[SettingKey]) { onChange(sanitizeSettings({ ...settings, [key]: value, })); }
+  function update(key: SettingKey, value: TimelineSettings[SettingKey]) { onChange(sanitizeSettings({ ...settings, [key]: value, })); }
   function reset(keys: SettingKey[]) { onChange({ ...settings, ...Object.fromEntries(keys.map(key => [key, defaults[key]])) }); announce('Values reset'); }
   async function copy(value: unknown, say: (text: string) => void = notify) {
     const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
@@ -331,7 +331,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     const next = existing ? presets.map(p => p.id === existing.id ? item : p) : [...presets, item];
     if (persist(next)) { setSelectedPreset(item.id); setName(''); announce(existing ? 'Preset updated' : 'Preset saved'); }
   }
-  const barKeys: SettingKey[] = ['barSpacing', 'barsPerRevision', 'barThickness', 'barRadius', 'maxBarHeight', 'restHeight', 'swellWidth'];
+  const barKeys: SettingKey[] = ['barSpacing', 'barsPerIteration', 'barThickness', 'barRadius', 'maxBarHeight', 'restHeight', 'swellWidth'];
   const timelineKeys: SettingKey[] = ['timelineWidth', 'showLabels', 'barColor', 'playheadColor'];
   const stretchKeys: SettingKey[] = ['stretchMax', 'stretchResistance', 'stretchReach', 'stretchFalloff', 'stretchRelease', 'stretchBounce', 'stretchThinning'];
   function control(key: NumericKey, label: string, unit = '') {
@@ -346,11 +346,11 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     <div className="ib-tweak-scroll">
     <Section title="Timeline" {...section('Timeline')} copy={() => copyGroup(timelineKeys)} reset={() => reset(timelineKeys)}>
       {control('timelineWidth', 'Max width', 'px')}
-      <label className="ib-toggle-row">Version labels<input type="checkbox" checked={settings.showLabels} onChange={event => update('showLabels', event.currentTarget.checked)} /></label>
+      <label className="ib-toggle-row">Iteration labels<input type="checkbox" checked={settings.showLabels} onChange={event => update('showLabels', event.currentTarget.checked)} /></label>
       {color('barColor', 'Bar color')}{color('playheadColor', 'Playhead color')}
     </Section>
     <Section title="Bars" {...section('Bars')} copy={() => copyGroup(barKeys)} reset={() => reset(barKeys)}>
-      {control('barSpacing', 'Spacing', 'px')}{control('barsPerRevision', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}{control('swellWidth', 'Swell width')}
+      {control('barSpacing', 'Spacing', 'px')}{control('barsPerIteration', 'Bars per version')}{control('barThickness', 'Thickness', 'px')}{control('barRadius', 'Corner radius', 'px')}{control('maxBarHeight', 'Max height', 'px')}{control('restHeight', 'Resting height', '%')}{control('swellWidth', 'Swell width')}
     </Section>
     <Section title="Rubber band" {...section('Rubber band')} copy={() => copyGroup(stretchKeys)} reset={() => reset(stretchKeys)}>
       {control('stretchMax', 'Max stretch', 'px')}{control('stretchResistance', 'Resistance')}{control('stretchReach', 'Reach', '%')}{control('stretchFalloff', 'Edge bias')}{control('stretchThinning', 'Thinning', '%')}{control('stretchRelease', 'Release', 'ms')}{control('stretchBounce', 'Release bounce', '%')}

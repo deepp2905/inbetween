@@ -6,7 +6,7 @@ Finished designs hide the work. A Figma file or a shipped component shows you th
 
 It is two things in one repo:
 
-- **`@inbetween/react`** (`packages/react`): a small, component-agnostic timeline viewer. It knows nothing about the thing it's showing.
+- **`@inbetween-kit/react`** (`packages/react`): a small, component-agnostic timeline viewer. It knows nothing about the thing it's showing.
 - **The microsite** (`src/`): the homepage gallery, four example components, a synthesized sound set, Audio Settings and a feedback page. It's the library's first real consumer.
 
 React 19 · TypeScript · Vite · Framer Motion · Tabler Icons · DM Sans + IBM Plex Mono.
@@ -19,11 +19,11 @@ Most version-history UIs put screenshots side by side, or crossfade between them
 
 How that works:
 
-1. **History is data.** Each example has a `history.ts`: an ordered list of revisions, each with a label, a short story (title, body, what changed, an optional lesson) and a `data` object of plain numbers and booleans: `radius`, `padding`, `notch: true`, `blue: true`.
+1. **History is data.** Each example has a `history.ts`: an ordered list of iterations, each with a label, a short story (title, body, what changed, an optional lesson) and a `data` object of plain numbers and booleans: `radius`, `padding`, `notch: true`, `blue: true`.
 2. **Patches, not snapshots.** `buildHistory()` in [src/demo/interpolate.ts](src/demo/interpolate.ts) folds small patches like `{ notch: true }` into cumulative designs, so a history reads like a changelog instead of thirty copies of the same object.
 3. **Position is a float.** The timeline exposes `position` as a Framer Motion `MotionValue<number>`, not React state.
-4. **The renderer interpolates.** `useField(position, revisions, 'radius')` linearly blends a numeric field between neighbouring revisions. Booleans become 0→1 *presence*, so an element grows, fades or colour-mixes in instead of popping. `mix()` blends hex colours, alpha included.
-5. **Isolation.** Every preview renders inside an open Shadow DOM root ([IsolatedPreview.tsx](packages/react/src/IsolatedPreview.tsx)), so the component's CSS and the viewer's CSS can't leak into each other. An error boundary catches a broken revision.
+4. **The renderer interpolates.** `useField(position, iterations, 'radius')` linearly blends a numeric field between neighbouring iterations. Booleans become 0→1 *presence*, so an element grows, fades or colour-mixes in instead of popping. `mix()` blends hex colours, alpha included.
+5. **Isolation.** Every preview renders inside an open Shadow DOM root ([IsolatedPreview.tsx](packages/react/src/IsolatedPreview.tsx)), so the component's CSS and the viewer's CSS can't leak into each other. An error boundary catches a broken iteration.
 
 Because all of this runs on motion values, scrubbing doesn't re-render React per frame. It only writes styles.
 
@@ -33,11 +33,11 @@ One deliberate boundary: **the renderer decides what can interpolate.** The view
 
 ## The timeline, in detail
 
-The ruler ([Journey.tsx](packages/react/src/Journey.tsx)) is where most of the craft lives. It's a row of thin bars, several per version, and every one of them reacts to the playhead.
+The ruler ([Timeline.tsx](packages/react/src/Timeline.tsx)) is where most of the craft lives. It's a row of thin bars, several per version, and every one of them reacts to the playhead.
 
 ### The swell
 
-Bars near the playhead rise on a **Gaussian curve**, `exp(-((p - at) / spread)²)`, so "now" reads as a soft hill rather than a hard marker. Major bars (one per version) rise to full height; the decorative bars between them peak at 80%. Opacity follows a slightly narrower curve (`spread × 0.95`), so the hill is brightest at the crest. Bars are memoised, because a long jump crosses many revisions and only the hovered state actually changes.
+Bars near the playhead rise on a **Gaussian curve**, `exp(-((p - at) / spread)²)`, so "now" reads as a soft hill rather than a hard marker. Major bars (one per version) rise to full height; the decorative bars between them peak at 80%. Opacity follows a slightly narrower curve (`spread × 0.95`), so the hill is brightest at the crest. Bars are memoised, because a long jump crosses many iterations and only the hovered state actually changes.
 
 ### Direct manipulation
 
@@ -79,8 +79,8 @@ Top to bottom, [src/App.tsx](src/App.tsx):
    - **Music player**
    - **Project card**: 31 iterations, to show the ruler handling real volume.
 4. **Drawer.** A tile opens a full-width bottom sheet with the live component and its timeline. Drag the handle to dismiss: it closes past 25% of its height (capped at 180px) or on a flick over 500px/s, and the exit spring inherits your release velocity. Otherwise it springs back.
-5. **Wireframe section.** A low-fi grey screen evolving on a real, looping `Journey`. It loops only while your pointer is outside the section, and you drag to take over.
-6. **Get started.** `npm install @inbetween/react` and a **Copy prompt** button. The prompt ([src/gallery/prompt.ts](src/gallery/prompt.ts)) tells a coding agent how to add a timeline to your own component: list 8 to 14 iterations, model them as interpolatable numbers, write one persistent renderer.
+5. **Wireframe section.** A low-fi grey screen evolving on a real, looping `Timeline`. It loops only while your pointer is outside the section, and you drag to take over.
+6. **Get started.** `npm install @inbetween-kit/react` and a **Copy prompt** button. The prompt ([src/gallery/prompt.ts](src/gallery/prompt.ts)) tells a coding agent how to add a timeline to your own component: list 8 to 14 iterations, model them as interpolatable numbers, write one persistent renderer.
 7. **Footer.** Audio Settings and Write feedback.
 
 `/playground` (Audio Settings) and `/feedback` are lazy-loaded so the homepage bundle stays small.
@@ -117,14 +117,14 @@ I judged most of this by feel, so a lot landed and was undone within minutes. Th
 - **Tick cadence went every bar → every 2nd → every 3rd → speed-adaptive.** Only the adaptive version felt right at both slow and fast scrubs.
 - **Sounds were removed as often as added.** Grab and release sounds were too busy; a tick during the first-open hint was added and reverted.
 - **Hover-to-pause and hover scrub on the wireframe section** were both tried and dropped for drag-only.
-- **Make the fake real.** The wireframe section started as a hand-rolled mock and now runs on the real `Journey`. Length-aware defaults moved from the site into the library.
+- **Make the fake real.** The wireframe section started as a hand-rolled mock and now runs on the real `Timeline`. Length-aware defaults moved from the site into the library.
 - **Credit the source.** Three examples are recreations of designs I found online, and each drawer title links back to the original.
 
 ---
 
 ## Using the library
 
-`@inbetween/react` builds as ESM with type declarations and a stylesheet. **It isn't published to npm yet;** the install command on the site is a preview. See [packages/react/README.md](packages/react/README.md) for the full API.
+`@inbetween-kit/react` is on npm (`npm i -D @inbetween-kit/react`). It builds as ESM with type declarations and a stylesheet. See [packages/react/README.md](packages/react/README.md) for the full API.
 
 The intended path takes almost no effort from the user: paste the **Copy prompt** into a coding agent. The agent installs the package, reads [AGENTS.md](packages/react/AGENTS.md) (which ships inside the package), asks which component or screen if that isn't obvious, then does the rest:
 - collects every iteration from git and the chat
@@ -155,13 +155,13 @@ npm run dev        # http://127.0.0.1:5173
 | `npm run preview` | Serves the production build |
 | `npm test` | Playwright suite in `tests/` (not part of the build; run only when needed) |
 
-To try the package locally: `npm pack --workspace @inbetween/react`, then install the tarball in any React app and follow `AGENTS.md`.
+To try unreleased changes: `npm pack --workspace @inbetween-kit/react`, install the tarball in any React app, and follow `AGENTS.md`. Releasing is covered in [docs/publishing.md](docs/publishing.md).
 
 ### Where things live
 
 ```text
 packages/react/src/
-  Journey.tsx          Timeline, transport, swell, detents, rubber band
+  Timeline.tsx          Timeline, transport, swell, detents, rubber band
   IsolatedPreview.tsx  Shadow DOM preview boundary
   TweakPanel.tsx       Settings UI with copy/reset and browser-local presets
   TimelineRoute.tsx    The /timeline/<name> page: viewer, iframe frame, fit-to-scale
@@ -190,4 +190,4 @@ Three of the examples recreate designs I found online and rebuilt as morphing co
 - Context meter by bencho.dev: [bencho.dev](https://bencho.dev/?c=context-meter&theme=dark)
 - Music player by Aloma Ika: [Pinterest](https://in.pinterest.com/pin/578853358388833778/)
 
-The iteration histories are illustrative. Values between saved revisions are interpolation, not extra historical versions.
+The iteration histories are illustrative. Values between saved iterations are interpolation, not extra historical versions.

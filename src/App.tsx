@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig, motionValue, useReducedMotion } from 'framer-motion';
-import type { JourneySettings } from '@inbetween/react';
+import type { TimelineSettings } from '@inbetween-kit/react';
 import { examples, settingsFor, type Example } from './gallery/examples';
 import { ExampleTile } from './gallery/ExampleTile';
 import { ExampleDrawer } from './gallery/ExampleDrawer';
@@ -78,7 +78,7 @@ export function App() {
   // Drawer state lives only in memory: opening, scrubbing and closing never touch the URL.
   const [openId, setOpenId] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
-  const [settings, setSettings] = useState<JourneySettings>(() => settingsFor(undefined));
+  const [settings, setSettings] = useState<TimelineSettings>(() => settingsFor(undefined));
   const trigger = useRef<HTMLButtonElement | null>(null);
   // The timeline hint plays on the first example opened per page load.
   const hintShown = useRef(false);

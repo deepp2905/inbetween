@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, MotionConfig, useMotionValue, useReducedMotion, type MotionValue } from 'framer-motion';
-import { Journey } from './Journey';
+import { Timeline } from './Timeline';
 import { TweakPanel } from './TweakPanel';
 import { IconAdjustmentsHorizontal } from './icons';
 import { useCssVariables, validateHistory } from './interpolate';
 import { defaultSettingsFor, sanitizeSettings } from './settings';
-import type { JourneySettings, Revision, RevisionRenderContext } from './types';
+import type { TimelineSettings, Iteration, TimelineContext } from './types';
 import styles from './styles.css?inline';
 
 /** One timeline: a component or screen, its history, and how to render it. Usually written by an agent from AGENTS.md. */
@@ -26,17 +26,17 @@ export interface TimelineEntry<T = any> { // eslint-disable-line @typescript-esl
   height?: number;
   /** Background behind the component. Defaults to white for components and the page's own body background for screens. */
   background?: string;
-  revisions: readonly Revision<T>[];
+  iterations: readonly Iteration<T>[];
   /**
    * Renders the one persistent component. Runs inside the user's own app (an iframe of this route), so its CSS, fonts and
    * providers apply. Every field is also written as a CSS custom property (`--inb-radius`) on the element around it.
    */
-  render: (context: RevisionRenderContext<T>) => ReactNode;
+  render: (context: TimelineContext<T>) => ReactNode;
   /** Starting timeline settings, merged over the defaults for this history's length. */
-  settings?: Partial<JourneySettings>;
+  settings?: Partial<TimelineSettings>;
 }
 
-/** Identity helper that keeps `render`'s context typed to the history: `defineTimeline({ name, revisions, render })`. */
+/** Identity helper that keeps `render`'s context typed to the history: `defineTimeline({ name, iterations, render })`. */
 export function defineTimeline<T>(entry: TimelineEntry<T>): TimelineEntry<T> { return entry; }
 
 export interface TimelineRouteProps {
@@ -117,24 +117,24 @@ function TimelineIndex({ timelines, base, missing }: { timelines: readonly Timel
     {missing && <p className="ib-route-note" role="alert">No timeline named “{missing}”.</p>}
     {timelines.length ? <ul>{timelines.map(t => <li key={t.name}>
       <a href={`${base}/${t.name}`}>{t.title ?? titleCase(t.name)}</a>
-      <span>{t.revisions.length} iteration{t.revisions.length === 1 ? '' : 's'}{t.kind === 'screen' ? ' · screen' : ''}</span>
+      <span>{t.iterations.length} iteration{t.iterations.length === 1 ? '' : 's'}{t.kind === 'screen' ? ' · screen' : ''}</span>
     </li>)}</ul> : <p className="ib-route-note">No timelines yet. Ask your agent to add one.</p>}
   </main>;
 }
 
 function TimelineViewer({ entry, base }: { entry: TimelineEntry; base: string }) {
-  const count = entry.revisions.length;
+  const count = entry.iterations.length;
   const title = entry.title ?? titleCase(entry.name);
   const defaults = useMemo(() => sanitizeSettings({ ...defaultSettingsFor(count), ...entry.settings }), [count, entry.settings]);
-  const [settings, setSettings] = useState<JourneySettings>(defaults);
+  const [settings, setSettings] = useState<TimelineSettings>(defaults);
   const [panelOpen, setPanelOpen] = useState(false);
   const [hint, setHint] = useState(true);
   const toggle = useRef<HTMLButtonElement>(null);
   const panelRoot = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const issues = useMemo(() => validateHistory(entry.revisions), [entry.revisions]);
+  const issues = useMemo(() => validateHistory(entry.iterations), [entry.iterations]);
   const errors = issues.filter(issue => issue.level === 'error');
-  const reconstructed = entry.revisions.filter(r => r.reconstructed).length;
+  const reconstructed = entry.iterations.filter(r => r.reconstructed).length;
   const validName = NAME.test(entry.name);
 
   useEffect(() => { setSettings(defaults); }, [defaults]);
@@ -156,11 +156,11 @@ function TimelineViewer({ entry, base }: { entry: TimelineEntry; base: string })
     </header>
     {(errors.length > 0 || !validName) && <div className="ib-route-issues" role="alert">
       {!validName && <p>Rename “{entry.name}”: use lowercase letters, digits and dashes.</p>}
-      {errors.slice(0, 4).map((issue, i) => <p key={i}>{issue.revision ? `${issue.revision}: ` : ''}{issue.message}</p>)}
+      {errors.slice(0, 4).map((issue, i) => <p key={i}>{issue.iteration ? `${issue.iteration}: ` : ''}{issue.message}</p>)}
       {errors.length > 4 && <p>…and {errors.length - 4} more.</p>}
     </div>}
-    <Journey layout="fill" isolate={false} title={title} revisions={entry.revisions} settings={settings} toolbar={tweakToggle} hint={hint} onHintEnd={() => setHint(false)}
-      renderRevision={(_revision, context) => <FrameStage entry={entry} context={context} src={`${base}/${entry.name}/frame`} title={title} />} />
+    <Timeline layout="fill" isolate={false} title={title} iterations={entry.iterations} settings={settings} toolbar={tweakToggle} hint={hint} onHintEnd={() => setHint(false)}
+      renderIteration={(_iteration, context) => <FrameStage entry={entry} context={context} src={`${base}/${entry.name}/frame`} title={title} />} />
     <AnimatePresence>
       {panelOpen && <motion.div key="panel" className="ib-route-panel" initial={{ opacity: 0, x: reduced ? 0 : 16 }} animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: reduced ? 0 : 16, transition: { duration: 0.15 } }} transition={{ duration: reduced ? 0.15 : 0.3, ease: [0.23, 1, 0.32, 1] }}>
@@ -174,7 +174,7 @@ function TimelineViewer({ entry, base }: { entry: TimelineEntry; base: string })
  * Shows the frame route in an iframe sized to the component's natural size, then scales it down (never up) to fit.
  * The size only grows while you scrub, so the component doesn't zoom in and out between iterations.
  */
-function FrameStage({ entry, context, src, title }: { entry: TimelineEntry; context: RevisionRenderContext<unknown>; src: string; title: string }) {
+function FrameStage({ entry, context, src, title }: { entry: TimelineEntry; context: TimelineContext<unknown>; src: string; title: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ width: 0, height: 0 });
   const screen = entry.kind === 'screen';
@@ -227,15 +227,15 @@ function FrameStage({ entry, context, src, title }: { entry: TimelineEntry; cont
 
 /** The component alone, inside the user's app. Follows the viewer's playhead through the bridge and reports its size. */
 function TimelineFrame({ entry }: { entry: TimelineEntry }) {
-  const last = Math.max(0, entry.revisions.length - 1);
+  const last = Math.max(0, entry.iterations.length - 1);
   const position = useMotionValue(last);
-  const weights = useMotionValue<readonly number[]>(entry.revisions.map((_, i) => i === last ? 1 : 0));
+  const weights = useMotionValue<readonly number[]>(entry.iterations.map((_, i) => i === last ? 1 : 0));
   const reducedMotion = !!useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const report = useRef<Bridge['report'] | null>(null);
   const screen = entry.kind === 'screen';
   const [pageBackground, setPageBackground] = useState<string | null>(null);
-  const context = useMemo<RevisionRenderContext<unknown>>(() => ({ position, revisions: entry.revisions, reducedMotion, previewWeights: weights }), [position, entry.revisions, reducedMotion, weights]);
+  const context = useMemo<TimelineContext<unknown>>(() => ({ position, iterations: entry.iterations, reducedMotion, previewWeights: weights }), [position, entry.iterations, reducedMotion, weights]);
   useCssVariables(context, box);
 
   useLayoutEffect(() => {

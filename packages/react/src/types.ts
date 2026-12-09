@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { MotionValue } from 'framer-motion';
 
-export interface Revision<T = unknown> {
+export interface Iteration<T = unknown> {
   id: string;
   label: string;
   date?: string;
@@ -10,7 +10,7 @@ export interface Revision<T = unknown> {
   milestone?: { label: string; kind: 'start' | 'experiment' | 'turning-point' | 'refinement' };
   /** What changed and why. Optional: the viewer reads only `label` and `data`. */
   story?: { title: string; body: string; changes: string[]; lesson?: string };
-  /** Where this revision came from, e.g. a commit hash or "chat". Agents fill it in so a history can be audited. */
+  /** Where this iteration came from, e.g. a commit hash or "chat". Agents fill it in so a history can be audited. */
   source?: string;
   /** True when the values were inferred rather than read from a commit or snapshot. */
   reconstructed?: boolean;
@@ -22,17 +22,17 @@ export type SoundCue = 'tick' | 'notch';
 /** `at` is a 0–1 position: the version for `tick`, the speed for `notch`. */
 export type SoundHandler = (cue: SoundCue, detail?: { at?: number }) => void;
 
-export interface JourneyProps<T> {
+export interface TimelineProps<T> {
   title: string;
   description?: string;
-  revisions: readonly Revision<T>[];
-  renderRevision: (revision: Revision<T>, context: RevisionRenderContext<T>) => ReactNode;
+  iterations: readonly Iteration<T>[];
+  renderIteration: (iteration: Iteration<T>, context: TimelineContext<T>) => ReactNode;
   initialIndex?: number;
   /** Pass index and onIndexChange together for a controlled viewer. */
   index?: number;
   onIndexChange?: (index: number) => void;
   className?: string;
-  settings?: Partial<JourneySettings>;
+  settings?: Partial<TimelineSettings>;
   toolbar?: ReactNode;
   /** When true, play the one-time intro hint: scrub a few iterations forward and back. */
   hint?: boolean;
@@ -57,20 +57,20 @@ export interface JourneyProps<T> {
   paused?: boolean;
 }
 
-export interface JourneySettings {
+export interface TimelineSettings {
   previewHeight: number;
   scale: number;
   /** Gap between neighbouring bars, in px. */
   barSpacing: number;
-  /** Decorative bars drawn between each pair of revisions. */
-  barsPerRevision: number;
+  /** Decorative bars drawn between each pair of iterations. */
+  barsPerIteration: number;
   barThickness: number;
   barRadius: number;
   /** Height of the tallest (active) bar, in px. */
   maxBarHeight: number;
   /** Resting bar height as a fraction of the max height. */
   restHeight: number;
-  /** How many revisions on each side rise with the active bar. */
+  /** How many iterations on each side rise with the active bar. */
   swellWidth: number;
   /** 0 keeps every bar at rest height; 1 lifts the active bar to full height. */
   swellStrength: number;
@@ -97,11 +97,11 @@ export interface JourneySettings {
   detentStrength: number;
 }
 
-export interface RevisionRenderContext<T> {
+export interface TimelineContext<T> {
   /** Continuous, zero-based position. Renderers interpolate their own compatible properties. */
   position: MotionValue<number>;
-  revisions: readonly Revision<T>[];
+  iterations: readonly Iteration<T>[];
   reducedMotion: boolean;
-  /** Blend weights for direct click transitions; scrubbing blends adjacent revisions. */
+  /** Blend weights for direct click transitions; scrubbing blends adjacent iterations. */
   previewWeights?: MotionValue<readonly number[]>;
 }

@@ -1,6 +1,6 @@
 @import './tokens.css';
 
-.ib-journey{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;position:relative;display:flex;flex-direction:column;background:#fff;color:var(--ib-ink);border-radius:var(--ib-radius-panel);min-height:calc(100svh - var(--ib-space-12));font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;line-height:1.5;isolation:isolate;overflow:hidden}
+.ib-journey{--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;position:relative;display:flex;flex-direction:column;background:#fff;color:var(--ib-ink);border-radius:var(--ib-radius-panel);font-family:var(--ib-font,'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);font-size:13px;line-height:1.5;isolation:isolate;overflow:hidden}
 .ib-journey *,.ib-journey *::before,.ib-journey *::after,.ib-tweaks *,.ib-tweaks *::before,.ib-tweaks *::after{box-sizing:border-box}
 .ib-journey button,.ib-journey select,.ib-tweaks button,.ib-tweaks input,.ib-tweaks select{font:inherit}
 .ib-journey button,.ib-tweaks button{cursor:pointer;user-select:none}
@@ -63,7 +63,7 @@
 .ib-sr-only{position:absolute;width:1px;height:1px;margin:var(--ib-space-0);padding:var(--ib-space-0);overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Tweak panel. Spacing on the 4px grid; --ib-space-half only for hairline insets. */
-.ib-tweaks{position:relative;--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;--ib-hover:#fafafa;background:#fff;border-radius:var(--ib-radius-large);display:flex;flex-direction:column;height:var(--ib-panel-height,calc(100svh - var(--ib-space-12)));min-height:0;color:var(--ib-muted);font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;line-height:18px;letter-spacing:-.02em;overflow:hidden;box-shadow:0 0 0 1px var(--ib-line),0 1px 3px rgb(0 0 0 / .025),0 12px 32px rgb(0 0 0 / .035)}
+.ib-tweaks{position:relative;--ib-ink:#383838;--ib-muted:#747474;--ib-line:#eaeaea;--ib-field:#f4f4f4;--ib-hover:#fafafa;background:#fff;border-radius:var(--ib-radius-large);display:flex;flex-direction:column;height:var(--ib-panel-height,calc(100svh - var(--ib-space-12)));min-height:0;color:var(--ib-muted);font-family:var(--ib-font,'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);font-size:12px;line-height:18px;letter-spacing:-.02em;overflow:hidden;box-shadow:0 0 0 1px var(--ib-line),0 1px 3px rgb(0 0 0 / .025),0 12px 32px rgb(0 0 0 / .035)}
 .ib-tweaks :focus-visible{outline-offset:var(--ib-space-half)}
 
 .ib-tweak-header{flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ib-space-3);padding:var(--ib-space-4);border-bottom:1px solid var(--ib-line)}
@@ -181,8 +181,8 @@
 }
 
 @media(hover:hover){.ib-play:hover:not(:disabled)::before{background:#f4f4f4}.ib-speed>button:hover:not([data-active=true]){color:#4a4a4a}}
-@media(min-width:1550px){.ib-journey{min-height:calc(100svh - var(--ib-space-16))}.ib-timeline{margin-bottom:var(--ib-space-13)}.ib-visual{padding-top:var(--ib-space-23)}}
-@media(max-width:760px){.ib-journey{min-height:calc(100svh - var(--ib-space-6));border-radius:var(--ib-radius-round)}.ib-view-toolbar{top:var(--ib-space-4);right:var(--ib-space-4)}.ib-visual{padding-inline:var(--ib-space-7);max-height:calc(100svh - var(--ib-space-50))}.ib-timeline{--ib-timeline-max:82%;margin-bottom:var(--ib-space-7)}.ib-transport{margin-top:var(--ib-space-5)}.ib-ruler-labels{font-size:10px}}
+@media(min-width:1550px){.ib-timeline{margin-bottom:var(--ib-space-13)}.ib-visual{padding-top:var(--ib-space-23)}}
+@media(max-width:760px){.ib-journey{border-radius:var(--ib-radius-round)}.ib-view-toolbar{top:var(--ib-space-4);right:var(--ib-space-4)}.ib-visual{padding-inline:var(--ib-space-7);max-height:calc(100svh - var(--ib-space-50))}.ib-timeline{--ib-timeline-max:82%;margin-bottom:var(--ib-space-7)}.ib-transport{margin-top:var(--ib-space-5)}.ib-ruler-labels{font-size:10px}}
 @media(max-width:420px){.ib-visual{padding-inline:var(--ib-space-5)}.ib-ruler-labels>span:nth-child(even){display:none}.ib-ruler-labels>span:last-child{display:block}}
 @media(pointer:coarse){.ib-play{width:44px;height:44px}.ib-speed{--ib-speed-w:44px;--ib-speed-h:44px}.ib-speed>button{font-size:12px}.ib-control-tools>.ib-small-icon{opacity:1}.ib-control-heading{flex-wrap:wrap}.ib-control-tools{margin-left:auto}.ib-save-preset>input,.ib-value-input input,.ib-bezier-values input{font-size:16px!important}.ib-bezier-values{grid-template-columns:repeat(2,minmax(0,1fr))}.ib-segmented button,.ib-save-preset>input,.ib-save-preset>button,.ib-preset-trigger{min-height:var(--ib-space-11)}.ib-preset-option{height:var(--ib-space-11)}.ib-preset-remove{visibility:visible}.ib-slider{height:var(--ib-space-7)}.ib-curve-copy{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.ib-section-toggle svg,.ib-control-tools>.ib-small-icon{transition:none}}
@@ -197,6 +197,12 @@
 
 
 /* Toast: a quiet pill that drops in at the top centre of the viewport. Portalled to <body>, so values are literal. */
-.ib-toast{position:fixed;left:50%;top:24px;z-index:1000;pointer-events:none;padding:8px 16px;border-radius:9999px;background:#fff;box-shadow:0 0 0 1px #eaeaea,0 8px 32px rgb(0 0 0 / .045);color:#383838;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;font-weight:500;line-height:18px;letter-spacing:-.02em;white-space:nowrap}
+.ib-toast{position:fixed;left:50%;top:24px;z-index:1000;pointer-events:none;padding:8px 16px;border-radius:9999px;background:#fff;box-shadow:0 0 0 1px #eaeaea,0 8px 32px rgb(0 0 0 / .045);color:#383838;font-family:var(--ib-font,'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);font-size:13px;font-weight:500;line-height:18px;letter-spacing:-.02em;white-space:nowrap}
 /* Chrome text, not content: dragging across the ruler or a toast never selects its labels. */
 .ib-timeline,.ib-toast{-webkit-user-select:none;user-select:none}
+
+/* layout="fill": the viewer fills its parent and the preview takes whatever height the timeline leaves. */
+.ib-journey[data-layout=fill]{height:100%;min-height:0;border-radius:0}
+.ib-journey[data-layout=fill] .ib-visual{flex:1 1 auto;min-height:0;max-height:none;padding:var(--ib-space-8) var(--ib-space-8) var(--ib-space-4)}
+.ib-journey[data-layout=fill] .ib-preview-scale{width:100%;height:100%}
+.ib-journey[data-layout=fill] .ib-preview-host{height:100%}

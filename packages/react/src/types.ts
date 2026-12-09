@@ -8,7 +8,12 @@ export interface Revision<T = unknown> {
   hash?: string;
   commitUrl?: string;
   milestone?: { label: string; kind: 'start' | 'experiment' | 'turning-point' | 'refinement' };
-  story: { title: string; body: string; changes: string[]; lesson?: string };
+  /** What changed and why. Optional: the viewer reads only `label` and `data`. */
+  story?: { title: string; body: string; changes: string[]; lesson?: string };
+  /** Where this revision came from, e.g. a commit hash or "chat". Agents fill it in so a history can be audited. */
+  source?: string;
+  /** True when the values were inferred rather than read from a commit or snapshot. */
+  reconstructed?: boolean;
   data: T;
 }
 
@@ -41,6 +46,11 @@ export interface JourneyProps<T> {
   loop?: boolean;
   /** Desktop only: the playhead follows the mouse while it is over the timeline, with the drag's detents and ticks. */
   hoverScrub?: boolean;
+  /**
+   * `card` (default): a self-sized panel whose preview is `previewHeight` tall; content that doesn't fit is scaled down, never clipped.
+   * `fill`: fills its parent (give the parent a height); the preview takes the space left above the timeline.
+   */
+  layout?: 'card' | 'fill';
   /** Holds the `loop` wherever the playhead is (e.g. while the pointer is over the host's section); it resumes from there when false. */
   paused?: boolean;
 }

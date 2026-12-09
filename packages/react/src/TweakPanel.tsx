@@ -110,6 +110,13 @@ function parseHex(text: string) {
   return null;
 }
 
+/** The swatch and hex field edit #rrggbb. Settings can hold any CSS colour, so expand short hex and fall back for the rest. */
+function asHex(value: string) {
+  if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value);
+  return short ? `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}` : '#858585';
+}
+
 /** The hex beside a swatch, edited in place: select-all on focus, live while valid, Escape reverts. */
 function HexInput({ label, value, change }: { label: string; value: string; change: (value: string) => void }) {
   const shown = value.slice(1).toUpperCase();
@@ -325,7 +332,7 @@ export function TweakPanel({ settings, onChange, onClose, storageKey = 'inbetwee
     return <NumericControl name={key} label={label} unit={unit} value={settings[key]} change={value => update(key, value)} />;
   }
   function color(key: 'barColor' | 'playheadColor', label: string) {
-    return <div className="ib-color-row"><label htmlFor={`${fieldId}-${key}`}>{label}</label><div className="ib-color-field"><input id={`${fieldId}-${key}`} type="color" aria-label={label} value={settings[key]} onChange={event => update(key, event.currentTarget.value)} /><HexInput label={label} value={settings[key]} change={value => update(key, value)} /></div></div>;
+    return <div className="ib-color-row"><label htmlFor={`${fieldId}-${key}`}>{label}</label><div className="ib-color-field"><input id={`${fieldId}-${key}`} type="color" aria-label={label} value={asHex(settings[key])} onChange={event => update(key, event.currentTarget.value)} /><HexInput label={label} value={asHex(settings[key])} change={value => update(key, value)} /></div></div>;
   }
 
   return <aside className="ib-tweaks" aria-label="Tweak panel">

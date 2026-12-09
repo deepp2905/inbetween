@@ -12,6 +12,10 @@
     "design-engineering",
     "agents"
   ],
+  "author": {
+    "name": "Deep Patel",
+    "url": "https://deeepatel.com"
+  },
   "homepage": "https://inbetween.deeepatel.com",
   "repository": {
     "type": "git",

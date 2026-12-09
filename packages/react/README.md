@@ -154,4 +154,4 @@ It has Timeline, Bars, Rubber band and Presets sections, with copy and reset on 
 
 ## License
 
-MIT
+MIT © [Deep Patel](https://deeepatel.com)

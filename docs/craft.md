@@ -45,7 +45,7 @@ Drag past either end and the ruler stretches like elastic: a resistance curve th
 - **Tooltip** rides a fixed 12px gap above the hovered bar, rising and falling with the swell. It hides while you drag.
 - **Transport pill**: play/pause plus 0.5× / 1× / 2× in one control. Playback is always user-started, interruptible, and stops at the end or when the tab is hidden.
 - **First-open hint.** The first example you open each visit, the *timeline only* (not the preview) glides forward to v8 and back, 800ms each way on an ease-in-out. It teaches scrubbing without a tooltip or a coach mark, and any touch interrupts it.
-- **Length- and device-aware defaults.** `defaultSettingsFor(count, phone)` gives histories of 16+ iterations a wider 960px ruler, fewer bars per version and a wider swell; phones get thinner, tighter, shorter bars. Consumers shouldn't need to know a 12-step and a 31-step history want different rulers.
+- **Length- and device-aware defaults.** `defaultSettingsFor(count, phone)` gives histories of 16+ iterations a wider 960px ruler, fewer bars per version and a wider swell; phones get a tighter, shorter ruler (4px spacing, 60px bars, 4 bars per version), which drops to 2 bars per version with a wider swell from 20 iterations. Consumers shouldn't need to know a 12-step and a 31-step history want different rulers.
 - **Embedding modes**: `controls`, `loop` (ambient autoplay that rewinds on an ease-in-out), `paused` (eases the loop to a stop over ~0.5s and back up over ~0.8s with exponential time constants, instead of cutting) and `hoverScrub`.
 
 ### Accessibility

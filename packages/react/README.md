@@ -143,7 +143,7 @@ It has Timeline, Bars, Rubber band and Presets sections, with copy and reset on 
 
 ### Settings and helpers
 
-- `defaultSettingsFor(count, phone?)`: defaults sized to the history, with a 960px ruler and a wider swell from 16 iterations, and a tighter ruler on phones
+- `defaultSettingsFor(count, phone?)`: defaults sized to the history, with a 960px ruler and a wider swell from 16 iterations, and a phone ruler (640px, 60px bars; 4 bars per version, or 2 with a wider swell from 20 iterations)
 - `sanitizeSettings(value)`: validates untrusted input
 - `isColor(value)`: checks for any CSS colour
 - `validateHistory(iterations)`: lists problems in a history

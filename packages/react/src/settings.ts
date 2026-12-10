@@ -25,14 +25,24 @@ export const LONG_HISTORY = 16;
 /** Phone layout, matching the 760px breakpoint in styles.css. */
 export const PHONE_QUERY = '(max-width: 760px)';
 
-/** The phone ruler: thinner, tighter and shorter bars, with 3 bars per version for short histories. */
+/** On phones, from this many iterations the ruler gets fewer bars per version and a wider swell. */
+export const PHONE_LONG_HISTORY = 20;
+
+/**
+ * The phone ruler: a 640px max width, 4px spacing and 60px bars. Short histories get 4 bars per version and a 1.6 swell;
+ * 20 or more iterations get 2 bars per version and a 6.4 swell.
+ */
 export function phoneSettingsFor(count: number): Partial<TimelineSettings> {
-  return { barSpacing: 4, barThickness: 1, maxBarHeight: 84, ...(count < LONG_HISTORY ? { barsPerIteration: 3 } : {}) };
+  const long = count >= PHONE_LONG_HISTORY;
+  return {
+    barSpacing: 4, barThickness: 2, maxBarHeight: 60, timelineWidth: 640,
+    barsPerIteration: long ? 2 : 4, swellWidth: long ? 6.4 : 1.6,
+  };
 }
 
 /**
  * Defaults that fit a timeline of `count` iterations: 16 or more get a 960px max width, 4 bars per version and a 6.4 swell,
- * and phones (or `phone: true`) get the tighter phone ruler. Timeline starts from these; pass the same to
+ * and phones (or `phone: true`) get the phone ruler instead (see phoneSettingsFor). Timeline starts from these; pass the same to
  * TweakPanel's `defaults` so Reset returns to them.
  */
 export function defaultSettingsFor(count: number, phone = isPhone()): TimelineSettings {

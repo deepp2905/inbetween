@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- **New phone defaults.** On screens up to 760px wide, the ruler is 640px max, with 4px spacing, 2px bars and a 60px max height. Short histories get 4 bars per iteration and a 1.6 swell; histories of 20 or more iterations get 2 bars per iteration and a 6.4 swell (`PHONE_LONG_HISTORY`).
+- The README and the copy prompt now install `@latest` and fall back to `AGENTS.md` on unpkg.
+
 ## 0.1.0
 
 First public release.
